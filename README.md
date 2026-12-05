@@ -1,0 +1,293 @@
+# صَلِّ | SALI
+
+تطبيق أندرويد عربي لمواقيت الصلاة والقبلة: بلا إعلانات، بلا حساب، وكل حساباته تجري على الجهاز.
+
+- اسم الحزمة: `com.instinct.sali`
+- أندرويد 7.0 وأحدث (minSdk 24)، مُختبَر على targetSdk 34
+- الواجهة عربية أو إنجليزية، والأرقام عربية أو غربية
+- لا تسجيل دخول ولا تتبّع. التفاصيل في قسم «الخصوصية»
+
+هذا المستودع هو المصدر الكامل للتطبيق: الكود والتصميم والنصوص. وفيه أشياء قليلة مستثناة عن قصد، موضّحة في «ما ليس في هذا المستودع» مع مكان وضعها.
+
+---
+
+## الميزات
+
+### ١. الشاشة الرئيسية
+- مشهد مسجد مرسوم بالكود (لا صورة)، ويتغيّر مع وقت اليوم: فجر، نهار، غروب، ليل. ويمكن تثبيته على مشهد واحد أو إيقافه لخلفية سادة.
+- بطاقة ذهبية للصلاة القادمة: اسمها، والعدّاد التنازلي بالثانية حتى الأذان.
+- شريط مواقيت اليوم كاملًا، والصلاة القادمة معلّمة بشارة «التالية».
+- التاريخ الميلادي والهجري، واسم المدينة الحالية.
+- زر للوضع (فاتح/غامق/أسود عميق) من الشاشة نفسها، وصفّ للقبلة يعرض الزاوية بالدرجات.
+- درجة الحرارة إن فُعّلت من الإعدادات.
+
+### ٢. تبويب القبلة
+- بوصلة حيّة تدور مع اتجاه الهاتف، وزاوية القبلة من الشمال بالدرجات.
+- المسافة إلى الكعبة (يمكن إخفاؤها من الإعدادات).
+
+### ٣. المواقيت (صفحة الإعدادات الأولى)
+- تحديد الموقع تلقائيًا بالـGPS، أو اختيار مدينة من قائمة مدمجة (بحث بالعربية أو الإنجليزية)، أو إدخال خط العرض والطول يدويًا.
+- طرق حساب متعددة (منها الهيئة المصرية العامة للمساحة، وأم القرى، ورابطة العالم الإسلامي، وغيرها) تُختار من قائمة.
+- مذهب حنفي في حساب العصر (الافتراضي شافعي).
+- التوقيت الصيفي: تلقائي حسب الهاتف، أو ±ساعة يدويًا.
+- «ضبط أوقات الصلاة»: نافذة فيها زرّا − و+ لكل وقت من الأوقات الخمسة والشروق، لإزاحة دقائق ثم تطبيق. مفيدة لو المسجد المجاور يؤذّن بفارق دقائق.
+- إزاحة التاريخ الهجري ±يومين لضبط فرق الرؤية.
+
+### ٤. التنبيهات والأذان
+- لكل صلاة على حدة: تشغيل/إيقاف تنبيهاتها، تنبيه وقت الأذان، تنبيه قبل الصلاة (٥/١٠/١٥/٣٠/٦٠ دقيقة أو مدة مخصصة)، تنبيه بعد الأذان بعدد دقائق، تنبيه أذكار بعد الصلاة بعدد دقائق، الاهتزاز، وضع صامت (إشعار فقط)، تكرار الأذان (مرة/مرتين/ثلاثًا)، وزر «تطبيق على كل الصلوات».
+- نغمة التنبيه: ثلاث نغمات مدمجة أو نغمة إشعار الهاتف، ومستوى صوت مستقل.
+- صوت التنبيه قبل الصلاة: نسخة «جديدة» أو «قديمة» لكل صلاة، مع معاينة ▶.
+- الدعاء بعد الصلاة: بدون، أو دعاء قصير (١٩ ثانية)، أو طويل (دقيقة و١٠ ثوانٍ) بصوت الشيخ الشعراوي. يشتغل بدل نغمة التنبيه وقت تنبيه الأذكار، ومعاينة ▶ لكل اختيار.
+- صوت الأذان لكل صلاة: المؤذن الافتراضي (سعد الغامدي، وللفجر عبد الناصر حرك)، أو أي ملف صوتي من هاتفك، أو أحد الأصوات المنزَّلة. مع مستوى صوت ومعاينة وزر تطبيق على كل الصلوات.
+- «أصوات أذان للتحميل»: صفحة داخل الإعدادات فيها ٢٢ صوتًا من موقع إسلام ويب (مؤذنون مصريون)، مقسومة إلى «أذان الفجر» (٤ أصوات) و«بقية الأصوات». كل صف فيه الاسم والمكان والحجم، وزر تحميل يصبح نسبة تقدّم ثم زر تشغيل بعد اكتمال التنزيل، وزر حذف. التنزيل يبدأ بضغطتك فقط، ويكمل من حيث توقّف، ولا يحتاج صلاحية تخزين، ويعمل بعدها بلا إنترنت. والصوت المختار يُعلَّم بعلامة ✓ على الصف.
+- «تجربة تنبيه الآن» لتسمع الفجر بإعداداته الحالية فورًا.
+
+### ٥. الصلاة على النبي ﷺ
+- تذكير صوتي على فترات تختارها (٥/١٠/١٥/٣٠ دقيقة، أو ساعة، أو ساعتين، أو مدة مخصصة).
+- ساعات هدوء: من وقت إلى وقت بلا تذكيرات.
+- «عشوائي لكل تذكير» لتنويع الصوت.
+- الصوت: تسعة أصوات، أو بدون صوت (إشعار فقط)، مع مستوى صوت واهتزاز ومعاينة وتجربة فورية.
+- تذكير يوم الجمعة: صباحًا (سورة الكهف والصلاة على النبي ﷺ) وتذكير ثانٍ قبل المغرب بساعة، بوقت تختاره.
+
+### ٦. المظهر والأرقام
+- الوضع: تلقائي حسب النظام، فاتح، غامق، أسود عميق.
+- لون التمييز: أخضر، كحلي، تركواز، ذهبي، أزرق.
+- حجم الخط: صغير، عادي، كبير، كبير جدًا.
+- شكل عرض المواقيت: قائمة أو بطاقات.
+- شكل الأرقام: تلقائي حسب اللغة، أو نظام ٢٤ ساعة.
+- مظهر الشاشة الرئيسية: مشهد المسجد (تلقائي حسب الوقت أو مشهد ثابت أو إيقاف)، ولون بطاقة الصلاة القادمة من لوحة فيها ١٨ لونًا (بنسختين غامقة وفاتحة).
+
+### ٧. الويدجت (خمسة)
+- ويدجت اليوم، والصغيرة، والمتوسطة، والكبيرة، وساعة رأسية ملوّنة.
+- لكل واحد: الخلفية (سوداء أو لون من اللوحة)، تدرّج ألوان النص، رقم اليوم (ميلادي أو هجري)، لون الخلفية، شفافية الخلفية، حجم الخط، استدارة الزوايا، نظام الساعة (حسب التطبيق/١٢/٢٤)، إظهار درجة الحرارة، إظهار ذكر يتغيّر كل ١٠/٣٠ دقيقة أو ساعة أو ثابت، إظهار سطر العدّاد، إظهار الشروق، وإظهار الشريط العلوي (المدينة والساعة).
+- زر «إضافة هذه الويدجت للشاشة» يشرح الخطوات.
+
+### ٨. الطقس والإشعار الدائم
+- إشعار دائم يعرض التاريخ والصلاة القادمة والعدّاد (يمكن إيقافه، والأذان يعمل كالمعتاد).
+- عرض درجة الحرارة (من Open-Meteo) بوحدة مئوية أو فهرنهايت. يُرسل الموقع مقرّبًا لخانتين عشريتين فقط، دون أي بيانات أخرى.
+
+### ٩. الهاتف والنسخ الاحتياطي والمزيد
+- إعدادات الهاتف: صلاحية وضع عدم الإزعاج، ومدة الصامت وقت الصلاة، والسماح بالمكالمات أثناءه، وإعدادات الإشعارات، واستثناء التطبيق من توفير البطارية، وصلاحية المنبهات الدقيقة، وقائمة أذونات التطبيق.
+- نسخة احتياطية للإعدادات إلى ملف JSON، واستعادتها، وإرجاع كل شيء للافتراضي.
+- «حول التطبيق» (الإصدار والحقوق) و«سياسة الخصوصية».
+
+### ١٠. كيف يشتغل الصوت والإشعارات
+- المواقيت تُحسب محليًا، والتنبيهات تُجدول بمنبهات دقيقة (`AlarmManager`)، وتُعاد جدولتها بعد إعادة تشغيل الهاتف.
+- عند موعد التنبيه يبدأ `AlertService` كخدمة أمامية من نوع `mediaPlayback`، فيعمل الأذان والشاشة مقفولة، مع قفل استيقاظ وتركيز صوتي على مسار المنبه.
+- الإشعار فيه زر «إيقاف»، وأذان يعمل لا يقطعه تنبيه آخر.
+- لو مُنع تشغيل الخدمة (مثلًا سُحبت صلاحية المنبهات الدقيقة)، يُنشر إشعار احتياطي بدل الصمت التام.
+- وضع الصامت وقت الصلاة يستخدم صلاحية عدم الإزعاج.
+
+---
+
+## بنية المشروع
+
+كل الكود في `app/src/main/java/com/instinct/sali/`:
+
+| الملف | وظيفته |
+| --- | --- |
+| `MainActivity` | الشاشة الواحدة والتبويبات الثلاثة، وطلب الأذونات أول تشغيل |
+| `HomeView` | الشاشة الرئيسية: المشهد، البطاقة، شريط المواقيت، القبلة |
+| `QiblaView` | البوصلة وزاوية القبلة والمسافة |
+| `SettingsView` | كل صفحات الإعدادات (٧ صفحات + صفحتا الأذان والصلاة الفرعيتان) |
+| `Engine` | حساب المواقيت (خوارزمية فلكية) والتاريخ الهجري والتنسيق |
+| `Scheduler` | جدولة التنبيهات وإعادة بنائها |
+| `AlarmReceiver` | استقبال المنبه وتوزيع التنبيهات |
+| `AlertService` | تشغيل الصوت والإشعار (خدمة أمامية) |
+| `SystemReceiver` | إعادة الجدولة بعد الإقلاع وتغيّر الوقت/المنطقة |
+| `Snd` | اختيار مصدر الصوت وتشغيله |
+| `AdhanDL` | كتالوج أصوات إسلام ويب وتنزيلها والتحقق منها |
+| `Salawat` | تذكيرات الصلاة على النبي ﷺ وساعات الهدوء |
+| `Dnd` | وضع عدم الإزعاج وقت الصلاة |
+| `Ongoing` | الإشعار الدائم |
+| `Weather` | جلب الحرارة من Open-Meteo |
+| `Widget*` / `WidgetArt` / `W` | الويدجت الخمسة ورسمها |
+| `U` | الثيمات والألوان والخطوط ومساعدات الواجهة |
+| `Icons` | كل الأيقونات مرسومة بالكود (بلا ملفات صور) |
+| `Palette` | لوحة الـ١٨ لونًا بنسختيها |
+| `Scene` | مشهد المسجد بأطواره الأربعة |
+| `Cities` | قائمة المدن المدمجة |
+| `Prefs` | تخزين الإعدادات والنسخ الاحتياطي |
+
+الاختبارات في `app/src/test/java/com/instinct/sali/` (١١١ اختبارًا: حساب المواقيت، الجدولة، التنزيل، الأذونات، واختبارات رسم للشاشات بـRobolectric).
+
+---
+
+## البناء
+
+المتطلبات: JDK 17، Gradle 8.7، Android SDK platform 34 و build-tools 34.0.0.
+
+```bash
+# ١. أخبر Gradle مكان الـSDK
+echo "sdk.dir=/path/to/Android/sdk" > local.properties
+
+# ٢. نسخة تجريبية
+gradle assembleDebug
+
+# ٣. نسخة الإصدار (بدون مفتاح توقيع تكون غير موقّعة)
+gradle assembleRelease
+
+# ٤. الاختبارات
+gradle testReleaseUnitTest
+```
+
+النسخة الموقّعة تحتاج مفتاحك الخاص: ضع `sali.jks` في جذر المشروع، وأنشئ `keystore.properties` فيه:
+```
+storePassword=...
+keyAlias=...
+keyPassword=...
+```
+وإذا غاب الملفان يبقى البناء ممكنًا، وتخرج نسخة الإصدار غير موقّعة.
+
+---
+
+## ما ليس في هذا المستودع
+
+مستثنى عن قصد، ولكل واحد مكان معروف:
+
+1. **مفتاح التوقيع** (`sali.jks`) و`keystore.properties`. لا يُنشر أي مفتاح توقيع. بدونهما يبقى البناء ممكنًا لكن النسخة غير موقّعة.
+2. **تسجيلا الأذان المدمجان**: `app/src/main/res/raw/azan_ghamdi.mp3` و`azan_harak.mp3` (تسجيلات لمؤذنين، حقوقها ليست للمطوّر). بدونهما يعمل التطبيق ويستخدم نغمة الجرس كبديل.
+3. **دعاء ما بعد الصلاة**: `app/src/main/res/raw/dua_short.mp3` و`dua_long.mp3` (بصوت الشيخ الشعراوي، ملفات خاصة). بدونهما يبقى الخيار ظاهرًا لكنه لا يصدر صوتًا، ويفشل اختبار `DuaAfterTest.bothFilesAreBundled` لأن الملفين غير موجودين.
+ضع أيًّا منها في مساره أعلاه ليصبح البناء مطابقًا للنسخة المنشورة.
+
+---
+
+## الحقوق والشكر
+
+- **أصوات الأذان القابلة للتنزيل**: من موقع [إسلام ويب](https://audio.islamweb.net/)، وتُنزَّل من خوادمهم وقت طلب المستخدم، والذكر داخل التطبيق: «الأصوات من موقع إسلام ويب». حقوق التسجيلات لأصحابها.
+- **أصوات الصلاة على النبي ﷺ وأيقونتها**: من مشروع [ShafeeZekr](https://github.com/islamalorabi/ShafeeZekr) للمطوّر Islam AlorabI، برخصة MIT.
+- **الخط**: 18 Khebrat Musamim، مضمّن في `app/src/main/assets/fonts/`.
+- **الفكرة والتصميم**: محمد عماره.
+- **التطبيق**: بُني بالكامل بواسطة Instinct (مساعد ذكاء اصطناعي)، من التصميم إلى الكود.
+
+---
+
+## الخصوصية
+
+- لا حساب ولا تسجيل ولا إعلانات ولا أدوات تحليل.
+- الموقع يُستخدم على الجهاز لحساب المواقيت والقبلة فقط، ولا يُخزَّن خارجه.
+- عند تفعيل درجة الحرارة تُرسل إحداثيات مقرّبة لخانتين عشريتين إلى Open-Meteo فقط.
+- عند تنزيل صوت أذان يُطلب الملف من `audio.islamweb.net` فقط.
+- لا يجمع المطوّر أي بيانات ولا يستقبلها.
+
+---
+
+# SALI | صَلِّ (English)
+
+An Arabic-first Android prayer-times and qibla app: no ads, no account, and every calculation runs on the device.
+
+- Package: `com.instinct.sali`
+- Android 7.0+ (minSdk 24), built against targetSdk 34
+- Arabic or English UI, Arabic-Indic or Western numerals
+- No sign-in and no tracking. See Privacy below.
+
+This repository is the complete source of the app: code, design and copy. A few files are deliberately left out and listed under "What is not in this repository", with where to put them.
+
+## Features
+
+### 1. Home screen
+- A mosque scene drawn in code (not an image) that follows the time of day: dawn, day, sunset, night. It can be pinned to one scene or turned off for a plain background.
+- A gold card for the next prayer: its name and a live countdown to the adhan.
+- The full day's times in a strip, with the next prayer marked "Next".
+- Gregorian and Hijri dates, and the current city.
+- A theme button on the home screen itself, and a qibla row showing the bearing in degrees.
+- Temperature when enabled in settings.
+
+### 2. Qibla tab
+- A live compass that turns with the phone, and the qibla bearing from north in degrees.
+- Distance to the Kaaba (can be hidden).
+
+### 3. Prayer times page
+- Automatic location by GPS, a built-in searchable city list (Arabic or English), or manual latitude/longitude.
+- Several calculation methods (Egyptian General Authority of Survey, Umm al-Qura, Muslim World League and others) from a list.
+- Hanafi Asr option (Shafi is the default).
+- Daylight saving: automatic from the phone, or a manual ±1 hour.
+- "Adjust prayer times": a sheet with − and + for each of the five prayers and sunrise, applied together. Useful when the local mosque adds a few minutes.
+- Hijri date offset of ±2 days.
+
+### 4. Alerts and adhan
+- Per prayer: enable its alerts, alert at adhan time, alert before prayer (5/10/15/30/60 minutes or a custom number), alert after the adhan by N minutes, post-prayer dhikr alert by N minutes, vibration, silent mode (notification only), repeat the adhan (once, twice, three times), and apply-to-all-prayers.
+- Alert tone: three built-in tones or the phone's notification tone, with its own volume.
+- Before-prayer sound: a "new" or "old" version per prayer, with a preview button.
+- Post-prayer du'a: off, short (19 seconds) or long (1:10) recited by Sheikh Al-Sha'rawi. It plays instead of the alert tone when the post-prayer dhikr alert fires, with a preview for each choice.
+- Adhan sound per prayer: the default reciters (Saad Al-Ghamdi, and Abdelnaser Harak for Fajr), any audio file from the phone, or a downloaded sound, each with volume, preview and apply-to-all.
+- "Adhan sounds to download": a page inside Settings with 22 recordings from Islamweb (Egyptian muezzins), split into "Fajr adhans" (4) and "Other sounds". Each row shows name, place and size, a download button that becomes a progress figure and then a play button, and a delete button. Downloads start only on a tap, resume where they stopped, need no storage permission, and work offline afterwards. The chosen sound is marked with a check.
+- "Test an alert now" plays Fajr with its current settings.
+
+### 5. Salawat on the Prophet ﷺ
+- A gentle audio reminder at an interval you choose (5/10/15/30 minutes, an hour, two hours, or a custom interval).
+- Quiet hours: a from–to window with no reminders.
+- "Random for each reminder" to vary the sound.
+- Sound: nine recordings, or silent (notification only), with volume, vibration, preview and a test button.
+- Friday reminders: morning (Surah Al-Kahf and salawat) and a second one an hour before Maghrib, at a time you pick.
+
+### 6. Appearance and numerals
+- Theme: automatic from the system, light, dark, or deep black (AMOLED).
+- Accent colour: green, navy, turquoise, gold, blue.
+- Font size: small, normal, large, extra large.
+- Times layout: list or cards.
+- Numerals: automatic by language, or a 24-hour clock.
+- Home appearance: the mosque scene (automatic by time, a fixed scene, or off) and the next-prayer card colour from an 18-colour palette with dark and light variants.
+
+### 7. Widgets (five)
+- Day, small, medium, large, and a coloured vertical clock.
+- For each: background (black or a palette colour), text gradient, day number (Gregorian or Hijri), background colour and opacity, font size, corner radius, clock system, show temperature, show a dhikr that rotates every 10/30 minutes, an hour, or stays fixed, show the countdown line, show sunrise, and show the top bar (city and clock).
+- An "add this widget to the screen" button explains the steps.
+
+### 8. Weather and the ongoing notification
+- A persistent notification with the date, the next prayer and the countdown (it can be turned off; the adhan still works).
+- Temperature from Open-Meteo in Celsius or Fahrenheit. Only the location rounded to two decimals is sent, with nothing else.
+
+### 9. Phone, backup and more
+- Phone settings: do-not-disturb access, how long silent mode lasts during prayer, whether calls are allowed during it, notification settings, battery-optimisation exemption, exact-alarm access, and the app's permission list.
+- Back the settings up to a JSON file, restore them, or reset everything to defaults.
+- About (version and credits) and the privacy policy.
+
+### 10. How audio and notifications work
+- Times are calculated on the device and alerts are scheduled with exact alarms, and rescheduled after a reboot.
+- At alert time `AlertService` starts as a foreground service of type `mediaPlayback`, so the adhan plays with the screen off, holding a wake lock and audio focus on the alarm stream.
+- The notification has a Stop button, and an adhan that is playing is never cut by another alert.
+- If the service cannot start (for example exact-alarm access was revoked), a fallback notification is posted instead of silence.
+- Silent mode during prayer uses do-not-disturb access.
+
+## Project layout
+
+All code is in `app/src/main/java/com/instinct/sali/`; the table in the Arabic section above lists what each class does. Tests are in `app/src/test/java/com/instinct/sali/` (111 tests: prayer-time maths, scheduling, downloads, permissions, and Robolectric screen renders).
+
+## Building
+
+Needs JDK 17, Gradle 8.7, Android SDK platform 34 and build-tools 34.0.0.
+
+```bash
+echo "sdk.dir=/path/to/Android/sdk" > local.properties
+gradle assembleDebug        # debug build
+gradle assembleRelease      # release build (unsigned without your key)
+gradle testReleaseUnitTest  # the test suite
+```
+
+A signed release needs your own key: put `sali.jks` in the project root and a `keystore.properties` with `storePassword`, `keyAlias` and `keyPassword`. Without both files the build still works and the release comes out unsigned.
+
+## What is not in this repository
+
+Left out on purpose, each with a known place to put it:
+
+1. **The signing key** (`sali.jks`) and `keystore.properties`. Signing keys are never published. The build works without them; the release is unsigned.
+2. **The two bundled adhan recordings**: `app/src/main/res/raw/azan_ghamdi.mp3` and `azan_harak.mp3` (recordings by two muezzins; the rights are not the developer's). Without them the app falls back to the chime tone.
+3. **The post-prayer du'a**: `app/src/main/res/raw/dua_short.mp3` and `dua_long.mp3` (Sheikh Al-Sha'rawi, private files). Without them the option stays visible but silent, and `DuaAfterTest.bothFilesAreBundled` fails because the files are missing.
+Put any of them back at the paths above to build exactly the shipped app.
+
+## Credits
+
+- **Downloadable adhan sounds**: from [Islamweb](https://audio.islamweb.net/), fetched from their servers when the user asks, credited in the app as "الأصوات من موقع إسلام ويب". The recordings belong to their owners.
+- **Salawat sounds and icon**: from the [ShafeeZekr](https://github.com/islamalorabi/ShafeeZekr) project by Islam AlorabI, MIT licence.
+- **Font**: 18 Khebrat Musamim, included in `app/src/main/assets/fonts/`.
+- **Idea and design**: Mohamed Emara.
+- **App**: built entirely by Instinct (an AI assistant), from design to code.
+
+## Privacy
+
+- No account, no sign-up, no ads, no analytics.
+- Location is used on the device to compute times and the qibla, and is not stored elsewhere.
+- With temperature enabled, coordinates rounded to two decimals are sent to Open-Meteo only.
+- Downloading an adhan sound requests the file from `audio.islamweb.net` only.
+- The developer collects no data.

@@ -1,0 +1,102 @@
+package com.instinct.sali;
+import android.app.*;
+import android.content.*;
+import android.media.*;
+import android.os.*;
+public class AlertService extends Service {
+  MediaPlayer mp;Handler h=new Handler(Looper.getMainLooper());Runnable stopper;int repeats;String sid;int sidx;float vol;boolean vibrate;
+  boolean adhanActive,testAlert;Notification curNotif;AudioManager am;Object focusReq;final AudioManager.OnAudioFocusChangeListener fl=x->{};
+  static final String CH="sali_alert_v1";static final int NID=4242;
+  /** Title and text for an alert type. Shared with AlarmReceiver's fallback notification. */
+  static String[] content(Context c,int type,int idx){
+    String pn=Engine.name(c,idx);
+    String title,text;
+    if(type==Scheduler.PRE){title=Prefs.t(c,"اقترب موعد صلاة ","Upcoming prayer: ")+pn;text=Engine.digits(c,Prefs.t(c,"باقي "+Prefs.i(c,"pre_"+idx,15)+" دقيقة","In "+Prefs.i(c,"pre_"+idx,15)+" minutes"));}
+    else if(type==Scheduler.ADHAN){title=Prefs.t(c,"حان الآن موعد صلاة ","It is time for ")+pn;text=Prefs.t(c,"حيّ على الصلاة","Prayer time");}
+    else if(type==Scheduler.POST_ADHAN){title=Prefs.t(c,"تذكير: صلاة ","Reminder: ")+pn;text=Engine.digits(c,Prefs.t(c,"مرّ "+Prefs.i(c,"pa_"+idx,0)+" دقيقة على الأذان","Adhan was "+Prefs.i(c,"pa_"+idx,0)+" minutes ago"));}
+    else if(type>=Salawat.SALAWAT&&type<=Salawat.DAILY){
+      title=Prefs.t(c,"اللهم صلِّ وسلِّم على نبينا محمد ﷺ","O Allah, send blessings and peace upon our Prophet Muhammad \uFDFA");
+      text=type==Salawat.FRI_AM?Prefs.t(c,"يوم الجمعة: اقرأ سورة الكهف وأكثر من الصلاة على النبي ﷺ","It is Friday: read Surah Al-Kahf and send many blessings on the Prophet \uFDFA"):
+        type==Salawat.FRI_PM?Prefs.t(c,"اقترب المغرب: ساعة الإجابة، أكثر من الدعاء والصلاة على النبي ﷺ","Maghrib is near on Friday: make dua and send blessings on the Prophet \uFDFA"):
+        type==Salawat.DAILY?Prefs.t(c,"تذكير يومي بالصلاة على النبي ﷺ","Your daily reminder to send blessings on the Prophet \uFDFA"):
+        Prefs.t(c,"من صلى عليَّ صلاة صلى الله عليه بها عشرًا","Whoever sends one blessing on me, Allah sends ten upon him");
+      if(type==Salawat.FRI_AM)title=Prefs.t(c,"جمعة مباركة","Blessed Friday");
+      if(type==Salawat.FRI_PM)title=Prefs.t(c,"ساعة الإجابة","The hour of response");
+    }
+    else if(type==Scheduler.AFTER&&!Prefs.s(c,"dua_after","off").equals("off")){
+      title=Prefs.t(c,"دعاء بعد صلاة ","Du'a after ")+pn;text=Prefs.t(c,"دعاء الشيخ الشعراوي","Sheikh Al-Sha'rawi's du'a");}
+    else {title=Prefs.t(c,"أذكار بعد صلاة ","Dhikr after ")+pn;text=Prefs.t(c,"لا تنس أذكار بعد الصلاة","Don't forget your post-prayer dhikr");}
+    if(type==-99){title=Prefs.t(c,"تجربة التنبيه","Test alert");text=Prefs.t(c,"التنبيهات تعمل بشكل سليم","Alerts are working");}
+    return new String[]{title,text};
+  }
+  @Override public IBinder onBind(Intent i){return null;}
+  @Override public int onStartCommand(Intent in,int flags,int startId){
+    if(in!=null&&"stop".equals(in.getAction())){finish();return START_NOT_STICKY;}
+    int type=in==null?1:in.getIntExtra("type",1),idx=in==null?0:in.getIntExtra("idx",0);
+    // An adhan that is playing is never cut by another alert: re-attach the foreground notification and skip the newcomer.
+    if(adhanActive&&curNotif!=null){try{if(Build.VERSION.SDK_INT>=29)startForeground(NID,curNotif,android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);else startForeground(NID,curNotif);}catch(Exception e){}return START_NOT_STICKY;}
+    cleanup();
+    Context c=this;
+    String[] tt=content(c,type,idx);String title=tt[0],text=tt[1];
+    NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);
+    boolean sal=(type>=Salawat.SALAWAT&&type<=Salawat.DAILY)||type==-98;
+    if(type==-98){title=Prefs.t(c,"اللهم صلِّ وسلِّم على نبينا محمد ﷺ","O Allah, send blessings and peace upon our Prophet Muhammad \uFDFA");text=Prefs.t(c,"هذه تجربة تذكير","This is a test reminder");}
+    if(Build.VERSION.SDK_INT>=26&&sal){NotificationChannel sc=new NotificationChannel("sali_salawat_v1",Prefs.t(c,"الصلاة على النبي ﷺ","Salawat reminders"),NotificationManager.IMPORTANCE_DEFAULT);sc.setSound(null,null);sc.enableVibration(false);nm.createNotificationChannel(sc);}
+    if(Build.VERSION.SDK_INT>=26&&!sal){NotificationChannel ch=new NotificationChannel(CH,Prefs.t(c,"تنبيهات الصلاة","Prayer alerts"),NotificationManager.IMPORTANCE_HIGH);ch.setSound(null,null);ch.enableVibration(false);nm.createNotificationChannel(ch);}
+    PendingIntent open=PendingIntent.getActivity(c,1,new Intent(c,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+    PendingIntent stop=PendingIntent.getService(c,2,new Intent(c,AlertService.class).setAction("stop"),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+    Notification.Builder nb=Build.VERSION.SDK_INT>=26?new Notification.Builder(c,sal?"sali_salawat_v1":CH):new Notification.Builder(c);
+    nb.setSmallIcon(sal?R.drawable.ic_stat_pbuh:R.drawable.ic_notif).setContentTitle(title).setContentText(text).setContentIntent(open).setCategory(Notification.CATEGORY_ALARM).setAutoCancel(true)
+      .addAction(new Notification.Action.Builder(null,Prefs.t(c,"إيقاف","Stop"),stop).build());
+    if(sal){try{nb.setLargeIcon(android.graphics.BitmapFactory.decodeResource(getResources(),R.drawable.ic_pbuh));}catch(Exception e){}}
+    Notification n=nb.build();curNotif=n;
+    if(Build.VERSION.SDK_INT>=29)startForeground(NID,n,android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);else startForeground(NID,n);
+    if(sal){
+      vibrate=Prefs.b(c,"sal_vib",false);if(vibrate)vibrate();
+      sid=Salawat.pickSound(c);
+      if(sid==null||Prefs.b(c,"sal_silent",false)){stopper=this::finish;h.postDelayed(stopper,4000);return START_NOT_STICKY;}
+      sidx=0;vol=Prefs.i(c,"sal_vol",70)/100f;repeats=1;stopper=this::finish;h.postDelayed(stopper,25000);play(false);return START_NOT_STICKY;
+    }
+    boolean isAdhan=type==Scheduler.ADHAN||type==-99;
+    String dua=type==Scheduler.AFTER?Prefs.s(c,"dua_after","off"):"off";
+    boolean isDua=!dua.equals("off");
+    boolean longAudio=isAdhan||isDua; // wake lock, alarm usage, duration-based stop
+    boolean silent=Prefs.b(c,"silent_"+idx,false);
+    vibrate=Prefs.b(c,"vib_"+idx,true);
+    if(vibrate)vibrate();
+    if(silent){stopper=this::finish;h.postDelayed(stopper,4000);return START_NOT_STICKY;}
+    sid=isAdhan?Snd.sel(c,idx):isDua?("dua_"+dua):(type==Scheduler.PRE?"soon_"+Prefs.s(c,"presnd_"+idx,"new"):Prefs.s(c,"alert_snd","chime_1"));sidx=idx;
+    vol=(isAdhan?Prefs.i(c,"vol_"+idx,80):Prefs.i(c,"alert_vol",70))/100f;
+    repeats=Math.max(1,isAdhan?Prefs.i(c,"rep_"+idx,1):1);
+    stopper=this::finish;
+    if(longAudio){adhanActive=true;testAlert=type==-99;h.postDelayed(stopper,60000L);} // provisional ceiling until the file length is known
+    else h.postDelayed(stopper,15000L);
+    play(longAudio);
+    return START_NOT_STICKY;
+  }
+  void vibrate(){try{Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);long[] p={0,500,300,500,300,800};
+    if(Build.VERSION.SDK_INT>=26)v.vibrate(VibrationEffect.createWaveform(p,-1));else v.vibrate(p,-1);}catch(Exception e){}}
+  void play(boolean adhan){
+    try{
+      mp=new MediaPlayer();
+      if(adhan){try{mp.setWakeMode(this,PowerManager.PARTIAL_WAKE_LOCK);}catch(Exception e){}focus();}
+      mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(adhan?AudioAttributes.USAGE_ALARM:AudioAttributes.USAGE_NOTIFICATION_EVENT).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+      Snd.source(this,mp,sid,sidx);
+      mp.setVolume(vol,vol);
+      mp.setOnCompletionListener(m->{ if(--repeats>0){h.postDelayed(()->{try{if(mp!=null){mp.seekTo(0);mp.start();}}catch(Exception e){}},3000);}else finish(); });
+      mp.setOnErrorListener((m,w,e)->{finish();return true;});
+      mp.setOnPreparedListener(m->{
+        if(adhan){try{int d=m.getDuration();long cap=d>0?(long)d*repeats+3000L*(repeats-1)+20000L:900000L;if(testAlert)cap=Math.min(cap,30000L);
+          h.removeCallbacks(stopper);h.postDelayed(stopper,cap);}catch(Exception e){}}
+        m.start();});
+      mp.prepareAsync();
+    }catch(Exception e){finish();}
+  }
+  void focus(){try{am=(AudioManager)getSystemService(AUDIO_SERVICE);
+    if(Build.VERSION.SDK_INT>=26){AudioFocusRequest r=new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()).setOnAudioFocusChangeListener(fl).build();focusReq=r;am.requestAudioFocus(r);}
+    else am.requestAudioFocus(fl,AudioManager.STREAM_ALARM,AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);}catch(Exception e){}}
+  void abandonFocus(){try{if(am!=null){if(Build.VERSION.SDK_INT>=26&&focusReq!=null)am.abandonAudioFocusRequest((AudioFocusRequest)focusReq);else am.abandonAudioFocus(fl);}}catch(Exception e){}focusReq=null;}
+  void cleanup(){adhanActive=false;testAlert=false;abandonFocus();h.removeCallbacksAndMessages(null);if(mp!=null){try{mp.stop();}catch(Exception e){}try{mp.release();}catch(Exception e){}mp=null;}}
+  void finish(){cleanup();if(Build.VERSION.SDK_INT>=24)stopForeground(STOP_FOREGROUND_DETACH);stopSelf();}
+  @Override public void onDestroy(){cleanup();super.onDestroy();}
+}

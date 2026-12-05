@@ -1,0 +1,8 @@
+<resources>
+  <color name="ic_bg">#FF0F5C45</color>
+  <style name="SaliTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+    <item name="android:windowBackground">@android:color/black</item>
+    <item name="android:colorBackground">#FF0B1B2B</item>
+    <item name="android:textColorPrimary">#FFFFFFFF</item>
+  </style>
+</resources>

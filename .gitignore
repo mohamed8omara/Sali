@@ -1,0 +1,21 @@
+# build output and local machine files
+.gradle/
+build/
+app/build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.log
+*.iml
+
+# secrets: never commit the signing key
+*.jks
+*.keystore
+keystore.properties
+
+# third-party files that are not redistributed in this repository
+app/src/main/res/raw/dua_short.mp3
+app/src/main/res/raw/dua_long.mp3
+app/src/main/res/raw/azan_ghamdi.mp3
+app/src/main/res/raw/azan_harak.mp3
