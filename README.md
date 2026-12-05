@@ -143,13 +143,13 @@ keyPassword=...
 
 ## ما ليس في هذا المستودع
 
-مستثنى عن قصد، ولكل واحد مكان معروف:
+المستثنى الوحيد هو ما لا يجوز نشره:
 
-1. **مفتاح التوقيع** (`sali.jks`) و`keystore.properties`. لا يُنشر أي مفتاح توقيع. بدونهما يبقى البناء ممكنًا لكن النسخة غير موقّعة.
-2. **تسجيلا الأذان المدمجان**: `app/src/main/res/raw/azan_ghamdi.mp3` و`azan_harak.mp3` (تسجيلات لمؤذنين، حقوقها ليست للمطوّر). بدونهما يعمل التطبيق ويستخدم نغمة الجرس كبديل.
-3. **دعاء ما بعد الصلاة**: `app/src/main/res/raw/dua_short.mp3` و`dua_long.mp3` (بصوت الشيخ الشعراوي، ملفات خاصة). بدونهما يبقى الخيار ظاهرًا لكنه لا يصدر صوتًا، ويُتخطّى اختبارا `DuaAfterTest` الخاصان بهما تلقائيًا.
-4. **أصوات التنبيه قبل الصلاة** (`app/src/main/res/raw/soon_*.mp3`): عشرة ملفات (نسخة «جديدة» وقديمة لكل صلاة). بدونها يعمل التطبيق ويستخدم نغمة الجرس كبديل.
-ضع أيًّا منها في مساره أعلاه ليصبح البناء مطابقًا للنسخة المنشورة.
+1. **مفتاح التوقيع** (`sali.jks`) و`keystore.properties`: لا يُنشر أي مفتاح توقيع ولا كلمات مروره. بدونهما يبقى البناء ممكنًا لكن نسخة الإصدار تكون غير موقّعة.
+2. **`local.properties`**: مسار Android SDK على جهاز المطوّر، ينشئه Android Studio تلقائيًا.
+3. **ملاحظات التطوير المحلية**: ملفات عمل داخلية ليست جزءًا من التطبيق.
+
+كل الملفات الصوتية التي يشحنها التطبيق موجودة في المستودع: تسجيلا الأذان، دعاء ما بعد الصلاة، أصوات التنبيه قبل الصلاة، وأصوات الصلاة على النبي ﷺ. حقوق التسجيلات لأصحابها كما هو مذكور في «الحقوق والشكر».
 
 ---
 
@@ -271,14 +271,13 @@ A signed release needs your own key: put `sali.jks` in the project root and a `k
 
 ## What is not in this repository
 
-Left out on purpose, each with a known place to put it:
+The only things left out are the ones that must not be published:
 
-1. **The signing key** (`sali.jks`) and `keystore.properties`. Signing keys are never published. The build works without them; the release is unsigned.
-2. **The two bundled adhan recordings**: `app/src/main/res/raw/azan_ghamdi.mp3` and `azan_harak.mp3` (recordings by two muezzins; the rights are not the developer's). Without them the app falls back to the chime tone.
-3. **The post-prayer du'a**: `app/src/main/res/raw/dua_short.mp3` and `dua_long.mp3` (Sheikh Al-Sha'rawi, private files). Without them the option stays visible but silent, and the two `DuaAfterTest` checks for them are skipped automatically.
-4. **The pre-prayer alert sounds** (`app/src/main/res/raw/soon_*.mp3`): ten files, a new and an old version for each prayer. Without them the app uses the chime tone.
+1. **The signing key** (`sali.jks`) and `keystore.properties`: signing keys and their passwords are never published. The build works without them; the release is unsigned.
+2. **`local.properties`**: the Android SDK path on the developer's machine, created by Android Studio.
+3. **Local development notes**: internal working files, not part of the app.
 
-Put any of them back at the paths above to build exactly the shipped app.
+Every sound the app ships is in the repository: the two adhan recordings, the post-prayer du'a, the pre-prayer alert sounds and the salawat sounds. The recordings belong to their owners, as listed under Credits.
 
 ## Credits
 
