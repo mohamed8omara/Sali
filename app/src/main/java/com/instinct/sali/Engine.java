@@ -84,10 +84,16 @@ public class Engine {
   static final String[] DOW_EN={"Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"};
   static final String[] GM_AR={"يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"};
   static final String[] GM_EN={"January","February","March","April","May","June","July","August","September","October","November","December"};
+  /** Millis used for the Hijri date: the Hijri day starts at Maghrib, so after today's Maghrib it is already tomorrow's date (switch "hijri_maghrib", default on). */
+  static long hijriMillis(Context c){
+    long now=System.currentTimeMillis();long ms=now+Prefs.i(c,"hijri_off",0)*86400000L;
+    try{if(Prefs.b(c,"hijri_maghrib",true)){long[] t=day(c,0);if(t!=null&&t.length>4&&now>=t[4])ms+=86400000L;}}catch(Exception e){}
+    return ms;
+  }
   static String hijri(Context c){
     android.icu.util.IslamicCalendar h=new android.icu.util.IslamicCalendar();
     h.setCalculationType(android.icu.util.IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
-    h.setTimeInMillis(System.currentTimeMillis()+Prefs.i(c,"hijri_off",0)*86400000L);
+    h.setTimeInMillis(hijriMillis(c));
     boolean ar=Prefs.ar(c);
     return digits(c,h.get(android.icu.util.Calendar.DAY_OF_MONTH)+" ")+(ar?HM_AR:HM_EN)[h.get(android.icu.util.Calendar.MONTH)]+digits(c," "+h.get(android.icu.util.Calendar.YEAR))+(ar?" هـ":" AH");
   }
@@ -99,7 +105,7 @@ public class Engine {
   static String[] hijriParts(Context c){
     android.icu.util.IslamicCalendar h=new android.icu.util.IslamicCalendar();
     h.setCalculationType(android.icu.util.IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
-    h.setTimeInMillis(System.currentTimeMillis()+Prefs.i(c,"hijri_off",0)*86400000L);
+    h.setTimeInMillis(hijriMillis(c));
     boolean ar=Prefs.ar(c);
     return new String[]{digits(c,""+h.get(android.icu.util.Calendar.DAY_OF_MONTH)),(ar?HM_AR:HM_EN)[h.get(android.icu.util.Calendar.MONTH)],digits(c,""+h.get(android.icu.util.Calendar.YEAR))+(ar?" هـ":" AH")};
   }

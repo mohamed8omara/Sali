@@ -92,7 +92,8 @@
 - زر «إضافة هذه الويدجت للشاشة» يشرح الخطوات.
 
 ### ٨. الطقس والإشعار الدائم
-- إشعار دائم يعرض التاريخ والصلاة القادمة والعدّاد (يمكن إيقافه، والأذان يعمل كالمعتاد).
+- إشعار دائم من سطرين: التاريخ الهجري مع درجة الحرارة، ثم الصلاة القادمة ووقتها والعدّاد التنازلي بالثواني على نفس السطر (يمكن إيقافه، والأذان يعمل كالمعتاد).
+- التاريخ الهجري يتغير عند المغرب (مفتاح في إعدادات المواقيت، مفعّل افتراضيًا).
 - عرض درجة الحرارة (من Open-Meteo) بوحدة مئوية أو فهرنهايت. يُرسل الموقع مقرّبًا لخانتين عشريتين فقط، دون أي بيانات أخرى.
 
 ### ٩. الهاتف والنسخ الاحتياطي والمزيد
@@ -268,7 +269,8 @@ This repository is the complete source of the app: code, design and copy. A few 
 - An "add this widget to the screen" button explains the steps.
 
 ### 8. Weather and the ongoing notification
-- A persistent notification with the date, the next prayer and the countdown (it can be turned off; the adhan still works).
+- A two-line persistent notification: the Hijri date with the temperature, then the next prayer, its time and a live countdown on the same line (it can be turned off; the adhan still works).
+- The Hijri date changes at Maghrib (a switch in the times settings, on by default).
 - Temperature from Open-Meteo in Celsius or Fahrenheit. Only the location rounded to two decimals is sent, with nothing else.
 
 ### 9. Phone, backup and more

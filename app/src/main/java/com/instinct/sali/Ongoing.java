@@ -19,12 +19,18 @@ public class Ongoing {
       PendingIntent open=PendingIntent.getActivity(c,21,new Intent(c,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
       PendingIntent loc=PendingIntent.getActivity(c,22,new Intent(c,MainActivity.class).putExtra("refresh_loc",true).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
       String[] hj=Engine.hijriParts(c);
-      String title=Engine.weekday(c)+"  |  "+hj[0]+" "+hj[1]+" "+hj[2];
-      String tmp=Weather.text(c);if(tmp!=null)title+="  |  "+tmp;
-      String text=Engine.name(c,nx)+"  "+Engine.fmt(c,target);
+      // top line: Hijri date and temperature together; second line: prayer, time and live countdown
+      String top=hj[0]+" "+hj[1]+" "+hj[2];
+      String tmp=Weather.text(c);if(tmp!=null)top+="  |  "+tmp;
+      String title=top;
+      String line=Engine.name(c,nx)+"  "+Engine.fmt(c,target);
+      android.widget.RemoteViews rv=new android.widget.RemoteViews(c.getPackageName(),R.layout.notif_ongoing);
+      rv.setTextViewText(R.id.n_top,top);rv.setTextViewText(R.id.n_line,line);
+      rv.setChronometer(R.id.n_cd,android.os.SystemClock.elapsedRealtime()+Math.max(0,target-now),null,true);
+      rv.setChronometerCountDown(R.id.n_cd,true);
       Notification.Builder nb=Build.VERSION.SDK_INT>=26?new Notification.Builder(c,CH):new Notification.Builder(c);
-      nb.setSmallIcon(R.drawable.ic_notif).setContentTitle(title).setContentText(text).setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true).setShowWhen(true).setWhen(target).setUsesChronometer(true).setSubText(Prefs.t(c,"المتبقي للصلاة","Time to prayer")+" - "+Engine.city(c));
-      if(Build.VERSION.SDK_INT>=24)nb.setChronometerCountDown(true);
+      nb.setSmallIcon(R.drawable.ic_notif).setContentTitle(title).setContentText(line).setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false).setSubText(Engine.city(c));
+      nb.setStyle(new Notification.DecoratedCustomViewStyle()).setCustomContentView(rv).setCustomBigContentView(rv);
       nb.addAction(new Notification.Action.Builder(null,Prefs.t(c,"افتح صلّي","Open SALI"),open).build());
       nb.addAction(new Notification.Action.Builder(null,Prefs.t(c,"تحديث الموقع","Refresh location"),loc).build());
       nm.notify(ID,nb.build());
