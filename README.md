@@ -148,6 +148,7 @@ keyPassword=...
 1. **مفتاح التوقيع** (`sali.jks`) و`keystore.properties`. لا يُنشر أي مفتاح توقيع. بدونهما يبقى البناء ممكنًا لكن النسخة غير موقّعة.
 2. **تسجيلا الأذان المدمجان**: `app/src/main/res/raw/azan_ghamdi.mp3` و`azan_harak.mp3` (تسجيلات لمؤذنين، حقوقها ليست للمطوّر). بدونهما يعمل التطبيق ويستخدم نغمة الجرس كبديل.
 3. **دعاء ما بعد الصلاة**: `app/src/main/res/raw/dua_short.mp3` و`dua_long.mp3` (بصوت الشيخ الشعراوي، ملفات خاصة). بدونهما يبقى الخيار ظاهرًا لكنه لا يصدر صوتًا، ويُتخطّى اختبارا `DuaAfterTest` الخاصان بهما تلقائيًا.
+4. **أصوات التنبيه قبل الصلاة** (`app/src/main/res/raw/soon_*.mp3`): عشرة ملفات (نسخة «جديدة» وقديمة لكل صلاة). بدونها يعمل التطبيق ويستخدم نغمة الجرس كبديل.
 ضع أيًّا منها في مساره أعلاه ليصبح البناء مطابقًا للنسخة المنشورة.
 
 ---
@@ -158,6 +159,7 @@ keyPassword=...
 - **أصوات الصلاة على النبي ﷺ وأيقونتها**: من مشروع [ShafeeZekr](https://github.com/islamalorabi/ShafeeZekr) للمطوّر Islam AlorabI، برخصة MIT.
 - **الخط**: 18 Khebrat Musamim، مضمّن في `app/src/main/assets/fonts/`.
 - **الفكرة والتصميم**: محمد عماره.
+- **الرخصة**: MIT، انظر ملف `LICENSE`.
 - **التطبيق**: بُني بالكامل بواسطة Instinct (مساعد ذكاء اصطناعي)، من التصميم إلى الكود.
 
 ---
@@ -274,6 +276,8 @@ Left out on purpose, each with a known place to put it:
 1. **The signing key** (`sali.jks`) and `keystore.properties`. Signing keys are never published. The build works without them; the release is unsigned.
 2. **The two bundled adhan recordings**: `app/src/main/res/raw/azan_ghamdi.mp3` and `azan_harak.mp3` (recordings by two muezzins; the rights are not the developer's). Without them the app falls back to the chime tone.
 3. **The post-prayer du'a**: `app/src/main/res/raw/dua_short.mp3` and `dua_long.mp3` (Sheikh Al-Sha'rawi, private files). Without them the option stays visible but silent, and the two `DuaAfterTest` checks for them are skipped automatically.
+4. **The pre-prayer alert sounds** (`app/src/main/res/raw/soon_*.mp3`): ten files, a new and an old version for each prayer. Without them the app uses the chime tone.
+
 Put any of them back at the paths above to build exactly the shipped app.
 
 ## Credits
@@ -282,6 +286,7 @@ Put any of them back at the paths above to build exactly the shipped app.
 - **Salawat sounds and icon**: from the [ShafeeZekr](https://github.com/islamalorabi/ShafeeZekr) project by Islam AlorabI, MIT licence.
 - **Font**: 18 Khebrat Musamim, included in `app/src/main/assets/fonts/`.
 - **Idea and design**: Mohamed Emara.
+- **Licence**: MIT, see the `LICENSE` file.
 - **App**: built entirely by Instinct (an AI assistant), from design to code.
 
 ## Privacy
