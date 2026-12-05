@@ -1,13 +1,42 @@
+<div align="center">
+
+<img src="docs/img/logo.png" width="128" alt="SALI logo">
+
 # صَلِّ | SALI
 
-تطبيق أندرويد عربي لمواقيت الصلاة والقبلة: بلا إعلانات، بلا حساب، وكل حساباته تجري على الجهاز.
+**مواقيت الصلاة والأذان والقبلة على أندرويد: بلا إعلانات، بلا حساب، والحساب كله على جهازك**
+
+*An Arabic-first Android prayer times, adhan and qibla app. No ads, no account, everything runs on the device.*
+
+[![الإصدار](https://img.shields.io/github/v/release/mohamed8omara/Sali?label=%D8%A7%D9%84%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1&color=1a6b4a)](https://github.com/mohamed8omara/Sali/releases/latest)
+[![التنزيلات](https://img.shields.io/github/downloads/mohamed8omara/Sali/total?label=%D8%A7%D9%84%D8%AA%D9%86%D8%B2%D9%8A%D9%84%D8%A7%D8%AA&color=1a6b4a)](https://github.com/mohamed8omara/Sali/releases)
+[![النجوم](https://img.shields.io/github/stars/mohamed8omara/Sali?style=flat&label=%D8%A7%D9%84%D9%86%D8%AC%D9%88%D9%85&color=e0b341)](https://github.com/mohamed8omara/Sali/stargazers)
+[![الرخصة](https://img.shields.io/badge/%D8%A7%D9%84%D8%B1%D8%AE%D8%B5%D8%A9-MIT-blue)](LICENSE)
+![Android](https://img.shields.io/badge/Android-7.0%2B-3ddc84)
+
+### [⬇️ تنزيل أحدث نسخة (APK) | Download the latest APK](https://github.com/mohamed8omara/Sali/releases/latest)
+
+<sub>نزّل ملف <code>SALI-*.apk</code> من قسم Assets، ثم فعّل «التثبيت من مصادر غير معروفة» وثبّته. Download the <code>SALI-*.apk</code> file under Assets, allow installs from unknown sources, and open it.</sub>
+
+<br>
+
+<img src="docs/img/home-dark.jpg" width="19%" alt="الرئيسية (ليلي)"> <img src="docs/img/home-light.jpg" width="19%" alt="الرئيسية (فاتح)"> <img src="docs/img/qibla.jpg" width="19%" alt="القبلة"> <img src="docs/img/adhan-sounds.jpg" width="19%" alt="أصوات الأذان"> <img src="docs/img/settings.jpg" width="19%" alt="الإعدادات">
+
+[English below](#english) | [صفحة التطبيق](docs/index.html)
+
+</div>
+
+---
+
+## نبذة
 
 - اسم الحزمة: `com.instinct.sali`
 - أندرويد 7.0 وأحدث (minSdk 24)، مُختبَر على targetSdk 34
 - الواجهة عربية أو إنجليزية، والأرقام عربية أو غربية
 - لا تسجيل دخول ولا تتبّع. التفاصيل في قسم «الخصوصية»
+- مفتوح المصدر برخصة MIT
 
-هذا المستودع هو المصدر الكامل للتطبيق: الكود والتصميم والنصوص. وفيه أشياء قليلة مستثناة عن قصد، موضّحة في «ما ليس في هذا المستودع» مع مكان وضعها.
+هذا المستودع هو المصدر الكامل للتطبيق: الكود والتصميم والنصوص والأصوات. المستثنى فقط ما لا يجوز نشره، موضّح في «ما ليس في هذا المستودع».
 
 ---
 
@@ -173,6 +202,8 @@ keyPassword=...
 - لا يجمع المطوّر أي بيانات ولا يستقبلها.
 
 ---
+
+<a id="english"></a>
 
 # SALI | صَلِّ (English)
 
