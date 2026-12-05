@@ -147,7 +147,7 @@ keyPassword=...
 
 1. **مفتاح التوقيع** (`sali.jks`) و`keystore.properties`. لا يُنشر أي مفتاح توقيع. بدونهما يبقى البناء ممكنًا لكن النسخة غير موقّعة.
 2. **تسجيلا الأذان المدمجان**: `app/src/main/res/raw/azan_ghamdi.mp3` و`azan_harak.mp3` (تسجيلات لمؤذنين، حقوقها ليست للمطوّر). بدونهما يعمل التطبيق ويستخدم نغمة الجرس كبديل.
-3. **دعاء ما بعد الصلاة**: `app/src/main/res/raw/dua_short.mp3` و`dua_long.mp3` (بصوت الشيخ الشعراوي، ملفات خاصة). بدونهما يبقى الخيار ظاهرًا لكنه لا يصدر صوتًا، ويفشل اختبار `DuaAfterTest.bothFilesAreBundled` لأن الملفين غير موجودين.
+3. **دعاء ما بعد الصلاة**: `app/src/main/res/raw/dua_short.mp3` و`dua_long.mp3` (بصوت الشيخ الشعراوي، ملفات خاصة). بدونهما يبقى الخيار ظاهرًا لكنه لا يصدر صوتًا، ويُتخطّى اختبارا `DuaAfterTest` الخاصان بهما تلقائيًا.
 ضع أيًّا منها في مساره أعلاه ليصبح البناء مطابقًا للنسخة المنشورة.
 
 ---
@@ -273,7 +273,7 @@ Left out on purpose, each with a known place to put it:
 
 1. **The signing key** (`sali.jks`) and `keystore.properties`. Signing keys are never published. The build works without them; the release is unsigned.
 2. **The two bundled adhan recordings**: `app/src/main/res/raw/azan_ghamdi.mp3` and `azan_harak.mp3` (recordings by two muezzins; the rights are not the developer's). Without them the app falls back to the chime tone.
-3. **The post-prayer du'a**: `app/src/main/res/raw/dua_short.mp3` and `dua_long.mp3` (Sheikh Al-Sha'rawi, private files). Without them the option stays visible but silent, and `DuaAfterTest.bothFilesAreBundled` fails because the files are missing.
+3. **The post-prayer du'a**: `app/src/main/res/raw/dua_short.mp3` and `dua_long.mp3` (Sheikh Al-Sha'rawi, private files). Without them the option stays visible but silent, and the two `DuaAfterTest` checks for them are skipped automatically.
 Put any of them back at the paths above to build exactly the shipped app.
 
 ## Credits
