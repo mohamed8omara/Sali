@@ -1,1 +1,13 @@
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"><ImageView android:id="@+id/img" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@null"/></FrameLayout>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Artwork stays a bitmap; the countdown line is a real Chronometer so the launcher ticks the seconds
+     without the app waking. WidgetArt.cdMark() decides where this row sits. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+  <ImageView android:id="@+id/img" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@null"/>
+  <LinearLayout android:id="@+id/cdrow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal|top" android:orientation="horizontal" android:gravity="center_vertical">
+    <TextView android:id="@+id/cdlbl" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:fontFamily="@font/musamim_bold"/>
+    <LinearLayout android:id="@+id/cdtime" android:layout_width="wrap_content" android:layout_marginStart="10dp" android:layout_marginEnd="10dp" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="ltr">
+      <TextView android:id="@+id/cdh" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:fontFamily="@font/musamim_bold"/>
+      <Chronometer android:id="@+id/cd" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:fontFamily="@font/musamim_bold"/>
+    </LinearLayout>
+  </LinearLayout>
+</FrameLayout>

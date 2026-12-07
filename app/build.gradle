@@ -7,7 +7,7 @@ def canSign = kpf.exists() && rootProject.file('sali.jks').exists()
 android {
   namespace 'com.instinct.sali'
   compileSdk 34
-  defaultConfig { applicationId 'com.instinct.sali'; minSdk 24; targetSdk 34; versionCode 29; versionName "1.9.9" }
+  defaultConfig { applicationId 'com.instinct.sali'; minSdk 24; targetSdk 34; versionCode 30; versionName "1.9.10" }
   signingConfigs { if (canSign) rel { storeFile file('../sali.jks'); storePassword kp['storePassword']; keyAlias kp['keyAlias']; keyPassword kp['keyPassword'] } }
   buildTypes { release { minifyEnabled false; if (canSign) signingConfig signingConfigs.rel } }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

@@ -36,6 +36,11 @@ public class WidgetArt {
     "There is no god but Allah alone, without partner; His is the dominion and the praise, and He has power over all things",
     "Our Lord, do not let our hearts deviate after You have guided us, and grant us mercy from Yourself"};
   static int forceDh=-1;
+  /** Where the live countdown row goes, in view pixels, for the widget rendered last:
+   *  {top, text size, colour, max width}. Filled by cdMark(); read by W.build(). */
+  static final float[] CD=new float[4];
+  static int cdColor;
+  static boolean cdShown;
   static final String[] K={"day","small","medium","large","vert"};
   static String pk(int kind,String n){return "wg_"+K[kind]+"_"+n;}
   static int gi(Context c,int k,String n,int d){return Prefs.i(c,pk(k,n),d);}
@@ -65,6 +70,17 @@ public class WidgetArt {
     if(wd<=0)wd=dw[k];if(hd<=0)hd=dh[k];
     return new int[]{wd,hd};
   }
+  /** Leaves the countdown line out of the bitmap and records where the RemoteViews Chronometer goes,
+   *  so the seconds tick in the launcher. baseY and size are in the drawing's design space. */
+  static void cdMark(Context c,float baseY,float size,int color,float maxW,float W,int H,float u,float offX,float offY,int wdp,int hdp){
+    float d=c.getResources().getDisplayMetrics().density;
+    float f=Math.min(wdp*d/W,hdp*d/H);
+    float oy=(hdp*d-H*f)/2f;
+    CD[1]=size*u*f;
+    CD[0]=oy+(offY+baseY*u)*f-CD[1]*1.05f;
+    cdColor=color;CD[3]=maxW*u*f;
+    cdShown=true;
+  }
   static Bitmap render(Context c){return render(c,0,250,330);}
   static Bitmap render(Context c,int k,int wdp,int hdp){
     boolean ar=Prefs.ar(c);
@@ -81,7 +97,7 @@ public class WidgetArt {
     int lnc=dt?0x3010222E:0x40FFFFFF,fillc=dt?0x0C000000:0x14FFFFFF;
     float fs=Math.max(70,Math.min(140,gi(c,k,"fs",100)))/100f;
     float dw=k==1?400:k==2?800:k==4?300:720,dh=k==0?940:k==1?400:k==2?400:k==4?680:900;
-    float u=Math.min(W/dw,H/dh);cv.save();cv.translate((W-dw*u)/2f,(H-dh*u)/2f);cv.scale(u,u);
+    float u=Math.min(W/dw,H/dh),offX=(W-dw*u)/2f,offY=(H-dh*u)/2f;cdShown=false;cv.save();cv.translate(offX,offY);cv.scale(u,u);
     long now=System.currentTimeMillis();long[] t=Engine.day(c,0);int nx=Engine.nextIdx(t,now);long target;
     if(nx<0){nx=0;target=Engine.day(c,1)[0];}else target=t[nx];
     boolean sr=gb(c,k,"sr",true),bar=gb(c,k,"bar",true),cdOn=gb(c,k,"cd",true),dhOn=gb(c,k,"dh",true),tpOn=gb(c,k,"temp",true);
@@ -118,7 +134,7 @@ public class WidgetArt {
       float cl=(gx0+xm)/2f,cr2=(xm+gx1)/2f,cw2=xm-gx0-30;
       ctext(cv,gr[1],p(c,40*fs,hi,true),cl,r1+50,cw2);ctext(cv,gr[0],p(c,115*fs,white,true),cl,r2-26,cw2);
       ctext(cv,hj[1],p(c,40*fs,hi,true),cr2,r1+50,cw2);ctext(cv,hj[0],p(c,115*fs,white,true),cr2,r2-26,cw2);
-      if(cdOn)ctext(cv,cd,p(c,38*fs,hi,true),xm,r2+(r3-r2)/2f+13,gx1-gx0-40);
+      if(cdOn)cdMark(c,r2+(r3-r2)/2f+13,38*fs,hi,gx1-gx0-40,W,H,u,offX,offY,wdp,hdp);
       for(int q=0;q<6;q++){
         int row=q/3,col=q%3;int vis=ar?2-col:col;float cx=gx0+pcw*vis+pcw/2f,top=r3+row*prh;
         if(q>=order.length){ if(temp!=null&&!bar){ctext(cv,temp,p(c,60*fs,hi,true),cx,top+prh/2f+20,pcw-40);} continue;}
@@ -137,7 +153,7 @@ public class WidgetArt {
       ctext(cv,ar?"الصلاة القادمة":"Next prayer",p(c,28*fs,hi,false),dw/2f,100,dw-60);
       ctext(cv,Engine.name(c,nx),p(c,84*fs,white,true),dw/2f,190,dw-50);
       String ts=tm(c,k,target,true);ctext(cv,ts,p(c,70*fs,white,true),dw/2f,275,dw-50);
-      if(cdOn)ctext(cv,hm,p(c,44*fs,hi,true),dw/2f,350,dw-50);
+      if(cdOn)cdMark(c,350,44*fs,hi,dw-50,W,H,u,offX,offY,wdp,hdp);
     } else if(k==2){
       float y0=0;
       if(bar){
@@ -153,9 +169,9 @@ public class WidgetArt {
         float mid=(top+bot)/2f;
         ctext(cv,Engine.name(c,i),p(c,36*fs,sub,false),cx,mid-12,cw-14);
         ctext(cv,shortT(c,k,t[i]),p(c,46*fs,white,true),cx,mid+50,cw-14);}
-      if(cdOn)ctext(cv,cd,p(c,40*fs,hi,true),dw/2f,365,dw-60);
+      if(cdOn)cdMark(c,365,40*fs,hi,dw-60,W,H,u,offX,offY,wdp,hdp);
     } else if(k==4){
-      vert(c,cv,t,now,dw,dh,fs,ar,gr,hj);
+      vert(c,cv,t,now,dw,dh,fs,ar,gr,hj); // the tall widget is a clock only: no countdown row
     } else {
       if(bar){
         Paint city=p(c,32*fs,sub,false);city.setTextAlign(ar?Paint.Align.RIGHT:Paint.Align.LEFT);cv.drawText(cn,ar?dw-40:40,60,city);
@@ -171,7 +187,7 @@ public class WidgetArt {
         Paint a=p(c,44*fs,i==nx?white:sub,i==nx);Paint b=p(c,46*fs,white,true);
         a.setTextAlign(ar?Paint.Align.RIGHT:Paint.Align.LEFT);b.setTextAlign(ar?Paint.Align.LEFT:Paint.Align.RIGHT);
         float by=top+rh/2f+15;cv.drawText(Engine.name(c,i),ar?dw-80:80,by,a);cv.drawText(tm(c,k,t[i],true),ar?80:dw-80,by,b);}
-      if(cdOn)ctext(cv,cd,p(c,40*fs,hi,true),dw/2f,ry+n*rh+(dh_!=null?42:60),dw-60);
+      if(cdOn)cdMark(c,ry+n*rh+(dh_!=null?42:60),40*fs,hi,dw-60,W,H,u,offX,offY,wdp,hdp);
       if(dh_!=null)dhikr(c,cv,dh_,dw,dh-14,sub,white,fs,true);
     }
     cv.restore();
@@ -214,6 +230,7 @@ public class WidgetArt {
     String ap=h24?null:(h<12?(ar?"ص":"AM"):(ar?"م":"PM"));
     String wd=Engine.weekday(c);String day=Prefs.s(c,pk(4,"dm"),"greg").equals("hijri")?hj[0]:gr[0];
     float cx=dw/2f,mw=dw-30;
+    // a plain flip clock: hour, AM/PM, minute, weekday, date. No countdown line here.
     float y=h24?200:180;
     gtext(cv,hs,200*fs,cx,y,mw,g[0][0],g[0][1],c);
     if(ap!=null)gtext(cv,ap,62*fs,cx,y+72*fs,mw,g[1][0],g[1][1],c);
@@ -221,5 +238,6 @@ public class WidgetArt {
     gtext(cv,ms,200*fs,cx,ym,mw,g[2][0],g[2][1],c);
     gtext(cv,wd,82*fs,cx,ym+100*fs,mw,g[3][0],g[3][1],c);
     gtext(cv,Engine.digits(c,day),82*fs,cx,ym+195*fs,mw,g[4][0],g[4][1],c);
+    return;
   }
 }
