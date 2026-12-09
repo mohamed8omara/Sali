@@ -13,6 +13,11 @@ public class Prefs {
     if(v instanceof Boolean)e.putBoolean(k,(Boolean)v);else if(v instanceof Integer)e.putInt(k,(Integer)v);else e.putString(k,String.valueOf(v));
     e.apply();
   }
+  /** 1.10.0: the Hijri date now follows Dar al-Ifta exactly, so the after-Maghrib switch starts off for
+   *  existing installs as well. The setting stays in Settings and he can turn it back on. */
+  static void migrate(Context c){
+    if(!b(c,"mig_110",false))sp(c).edit().putBoolean("hijri_maghrib",false).putBoolean("mig_110",true).apply();
+  }
   static boolean ar(Context c){return !"en".equals(s(c,"lang","ar"));}
   static String t(Context c,String ar,String en){return ar(c)?ar:en;}
   static String export(Context c){

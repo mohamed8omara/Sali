@@ -90,12 +90,18 @@ public class Engine {
     try{if(Prefs.b(c,"hijri_maghrib",true)){long[] t=day(c,0);if(t!=null&&t.length>4&&now>=t[4])ms+=86400000L;}}catch(Exception e){}
     return ms;
   }
-  static String hijri(Context c){
+  /** {day, month(1-12), year}: the official Dar al-Ifta date when we have it, else the local Umm al-Qura calculation. */
+  static int[] hjYMD(Context c){
+    int[] o=HijriApi.effective(c);
+    if(o!=null)return o;
     android.icu.util.IslamicCalendar h=new android.icu.util.IslamicCalendar();
     h.setCalculationType(android.icu.util.IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
     h.setTimeInMillis(hijriMillis(c));
-    boolean ar=Prefs.ar(c);
-    return digits(c,h.get(android.icu.util.Calendar.DAY_OF_MONTH)+" ")+(ar?HM_AR:HM_EN)[h.get(android.icu.util.Calendar.MONTH)]+digits(c," "+h.get(android.icu.util.Calendar.YEAR))+(ar?" هـ":" AH");
+    return new int[]{h.get(android.icu.util.Calendar.DAY_OF_MONTH),h.get(android.icu.util.Calendar.MONTH)+1,h.get(android.icu.util.Calendar.YEAR)};
+  }
+  static String hijri(Context c){
+    int[] d=hjYMD(c);boolean ar=Prefs.ar(c);
+    return digits(c,d[0]+" ")+(ar?HM_AR:HM_EN)[d[1]-1]+digits(c," "+d[2])+(ar?" هـ":" AH");
   }
   static String greg(Context c){
     Calendar cal=Calendar.getInstance(tz(c));boolean ar=Prefs.ar(c);
@@ -103,11 +109,8 @@ public class Engine {
   }
   /** {day, month name, year} Hijri */
   static String[] hijriParts(Context c){
-    android.icu.util.IslamicCalendar h=new android.icu.util.IslamicCalendar();
-    h.setCalculationType(android.icu.util.IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
-    h.setTimeInMillis(hijriMillis(c));
-    boolean ar=Prefs.ar(c);
-    return new String[]{digits(c,""+h.get(android.icu.util.Calendar.DAY_OF_MONTH)),(ar?HM_AR:HM_EN)[h.get(android.icu.util.Calendar.MONTH)],digits(c,""+h.get(android.icu.util.Calendar.YEAR))+(ar?" هـ":" AH")};
+    int[] d=hjYMD(c);boolean ar=Prefs.ar(c);
+    return new String[]{digits(c,""+d[0]),(ar?HM_AR:HM_EN)[d[1]-1],digits(c,""+d[2])+(ar?" هـ":" AH")};
   }
   static String[] gregParts(Context c){
     Calendar cal=Calendar.getInstance(tz(c));boolean ar=Prefs.ar(c);

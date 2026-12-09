@@ -59,5 +59,5 @@ public class Scheduler {
     else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,best.t,pi);
   }
   static boolean exactOk(Context c){AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);return Build.VERSION.SDK_INT<31||am.canScheduleExactAlarms();}
-  static void refreshAll(Context c){scheduleNext(c);W.updateAll(c);Ongoing.update(c);Weather.refreshIfNeeded(c,false);}
+  static void refreshAll(Context c){Prefs.migrate(c);scheduleNext(c);W.updateAll(c);Ongoing.update(c);Weather.refreshIfNeeded(c,false);HijriApi.refreshIfNeeded(c,false);}
 }

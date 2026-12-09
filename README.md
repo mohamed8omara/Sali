@@ -93,7 +93,8 @@
 
 ### ٨. الطقس والإشعار الدائم
 - إشعار دائم من سطرين: التاريخ الهجري مع درجة الحرارة، ثم الصلاة القادمة ووقتها والعدّاد التنازلي بالثواني على نفس السطر (يمكن إيقافه، والأذان يعمل كالمعتاد).
-- التاريخ الهجري يتغير عند المغرب (مفتاح في إعدادات المواقيت، مفعّل افتراضيًا).
+- التاريخ الهجري من دار الإفتاء المصرية عبر واجهتها الرسمية (طلب واحد في اليوم)، ويُعرض كما تنشره تمامًا. بدون إنترنت يُحسب محليًا على الجهاز.
+- تغيير التاريخ الهجري عند المغرب مفتاح في إعدادات المواقيت (مقفول افتراضيًا حتى يبقى التاريخ زي ما دار الإفتاء بتنشره).
 - عرض درجة الحرارة (من Open-Meteo) بوحدة مئوية أو فهرنهايت. يُرسل الموقع مقرّبًا لخانتين عشريتين فقط، دون أي بيانات أخرى.
 
 ### ٩. الهاتف والنسخ الاحتياطي والمزيد
@@ -131,6 +132,7 @@
 | `Dnd` | وضع عدم الإزعاج وقت الصلاة |
 | `Ongoing` | الإشعار الدائم |
 | `Weather` | جلب الحرارة من Open-Meteo |
+| `HijriApi` | التاريخ الهجري الرسمي من دار الإفتاء وتخزينه |
 | `Widget*` / `WidgetArt` / `W` | الويدجت الخمسة ورسمها |
 | `U` | الثيمات والألوان والخطوط ومساعدات الواجهة |
 | `Icons` | كل الأيقونات مرسومة بالكود (بلا ملفات صور) |
@@ -199,6 +201,7 @@ keyPassword=...
 - لا حساب ولا تسجيل ولا إعلانات ولا أدوات تحليل.
 - الموقع يُستخدم على الجهاز لحساب المواقيت والقبلة فقط، ولا يُخزَّن خارجه.
 - عند تفعيل درجة الحرارة تُرسل إحداثيات مقرّبة لخانتين عشريتين إلى Open-Meteo فقط.
+- لجلب التاريخ الهجري الرسمي يُطلب من `mobileapinlineservices.dar-alifta.org` مرة واحدة في اليوم، دون إرسال أي بيانات عنك ولا موقعك.
 - عند تنزيل صوت أذان يُطلب الملف من `audio.islamweb.net` فقط.
 - لا يجمع المطوّر أي بيانات ولا يستقبلها.
 
@@ -270,7 +273,8 @@ This repository is the complete source of the app: code, design and copy. A few 
 
 ### 8. Weather and the ongoing notification
 - A two-line persistent notification: the Hijri date with the temperature, then the next prayer, its time and a live countdown on the same line (it can be turned off; the adhan still works).
-- The Hijri date changes at Maghrib (a switch in the times settings, on by default).
+- The Hijri date comes from Egypt's Dar al-Ifta official API (one request a day) and is shown exactly as they publish it. Without internet it is calculated on the device.
+- Changing the Hijri date at Maghrib is a switch in the times settings (off by default, so the date stays exactly as Dar al-Ifta publishes it).
 - Temperature from Open-Meteo in Celsius or Fahrenheit. Only the location rounded to two decimals is sent, with nothing else.
 
 ### 9. Phone, backup and more
@@ -326,5 +330,6 @@ Every sound the app ships is in the repository: the two adhan recordings, the po
 - No account, no sign-up, no ads, no analytics.
 - Location is used on the device to compute times and the qibla, and is not stored elsewhere.
 - With temperature enabled, coordinates rounded to two decimals are sent to Open-Meteo only.
+- The official Hijri date is fetched from `mobileapinlineservices.dar-alifta.org` once a day, sending no location and no data about you.
 - Downloading an adhan sound requests the file from `audio.islamweb.net` only.
 - The developer collects no data.
