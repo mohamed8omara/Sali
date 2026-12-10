@@ -112,6 +112,11 @@ public class SilentPerPrayerTest {
     shot(open(-1,-1),"set_root");
     shot(open(1,-1),"set_alerts");
     shot(open(1,0),"set_fajr");
+    Activity dua=open(1,0);
+    Prefs.put(RuntimeEnvironment.getApplication(),"dua_after_0","short");
+    ((MainActivity)dua).showTab(2);
+    org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+    shot(dua,"set_fajr_dua");
     shot(open(1,4),"set_maghrib");
     shot(open(6,-1),"set_phone");
   }
