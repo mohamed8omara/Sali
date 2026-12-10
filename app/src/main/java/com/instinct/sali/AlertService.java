@@ -5,7 +5,7 @@ import android.media.*;
 import android.os.*;
 public class AlertService extends Service {
   MediaPlayer mp;Handler h=new Handler(Looper.getMainLooper());Runnable stopper;int repeats;String sid;int sidx;float vol;boolean vibrate;
-  boolean adhanActive,testAlert;Notification curNotif;AudioManager am;Object focusReq;final AudioManager.OnAudioFocusChangeListener fl=x->{};
+  boolean adhanActive,testAlert,chainDua;Notification curNotif;AudioManager am;Object focusReq;final AudioManager.OnAudioFocusChangeListener fl=x->{};
   static final String CH="sali_alert_v1";static final int NID=4242;
   /** Title and text for an alert type. Shared with AlarmReceiver's fallback notification. */
   static String[] content(Context c,int type,int idx){
@@ -58,6 +58,8 @@ public class AlertService extends Service {
       sidx=0;vol=Prefs.i(c,"sal_vol",70)/100f;repeats=1;stopper=this::finish;h.postDelayed(stopper,25000);play(false);return START_NOT_STICKY;
     }
     boolean isAdhan=type==Scheduler.ADHAN||type==-99;
+    // 1.10.3: with no gap set, the du'a follows the adhan sound instead of starting on top of it.
+    chainDua=type==Scheduler.ADHAN&&Scheduler.duaFollowsAdhan(c,idx);
     String dua=type==Scheduler.AFTER?Scheduler.duaSel(c,idx):"off";
     boolean isDua=!dua.equals("off");
     boolean longAudio=isAdhan||isDua; // wake lock, alarm usage, duration-based stop
@@ -83,14 +85,34 @@ public class AlertService extends Service {
       mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(adhan?AudioAttributes.USAGE_ALARM:AudioAttributes.USAGE_NOTIFICATION_EVENT).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
       Snd.source(this,mp,sid,sidx);
       mp.setVolume(vol,vol);
-      mp.setOnCompletionListener(m->{ if(--repeats>0){h.postDelayed(()->{try{if(mp!=null){mp.seekTo(0);mp.start();}}catch(Exception e){}},3000);}else finish(); });
-      mp.setOnErrorListener((m,w,e)->{finish();return true;});
+      mp.setOnCompletionListener(m->{ if(--repeats>0){h.postDelayed(()->{try{if(mp!=null){mp.seekTo(0);mp.start();}}catch(Exception e){}},3000);}
+        else if(chainDua){chainDua=false;startDua();} else finish(); });
+      mp.setOnErrorListener((m,w,e)->{ if(chainDua){chainDua=false;startDua();return true;} finish();return true;});
       mp.setOnPreparedListener(m->{
         if(adhan){try{int d=m.getDuration();long cap=d>0?(long)d*repeats+3000L*(repeats-1)+20000L:900000L;if(testAlert)cap=Math.min(cap,30000L);
           h.removeCallbacks(stopper);h.postDelayed(stopper,cap);}catch(Exception e){}}
         m.start();});
       mp.prepareAsync();
     }catch(Exception e){finish();}
+  }
+  /** The adhan sound has finished: play the chosen du'a straight away, same route, same volume. */
+  void startDua(){
+    String d=Scheduler.duaSel(this,sidx);
+    if(d.equals("off")){finish();return;}
+    if(mp!=null){try{mp.stop();}catch(Exception e){}try{mp.release();}catch(Exception e){}mp=null;}
+    sid="dua_"+d;repeats=1;vol=Prefs.i(this,"alert_vol",70)/100f;
+    try{
+      String[] tt=content(this,Scheduler.AFTER,sidx);
+      PendingIntent open=PendingIntent.getActivity(this,1,new Intent(this,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+      PendingIntent stop=PendingIntent.getService(this,2,new Intent(this,AlertService.class).setAction("stop"),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+      Notification.Builder nb=Build.VERSION.SDK_INT>=26?new Notification.Builder(this,CH):new Notification.Builder(this);
+      nb.setSmallIcon(R.drawable.ic_notif).setContentTitle(tt[0]).setContentText(tt[1]).setContentIntent(open).setCategory(Notification.CATEGORY_ALARM).setAutoCancel(true)
+        .addAction(new Notification.Action.Builder(null,Prefs.t(this,"إيقاف","Stop"),stop).build());
+      curNotif=nb.build();
+      if(Build.VERSION.SDK_INT>=29)startForeground(NID,curNotif,android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);else startForeground(NID,curNotif);
+    }catch(Exception e){}
+    h.removeCallbacks(stopper);h.postDelayed(stopper,180000L);
+    play(true);
   }
   void focus(){try{am=(AudioManager)getSystemService(AUDIO_SERVICE);
     if(Build.VERSION.SDK_INT>=26){AudioFocusRequest r=new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()).setOnAudioFocusChangeListener(fl).build();focusReq=r;am.requestAudioFocus(r);}

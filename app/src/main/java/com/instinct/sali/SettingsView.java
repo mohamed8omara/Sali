@@ -282,8 +282,7 @@ public class SettingsView {
     if(!Prefs.b(c,"en_"+i,true))return;
     s.addView(cap(T("التنبيهات","Alerts")));
     toggle(s,T("تنبيه وقت الأذان","Alert at adhan time"),null,"at_"+i,true,false);
-    choice(s,T("تنبيه قبل الصلاة","Alert before prayer"),"pre_"+i,"15",new String[]{"0","5","10","15","30","60"},new String[]{T("بدون","Off"),T("5 دقائق","5 min"),T("10 دقائق","10 min"),T("15 دقيقة","15 min"),T("30 دقيقة","30 min"),T("60 دقيقة","60 min")},true,false);
-    num(s,T("تنبيه قبل بمدة مخصصة (0 = بدون)","Custom before-alert (0 = off)"),"pre_"+i,15,0,180,T("دقيقة","min"));
+    preChoice(s,i);
     num(s,T("تنبيه بعد الأذان (0 = بدون)","Alert after adhan (0 = off)"),"pa_"+i,0,0,120,T("دقيقة","min"));
     toggle(s,T("الاهتزاز","Vibration"),null,"vib_"+i,true,false);
     toggle(s,T("وضع التنبيه الصامت (إشعار فقط)","Silent mode (notification only)"),null,"silent_"+i,false,false);
@@ -313,6 +312,36 @@ public class SettingsView {
         Prefs.put(c,"dur_"+j,Prefs.i(c,"dur_"+i,300));}
       Toast.makeText(c,T("تم التطبيق","Applied"),Toast.LENGTH_SHORT).show();changed();});
   }
+  /** Before-prayer alert: the presets plus one «مخصصة» entry that asks for the minutes in the same sheet. */
+  void preChoice(LinearLayout p,int i){
+    final int cur=Prefs.i(c,"pre_"+i,15);
+    final int[] vals={0,5,10,15,30,60};
+    final String[] labels={T("بدون","Off"),T("5 دقائق","5 min"),T("10 دقائق","10 min"),T("15 دقيقة","15 min"),T("30 دقيقة","30 min"),T("60 دقيقة","60 min")};
+    boolean preset=false;for(int v:vals)if(v==cur)preset=true;
+    final String[] all=new String[labels.length+1];
+    System.arraycopy(labels,0,all,0,labels.length);
+    all[labels.length]=(!preset&&cur>0)?T("مخصصة","Custom")+" · "+Engine.digits(c,""+cur)+T(" دقيقة"," min"):T("مخصصة…","Custom…");
+    int sel=labels.length;if(preset)for(int k=0;k<vals.length;k++)if(vals[k]==cur)sel=k;
+    final int s0=sel;
+    final String[] dl=new String[all.length];for(int q=0;q<all.length;q++)dl[q]=Engine.digits(c,all[q]);
+    LinearLayout r=baseRow(p,T("تنبيه قبل الصلاة","Alert before prayer"),null);
+    r.setOnClickListener(v->new U.B(act,th).setTitle(T("تنبيه قبل الصلاة","Alert before prayer")).setSingleChoiceItems(dl,s0,(d,w)->{
+      d.dismiss();
+      if(w<vals.length){Prefs.put(c,"pre_"+i,vals[w]);changed();}
+      else askMinutes(T("تنبيه قبل الصلاة","Alert before prayer"),"pre_"+i,(cur<1||cur>180)?15:cur,1,180,T("دقيقة","min"));
+    }).show());
+    String shown=cur==0?T("بدون","Off"):Engine.digits(c,""+cur)+T(" دقيقة"," min");
+    TextView cv=U.tv(c,th,shown,13,th.accent,true);cv.setGravity(Gravity.END);cv.setMaxWidth(U.dp(c,170));cv.setPadding(U.dp(c,8),0,U.dp(c,6),0);r.addView(cv);
+    r.addView(U.tv(c,th,"\u25BE",14,th.accent,false));
+  }
+  /** Number entry used by the «مخصصة» entries. */
+  void askMinutes(String title,String key,int def,int min,int max,String unit){
+    EditText e=new EditText(c);e.setInputType(InputType.TYPE_CLASS_NUMBER);e.setText(""+def);
+    e.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);e.setGravity(Gravity.CENTER);
+    new U.B(act,th).setTitle(title+" ("+min+" … "+max+")").setView(e).setPositiveButton(T("حفظ","Save"),(d,w)->{
+      try{int x=Integer.parseInt(e.getText().toString().trim());x=Math.max(min,Math.min(max,x));Prefs.put(c,key,x);changed();}catch(Exception ex){}
+    }).setNegativeButton(T("إلغاء","Cancel"),null).show();
+  }
   TextView seg(String label,boolean on,Runnable r){
     TextView t=U.tv(c,th,label,13,on?th.onAccent:th.text,on);t.setGravity(Gravity.CENTER);int p=U.dp(c,10);t.setPadding(p,p,p,p);
     t.setBackground(U.round(on?th.accent:th.line,10,c));t.setOnClickListener(v->r.run());return t;
@@ -321,7 +350,7 @@ public class SettingsView {
   void duaBlock(LinearLayout s,int i){
     LinearLayout box=U.col(c);box.setPadding(0,U.dp(c,12),0,U.dp(c,8));
     box.addView(U.tv(c,th,T("الدعاء بعد الأذان","Du'a after the adhan"),15,th.accent,true));
-    TextView hint=U.tv(c,th,T("دعاء الشيخ الشعراوي. اختَر دعاءً فيشتغل بدل نغمة التنبيه بعد هذه الصلاة في الوقت المحدد تحته، من غير أي إعداد آخر. اضغط ▶ للاستماع.","Sheikh Al-Sha'rawi's du'a. Pick one and it plays instead of the alert tone after this prayer at the time set under it, with nothing else to switch on. Tap ▶ to listen."),12,th.sub,false);
+    TextView hint=U.tv(c,th,T("دعاء الشيخ الشعراوي. اختَر دعاءً فيشتغل بمجرد انتهاء الأذان بدل نغمة التنبيه، أو حدّد دقايق لو عايز فاصل بينهم. اضغط ▶ للاستماع.","Sheikh Al-Sha'rawi's du'a. Pick one and it plays the moment the adhan ends, instead of the alert tone; set minutes if you want a gap. Tap ▶ to listen."),12,th.sub,false);
     hint.setPadding(0,U.dp(c,4),0,U.dp(c,8));box.addView(hint);
     String[] vals={"off","short","long"};
     String[] names={T("بدون","Off"),
@@ -359,7 +388,10 @@ public class SettingsView {
       box.addView(r);
     }
     if(!cur.equals("off")){
-      num(box,T("وقت الدعاء بعد الأذان","When the du'a plays"),"dua_delay_"+i,Scheduler.duaDelay(c,i),1,60,T("دقيقة","min"));
+      int dd=Scheduler.duaDelay(c,i);
+      TextView w=U.tv(c,th,dd==0?T("يبدأ أول ما يخلص الأذان","Starts the moment the adhan ends"):T("يبدأ بعد الأذان بـ","Starts ")+Engine.digits(c,""+dd)+T(" دقيقة"," min after the adhan"),12,th.sub,false);
+      w.setPadding(0,U.dp(c,6),0,U.dp(c,2));box.addView(w);
+      num(box,T("وقت الدعاء بعد الأذان (0 = مع انتهاء الأذان)","Du'a time after the adhan (0 = as the adhan ends)"),"dua_delay_"+i,dd,0,60,T("دقيقة","min"));
       LinearLayout tr=U.row(c);int tp=U.dp(c,6);tr.setPadding(tp,U.dp(c,10),tp,U.dp(c,10));
       tr.addView(U.tv(c,th,T("تجربة الدعاء الآن","Test the du'a now"),14,th.accent,true),new LinearLayout.LayoutParams(0,-2,1));
       tr.addView(U.tv(c,th,"\u25B6",14,th.accent,false));
@@ -704,8 +736,8 @@ public class SettingsView {
     action(s,T("استعادة الإعدادات الافتراضية","Reset to defaults"),null,()->new U.B(act,th).setMessage(T("سيتم إرجاع كل الإعدادات للوضع الافتراضي. متأكد؟","All settings will be reset. Continue?"))
       .setPositiveButton(T("نعم","Yes"),(d,w)->{Dnd.end(c);Prefs.reset(c);Scheduler.refreshAll(c);act.recreate();}).setNegativeButton(T("لا","No"),null).show());
     action(s,T("حول التطبيق","About"),null,()->new U.B(act,th).setTitle("صَلِّ | SALI").setMessage(T(
-      "الإصدار 1.10.2\n\nتطبيق مواقيت صلاة عربي بسيط وسريع.\n\nهذا التطبيق مبني بالكامل بواسطة Instinct (مساعد ذكاء اصطناعي)، من التصميم إلى الكود.\n\nالأذان بصوت: سعد الغامدي، وأذان الفجر بصوت عبد الناصر حرك. ويمكن تنزيل أصوات أذان أخرى من موقع إسلام ويب.\n\nدعاء ما بعد الصلاة بصوت: الشيخ محمد متولي الشعراوي.\n\nالخط: 18 Khebrat Musamim.\n\nفكرة وتصميم: محمد عماره.\n\nأصوات الصلاة على النبي ﷺ وأيقونتها من مشروع ShafeeZekr للمطوّر Islam AlorabI (رخصة MIT):\nhttps://github.com/islamalorabi/ShafeeZekr\n\nMIT License\nCopyright (c) 2026 Islam AlorabI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n\nالمواقيت محسوبة محليًا وهي تقريبية، راجع الجهة الرسمية في بلدك عند الحاجة.",
-      "Version 1.10.2\n\nA simple, fast Arabic prayer times app.\n\nThis app was built entirely by Instinct (an AI assistant), from design to code.\n\nAdhan recitations: Saad Al-Ghamdi, and the Fajr adhan by Abdelnaser Harak. More adhan sounds can be downloaded from islamweb.\n\nPost-prayer du'a recitation: Sheikh Muhammad Metwalli Al-Sha'rawi.\n\nFont: 18 Khebrat Musamim.\n\nIdea and design: Mohamed Emara.\n\nSalawat sounds and icon are from the ShafeeZekr project by Islam AlorabI (MIT License):\nhttps://github.com/islamalorabi/ShafeeZekr\n\nMIT License\nCopyright (c) 2026 Islam AlorabI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n\nTimes are calculated on-device and are approximate; check your local authority when needed."))
+      "الإصدار 1.10.3\n\nتطبيق مواقيت صلاة عربي بسيط وسريع.\n\nهذا التطبيق مبني بالكامل بواسطة Instinct (مساعد ذكاء اصطناعي)، من التصميم إلى الكود.\n\nالأذان بصوت: سعد الغامدي، وأذان الفجر بصوت عبد الناصر حرك. ويمكن تنزيل أصوات أذان أخرى من موقع إسلام ويب.\n\nدعاء ما بعد الصلاة بصوت: الشيخ محمد متولي الشعراوي.\n\nالخط: 18 Khebrat Musamim.\n\nفكرة وتصميم: محمد عماره.\n\nأصوات الصلاة على النبي ﷺ وأيقونتها من مشروع ShafeeZekr للمطوّر Islam AlorabI (رخصة MIT):\nhttps://github.com/islamalorabi/ShafeeZekr\n\nMIT License\nCopyright (c) 2026 Islam AlorabI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n\nالمواقيت محسوبة محليًا وهي تقريبية، راجع الجهة الرسمية في بلدك عند الحاجة.",
+      "Version 1.10.3\n\nA simple, fast Arabic prayer times app.\n\nThis app was built entirely by Instinct (an AI assistant), from design to code.\n\nAdhan recitations: Saad Al-Ghamdi, and the Fajr adhan by Abdelnaser Harak. More adhan sounds can be downloaded from islamweb.\n\nPost-prayer du'a recitation: Sheikh Muhammad Metwalli Al-Sha'rawi.\n\nFont: 18 Khebrat Musamim.\n\nIdea and design: Mohamed Emara.\n\nSalawat sounds and icon are from the ShafeeZekr project by Islam AlorabI (MIT License):\nhttps://github.com/islamalorabi/ShafeeZekr\n\nMIT License\nCopyright (c) 2026 Islam AlorabI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n\nTimes are calculated on-device and are approximate; check your local authority when needed."))
       .setPositiveButton(T("حسنًا","OK"),null).show());
     action(s,T("سياسة الخصوصية","Privacy policy"),null,()->new U.B(act,th).setTitle(T("سياسة الخصوصية","Privacy policy")).setMessage(T(
       "• التطبيق لا يجمع أي بيانات شخصية ولا يحتوي على أي إعلانات أو تتبع.\n• الاتصال بالإنترنت مستخدم لثلاثة أشياء فقط: جلب درجة الحرارة من خدمة Open-Meteo (يمكن إيقافه من الإعدادات)، ويُرسل لها خط العرض وخط الطول مقرّبين لخانتين عشريتين (حوالي كيلومتر)؛ وجلب التاريخ الهجري الرسمي من دار الإفتاء المصرية مرة واحدة في اليوم، ولا يُرسل لها أي بيانات عنك ولا موقعك. والتحقق من تحديثات التطبيق على جيتهوب مرة واحدة في اليوم، من غير أي بيانات عنك. بدون إنترنت يُحسب التاريخ على الجهاز.\n• الموقع يُستخدم داخل الهاتف لحساب المواقيت والقبلة.\n• كل الإعدادات محفوظة على هاتفك فقط وتُحذف عند إزالة التطبيق.\n• الأذونات: الموقع (اختياري)، الإشعارات، المنبهات الدقيقة، الإنترنت (للطقس والتاريخ الهجري والتحديثات).",

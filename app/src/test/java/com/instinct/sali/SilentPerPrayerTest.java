@@ -79,6 +79,8 @@ public class SilentPerPrayerTest {
   @Test public void thePrayerPageHoldsEverythingThatBelongsToThatPrayer(){
     List<String> p=texts(open(1,0).getWindow().getDecorView());
     assertTrue("alerts",p.contains("تنبيه وقت الأذان"));
+    assertTrue("before-prayer choice",p.contains("تنبيه قبل الصلاة"));
+    assertFalse("the custom minutes row moved into the sheet",p.contains("تنبيه قبل بمدة مخصصة"));
     assertTrue("its own sound",p.contains("صوت الأذان"));
     assertTrue("before-prayer sound",p.contains("صوت التنبيه قبل الصلاة"));
     assertTrue("silent switch",p.contains("تفعيل الصامت وقت هذه الصلاة"));

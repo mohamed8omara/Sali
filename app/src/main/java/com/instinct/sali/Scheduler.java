@@ -11,13 +11,22 @@ public class Scheduler {
   /** 1.10.2: the du'a is chosen per prayer; a prayer nobody touched keeps the value the app had globally. */
   static String duaSel(Context c,int idx){return Prefs.s(c,"dua_after_"+idx,Prefs.s(c,"dua_after","off"));}
   static boolean duaOn(Context c,int idx){return !duaSel(c,idx).equals("off");}
-  /** Minutes after the adhan when the chosen du'a plays, unless that prayer has its own dhikr minutes. */
-  static int duaDelay(Context c,int idx){int d=Prefs.i(c,"dua_delay_"+idx,Prefs.i(c,"dua_delay",5));return d<1?5:d;}
+  /** Minutes after the adhan when the chosen du'a plays. 0 means the moment the adhan sound ends. */
+  static int duaDelay(Context c,int idx){int d=Prefs.i(c,"dua_delay_"+idx,Prefs.i(c,"dua_delay",0));return d<0?0:(d>60?60:d);}
+  /** True when the du'a follows the adhan sound itself: no gap asked for, and an adhan sound really plays here. */
+  static boolean duaFollowsAdhan(Context c,int idx){
+    if(!duaOn(c,idx)||duaDelay(c,idx)!=0)return false;
+    return Prefs.b(c,"en_"+idx,true)&&Prefs.b(c,"at_"+idx,true)&&!Prefs.b(c,"silent_"+idx,false);
+  }
   /** 1.8.4: the single before-prayer alert is 15 minutes. One-time: a stored 10 (the old default) becomes 15. */
   static void migrate(Context c){
     if(!Prefs.b(c,"mig_sal_on",false)){ // 1.8.6: salawat reminder is on by default; whoever never touched it waits one full period for the first one
       if(!Prefs.sp(c).contains("sal_on"))Prefs.sp(c).edit().putLong("sal_last",System.currentTimeMillis()).commit();
       Prefs.put(c,"mig_sal_on",true);
+    }
+    if(!Prefs.b(c,"mig_dua0",false)){ // 1.10.3: the du'a now starts as the adhan ends; the old five-minute default becomes zero
+      for(int i:FIVE)if(Prefs.sp(c).contains("dua_delay_"+i)&&Prefs.i(c,"dua_delay_"+i,0)==5)Prefs.put(c,"dua_delay_"+i,0);
+      Prefs.put(c,"mig_dua0",true);
     }
     if(Prefs.b(c,"mig_pre15",false))return;
     for(int i:FIVE)if(Prefs.sp(c).contains("pre_"+i)&&Prefs.i(c,"pre_"+i,15)==10)Prefs.put(c,"pre_"+i,15);
@@ -36,8 +45,13 @@ public class Scheduler {
           int pa=Prefs.i(c,"pa_"+i,0);if(pa>0)l.add(new Ev(t[i]+pa*60000L,POST_ADHAN,i));
           // 1.10.2: the du'a used to play only when the per-prayer dhikr minutes were above 0, and those
           // default to 0, so choosing a du'a played nothing at all. A chosen du'a now brings its own time.
-          if(duaOn(c,i))l.add(new Ev(t[i]+duaDelay(c,i)*60000L,AFTER,i));
-          else{int af=Prefs.i(c,"af_"+i,0);if(af>0)l.add(new Ev(t[i]+af*60000L,AFTER,i));}
+          // 1.10.3: with no gap asked for, the du'a follows the adhan sound and needs no event of its own;
+          // when no adhan sound plays at this prayer, it starts at the prayer time instead.
+          if(duaOn(c,i)){
+            int dd=duaDelay(c,i);
+            if(dd>0)l.add(new Ev(t[i]+dd*60000L,AFTER,i));
+            else if(!duaFollowsAdhan(c,i))l.add(new Ev(t[i],AFTER,i));
+          } else {int af=Prefs.i(c,"af_"+i,0);if(af>0)l.add(new Ev(t[i]+af*60000L,AFTER,i));}
         }
         if(Prefs.b(c,"dnd_on_"+i,false)){
           if(!(Prefs.b(c,"en_"+i,true)&&Prefs.b(c,"at_"+i,true)))l.add(new Ev(t[i],ADHAN,i)); // DND start without alert (handled as silent)
