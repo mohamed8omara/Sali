@@ -7,11 +7,11 @@ import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 public class W {
-  static final Class<?>[] KINDS={WidgetDay.class,WidgetSmall.class,WidgetMedium.class,WidgetLarge.class,WidgetVert.class};
+  static final Class<?>[] KINDS={WidgetDay.class,WidgetSmall.class,WidgetMedium.class,WidgetLarge.class,WidgetVert.class,WidgetSalawat.class};
   static void updateAll(Context c){
     try{
       AppWidgetManager m=AppWidgetManager.getInstance(c);boolean any=false;
-      for(int k=0;k<5;k++){int[] ids=m.getAppWidgetIds(new ComponentName(c,KINDS[k]));
+      for(int k=0;k<KINDS.length;k++){int[] ids=m.getAppWidgetIds(new ComponentName(c,KINDS[k]));
         for(int id:ids){any=true;update(c,m,id,k);}}
       if(any)WidgetDay.tick(c);
     }catch(Exception e){}
@@ -25,11 +25,20 @@ public class W {
   /** The widget as the launcher gets it: the artwork as a bitmap, and the countdown line as a real
    *  Chronometer so the seconds tick inside the launcher instead of the app waking every second.
    *  WidgetArt.cdMark() filled CD[] with the row's top, text size, colour and max width in view pixels. */
+  /** Tapping the 1x1 salawat button posts the reminder through the same alert the scheduled one uses.
+   *  With notifications blocked the tap opens the app instead, so it is never a tap that does nothing. */
+  static PendingIntent salawatTap(Context c){
+    boolean blocked=android.os.Build.VERSION.SDK_INT>=33&&c.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED;
+    Intent in=blocked?new Intent(c,MainActivity.class):new Intent(c,AlertService.class).putExtra("type",Salawat.SALAWAT).putExtra("idx",0).putExtra("manual",true);
+    return blocked?PendingIntent.getActivity(c,31,in,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT)
+      :PendingIntent.getForegroundService(c,31,in,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+  }
   static RemoteViews build(Context c,int k,int wdp,int hdp){
     Bitmap bm=WidgetArt.render(c,k,wdp,hdp);
     RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget_day);
     v.setImageViewBitmap(R.id.img,bm);
-    v.setOnClickPendingIntent(R.id.root,PendingIntent.getActivity(c,3,new Intent(c,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
+    // 1.10.7: the salawat button fires the reminder itself; every other widget opens the app.
+    v.setOnClickPendingIntent(R.id.root,k==5?salawatTap(c):PendingIntent.getActivity(c,3,new Intent(c,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
     boolean on=WidgetArt.cdShown;
     v.setViewVisibility(R.id.cdrow,on?View.VISIBLE:View.GONE);
     if(on){

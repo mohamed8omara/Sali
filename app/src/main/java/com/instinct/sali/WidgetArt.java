@@ -41,7 +41,7 @@ public class WidgetArt {
   static final float[] CD=new float[4];
   static int cdColor;
   static boolean cdShown;
-  static final String[] K={"day","small","medium","large","vert"};
+  static final String[] K={"day","small","medium","large","vert","sal"};
   static String pk(int kind,String n){return "wg_"+K[kind]+"_"+n;}
   static int gi(Context c,int k,String n,int d){return Prefs.i(c,pk(k,n),d);}
   static boolean gb(Context c,int k,String n,boolean d){return Prefs.b(c,pk(k,n),d);}
@@ -66,7 +66,7 @@ public class WidgetArt {
       boolean land=c.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;
       wd=o.getInt(land?android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH:android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,0);
       hd=o.getInt(land?android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT:android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT,0);}catch(Exception e){}
-    int[] dw={250,110,250,250,110},dh={330,110,110,250,250};
+    int[] dw={250,110,250,250,110,110},dh={330,110,110,250,250,110};
     if(wd<=0)wd=dw[k];if(hd<=0)hd=dh[k];
     return new int[]{wd,hd};
   }
@@ -86,7 +86,11 @@ public class WidgetArt {
     boolean ar=Prefs.ar(c);
     int W=k==4?420:720;float asp=Math.max(0.35f,Math.min(4f,wdp/(float)Math.max(1,hdp)));int H=Math.round(W/asp);if(H>1100){H=1100;W=Math.round(H*asp);}if(H<200)H=200;
     Bitmap bm=Bitmap.createBitmap(W,H,Bitmap.Config.ARGB_8888);Canvas cv=new Canvas(bm);
-    int ci=gi(c,k,"col",7);boolean dk=gb(c,k,"dk",true);int[] g=Palette.colors(ci,dk);boolean dt=Palette.darkText(ci,dk);
+    // 1.10.7: the salawat button starts in the app's own light or dark look (white tile on a light theme,
+    // navy on a dark one) until he picks a colour for it, like every other widget.
+    boolean lightApp=Prefs.s(c,"theme","auto").equals("light")||Prefs.s(c,"theme","auto").equals("sand");
+    int ci=gi(c,k,"col",k==5&&lightApp?15:7);
+    boolean dk=gb(c,k,"dk",true);int[] g=Palette.colors(ci,dk);boolean dt=Palette.darkText(ci,dk);
     int op=Math.max(0,Math.min(100,gi(c,k,"op",88)))*255/100;
     int c1=(op<<24)|(g[0]&0xFFFFFF),c2=(op<<24)|(g[1]&0xFFFFFF);
     float cr=gi(c,k,"cr",28)*W/360f;
@@ -97,6 +101,7 @@ public class WidgetArt {
     int lnc=dt?0x3010222E:0x40FFFFFF,fillc=dt?0x0C000000:0x14FFFFFF;
     float fs=Math.max(70,Math.min(140,gi(c,k,"fs",100)))/100f;
     float dw=k==1?400:k==2?800:k==4?300:720,dh=k==0?940:k==1?400:k==2?400:k==4?680:900;
+    if(k==5){dw=400;dh=400;}
     float u=Math.min(W/dw,H/dh),offX=(W-dw*u)/2f,offY=(H-dh*u)/2f;cdShown=false;cv.save();cv.translate(offX,offY);cv.scale(u,u);
     long now=System.currentTimeMillis();long[] t=Engine.day(c,0);int nx=Engine.nextIdx(t,now);long target;
     if(nx<0){nx=0;target=Engine.day(c,1)[0];}else target=t[nx];
@@ -172,6 +177,17 @@ public class WidgetArt {
       if(cdOn)cdMark(c,365,40*fs,hi,dw-60,W,H,u,offX,offY,wdp,hdp);
     } else if(k==4){
       vert(c,cv,t,now,dw,dh,fs,ar,gr,hj); // the tall widget is a clock only: no countdown row
+    } else if(k==5){
+      // 1.10.7: the 1x1 salawat button. An arch in the accent colour, the mark inside it, the caption under it.
+      Paint ring=new Paint(Paint.ANTI_ALIAS_FLAG);ring.setStyle(Paint.Style.STROKE);ring.setStrokeWidth(7);ring.setColor(hi);
+      RectF box=new RectF(44,44,dw-44,dh-44);
+      cv.drawRoundRect(box,70,70,fill);cv.drawRoundRect(box,70,70,ring);
+      Paint arch=new Paint(Paint.ANTI_ALIAS_FLAG);arch.setStyle(Paint.Style.STROKE);arch.setStrokeWidth(5);arch.setColor((hi&0x00FFFFFF)|0x66000000);
+      android.graphics.Path pa=new android.graphics.Path();
+      pa.moveTo(dw*0.24f,dh*0.66f);pa.lineTo(dw*0.24f,dh*0.40f);pa.quadTo(dw*0.50f,dh*0.13f,dw*0.76f,dh*0.40f);pa.lineTo(dw*0.76f,dh*0.66f);
+      cv.drawPath(pa,arch);
+      ctext(cv,"\uFDFA",p(c,150*fs,hi,true),dw/2f,dh*0.62f,dw*0.60f);
+      // no caption: at 1x1 a caption would be a few dp tall, so the mark itself names it
     } else {
       if(bar){
         Paint city=p(c,32*fs,sub,false);city.setTextAlign(ar?Paint.Align.RIGHT:Paint.Align.LEFT);cv.drawText(cn,ar?dw-40:40,60,city);

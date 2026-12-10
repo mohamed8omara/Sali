@@ -43,19 +43,54 @@ public class Updater {
   }
   // ---- 1.10.4: one download per version. The file is remembered by versionCode, checked on disk before
   // it is trusted, and cleared once that version is actually the one installed.
-  static boolean haveFile(Context c,int code){
+  /** Cheap check: a file of this version was downloaded and is still on disk. */
+  static boolean recorded(Context c,int code){
     if(code<=0||Prefs.i(c,"upd_code",0)!=code)return false;
     try{
       File f=new File(Prefs.s(c,"upd_path",""));
       return f.isFile()&&f.length()>1000000;
     }catch(Exception e){return false;}
   }
+  /** A cached APK is only trusted when it is really this app, the version being offered, and signed like
+   *  the copy already installed. Anything else is treated as not downloaded. */
+  static boolean haveFile(Context c,int code){
+    if(!recorded(c,code))return false;
+    return verified(c,new File(Prefs.s(c,"upd_path","")),code);
+  }
+  static boolean verified(Context c,File f,int code){
+    try{
+      if(f==null||!f.isFile()||f.length()<1000000)return false;
+      android.content.pm.PackageManager pm=c.getPackageManager();
+      int flags=Build.VERSION.SDK_INT>=28?android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES:android.content.pm.PackageManager.GET_SIGNATURES;
+      android.content.pm.PackageInfo pi=pm.getPackageArchiveInfo(f.getPath(),flags);
+      if(pi==null||pi.packageName==null)return false;
+      if(!pi.packageName.equals(c.getPackageName()))return false;
+      int vc=Build.VERSION.SDK_INT>=28?(int)pi.getLongVersionCode():pi.versionCode;
+      if(code>0&&vc!=code)return false;
+      byte[] mine=signerOf(pm.getPackageInfo(c.getPackageName(),flags));
+      byte[] theirs=signerOf(pi);
+      return mine!=null&&theirs!=null&&java.util.Arrays.equals(mine,theirs);
+    }catch(Exception e){return false;}
+  }
+  static byte[] signerOf(android.content.pm.PackageInfo pi){
+    try{
+      android.content.pm.Signature[] ss;
+      if(Build.VERSION.SDK_INT>=28){
+        android.content.pm.SigningInfo si=pi.signingInfo;
+        if(si==null)return null;
+        ss=si.hasMultipleSigners()?si.getApkContentsSigners():si.getSigningCertificateHistory();
+      }else ss=pi.signatures;
+      if(ss==null||ss.length==0)return null;
+      return java.security.MessageDigest.getInstance("SHA-256").digest(ss[0].toByteArray());
+    }catch(Exception e){return null;}
+  }
   static void clearDownload(Context c){
     try{File f=new File(Prefs.s(c,"upd_path",""));if(f.isFile())f.delete();}catch(Exception e){}
-    Prefs.sp(c).edit().remove("upd_code").remove("upd_path").remove("upd_asset").apply();
+    Prefs.sp(c).edit().remove("upd_code").remove("upd_path").remove("upd_asset").remove("upd_saved").apply();
   }
-  static void remember(Context c,int code,File f,String asset){
-    Prefs.sp(c).edit().putInt("upd_code",code).putString("upd_path",f.getPath()).putString("upd_asset",asset).apply();
+  static void remember(Context c,int code,File f,String asset,boolean inDownloads){
+    Prefs.sp(c).edit().putInt("upd_code",code).putString("upd_path",f.getPath()).putString("upd_asset",asset)
+      .putBoolean("upd_saved",inDownloads).apply();
   }
   /** The versionCode of a file already downloaded and still on the phone, or 0. */
   static int readyCode(Context c){
@@ -63,7 +98,7 @@ public class Updater {
     return haveFile(c,code)?code:0;
   }
   /** A copy of the APK in the phone's Downloads folder, where he can see it and install it later. */
-  static String publishToDownloads(Context c,File apk,String name){
+  static boolean publishToDownloads(Context c,File apk,String name){
     if(name==null||name.isEmpty())name="SALI-update.apk";
     try{
       if(Build.VERSION.SDK_INT>=29){
@@ -75,23 +110,30 @@ public class Updater {
         v.put(MediaStore.MediaColumns.RELATIVE_PATH,android.os.Environment.DIRECTORY_DOWNLOADS);
         v.put(MediaStore.MediaColumns.IS_PENDING,1);
         Uri u=c.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI,v);
-        if(u==null)return null;
+        if(u==null)return false;
         InputStream in=new FileInputStream(apk);OutputStream o=c.getContentResolver().openOutputStream(u);
         byte[] b=new byte[16384];int n;while((n=in.read(b))>0)o.write(b,0,n);
         o.close();in.close();
         ContentValues done=new ContentValues();done.put(MediaStore.MediaColumns.IS_PENDING,0);
         c.getContentResolver().update(u,done,null,null);
-        return u.toString();
+        return savedSize(c,u)==apk.length();
       }
       File d=android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS);
-      if(d==null)return null;
-      if(!d.isDirectory()&&!d.mkdirs())return null;
+      if(d==null)return false;
+      if(!d.isDirectory()&&!d.mkdirs())return false;
       File out=new File(d,name);
       InputStream in=new FileInputStream(apk);OutputStream o=new FileOutputStream(out);
       byte[] b=new byte[16384];int n;while((n=in.read(b))>0)o.write(b,0,n);
       o.close();in.close();
-      return out.getAbsolutePath();
-    }catch(Exception e){return null;}
+      return out.isFile()&&out.length()==apk.length();
+    }catch(Exception e){return false;}
+  }
+  /** Reads the written Downloads row back and returns the size the system reports, or -1. */
+  static long savedSize(Context c,Uri u){
+    try(android.database.Cursor q=c.getContentResolver().query(u,new String[]{MediaStore.MediaColumns.SIZE},null,null,null)){
+      if(q!=null&&q.moveToFirst())return q.getLong(0);
+    }catch(Exception e){}
+    return -1;
   }
   static void autoCheck(final MainActivity act){
     if(!Prefs.b(act,"upd_auto",true))return;
@@ -137,9 +179,12 @@ public class Updater {
     final Context c=act.getApplicationContext();
     boolean have=haveFile(c,r.code);
     String title=Prefs.t(c,"تحديث متوفر: ","Update available: ")+r.name;
+    boolean saved=Prefs.b(c,"upd_saved",false);
     String body=have
-      ?Prefs.t(c,"عندك الإصدار "+curName(c)+" والملف "+r.asset+" نزّل خلاص وهو في مجلد التنزيلات. اضغط تثبيت.",
+      ?(saved?Prefs.t(c,"عندك الإصدار "+curName(c)+" والملف "+r.asset+" نزّل خلاص وهو في مجلد التنزيلات. اضغط تثبيت.",
         "You have "+curName(c)+" and "+r.asset+" is already downloaded, in your Downloads folder. Tap install.")
+        :Prefs.t(c,"عندك الإصدار "+curName(c)+" والملف نزّل خلاص على التليفون. اضغط تثبيت.",
+        "You have "+curName(c)+" and the file is already downloaded on your phone. Tap install."))
       :Prefs.t(c,"عندك الإصدار "+curName(c)+" ومتاح "+r.tag+".\n\nينزل من جيتهوب مرة واحدة، وتلاقي الملف في مجلد التنزيلات، وبعدها يطلب منك تثبيته.",
         "You have "+curName(c)+" and "+r.tag+" is available.\n\nIt downloads once from GitHub into your Downloads folder, then asks you to install it.");
     new U.B(act,act.th).setTitle(title).setMessage(body)
@@ -174,7 +219,12 @@ public class Updater {
             }
           }
           fo.close();in.close();
-          if(tmp.length()>1000000&&tmp.renameTo(out)){ok=true;remember(c,r.code,out,r.asset);publishToDownloads(c,out,r.asset);}else tmp.delete();
+          if(tmp.length()>1000000&&tmp.renameTo(out)){
+            ok=true;
+            boolean saved=false;
+            if(verified(c,out,r.code))saved=publishToDownloads(c,out,r.asset); // only a real, signed APK is copied out
+            remember(c,r.code,out,r.asset,saved);
+          }else tmp.delete();
         }
       }catch(Exception e){}finally{if(h!=null)h.disconnect();}
       final boolean fok=ok;

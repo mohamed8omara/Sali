@@ -8,9 +8,10 @@ import android.widget.*;
 public class U {
   static class Th{int bg,card,text,sub,accent,accentHome,onAccent,line,h1,h2;boolean dark;float fs;int dlg;boolean flat;}
   // ---- themes. To add one: an id in THEMES, a label in themeLabels(), a token array, and a line in tokens().
-  static final String[] THEMES={"auto","light","dark","amoled"};
+  static final String[] THEMES={"auto","light","dark","amoled","sand","slate"};
   static String[] themeLabels(Context c){
-    return new String[]{Prefs.t(c,"تلقائي (حسب الهاتف)","Automatic (phone)"),Prefs.t(c,"فاتح","Light"),Prefs.t(c,"داكن","Dark"),Prefs.t(c,"أسود عميق","Deep black")};
+    return new String[]{Prefs.t(c,"تلقائي (حسب الهاتف)","Automatic (phone)"),Prefs.t(c,"فاتح","Light"),Prefs.t(c,"داكن","Dark"),Prefs.t(c,"أسود عميق","Deep black"),
+      Prefs.t(c,"فاتح دافئ","Warm light"),Prefs.t(c,"داكن دافئ","Warm dark")};
   }
   static boolean systemDark(Context c){return (c.getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES;}
   /** Resolved theme id; "auto" becomes light or dark. */
@@ -23,7 +24,11 @@ public class U {
   static final int[] T_LIGHT ={0xFFF2F2F7,0xFFFFFFFF,0xFF0B0B0C,0xFF6B6B70,0xFF0B63D6,0xFFFFFFFF,0xFFE4E4E9,0xFFFFFFFF};
   static final int[] T_DARK  ={0xFF0F0F0F,0xFF1C1C1E,0xFFF2F2F7,0xFF8E8E93,0xFF1E88FF,0xFFFFFFFF,0xFF2C2C2E,0xFF1C1C1E};
   static final int[] T_AMOLED={0xFF000000,0xFF0E0E0E,0xFFF2F2F7,0xFF8E8E93,0xFF1E88FF,0xFFFFFFFF,0xFF1F1F1F,0xFF0E0E0E};
-  static int[] tokens(String id){return id.equals("light")?T_LIGHT:id.equals("amoled")?T_AMOLED:T_DARK;}
+  // 1.10.5: two warmer themes. Sand is a light page with white cards and a deep amber accent; slate is a
+  // dark page with lifted slate cards and the same amber, so a toggle reads the same in both.
+  static final int[] T_SAND ={0xFFF7F3EA,0xFFFFFFFF,0xFF1C2126,0xFF6E767E,0xFF9A6A12,0xFFFFFFFF,0xFFE8E1D2,0xFFFFFFFF};
+  static final int[] T_SLATE={0xFF171B20,0xFF232A32,0xFFF3EFE6,0xFF9AA3AD,0xFFD9A441,0xFF241B08,0xFF313A44,0xFF232A32};
+  static int[] tokens(String id){return id.equals("light")?T_LIGHT:id.equals("amoled")?T_AMOLED:id.equals("sand")?T_SAND:id.equals("slate")?T_SLATE:T_DARK;}
   static boolean isDark(Context c){return !theme(c).equals("light");}
   /** The accent the user picked, for the home screen and the widgets, which keep his own colours. */
   static int accentPick(Context c,boolean dark){
@@ -37,7 +42,7 @@ public class U {
   }
   static Th th(Context c){
     String id=theme(c);int[] k=tokens(id);Th t=new Th();
-    t.dark=!id.equals("light");t.flat=true;
+    t.dark=!(id.equals("light")||id.equals("sand"));t.flat=true;
     t.bg=k[0];t.card=k[1];t.text=k[2];t.sub=k[3];t.accent=k[4];t.onAccent=k[5];t.line=k[6];t.dlg=k[7];
     t.accentHome=accentPick(c,t.dark);t.h1=t.accentHome;t.h2=k[4];
     String f=Prefs.s(c,"font","1");t.fs=f.equals("0.9")?0.9f:f.equals("1.15")?1.15f:f.equals("1.3")?1.3f:1f;

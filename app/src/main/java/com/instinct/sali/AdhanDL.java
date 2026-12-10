@@ -35,7 +35,8 @@ public class AdhanDL {
     new Sound("122663","أحمد نعينع","القاهرة",422016,false),
     new Sound("122666","محمود علي البنا","القاهرة",332888,false),
     new Sound("122665","محمد رفعت","القاهرة",407680,false),
-    new Sound("122661","أذان الفجر — القاهرة","القاهرة",491648,true)
+    new Sound("122661","أذان الفجر — القاهرة","القاهرة",491648,true),
+    new Sound("400861","ناصر القطامي","السعودية",2181966,false)
   };
   static Sound byId(String id){for(Sound s:ALL)if(s.id.equals(id))return s;return null;}
   /** The catalog in the order the page shows it: every Fajr adhan first, then the rest, each group in catalog order. */

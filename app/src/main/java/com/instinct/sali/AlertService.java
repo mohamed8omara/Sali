@@ -31,8 +31,11 @@ public class AlertService extends Service {
   }
   @Override public IBinder onBind(Intent i){return null;}
   @Override public int onStartCommand(Intent in,int flags,int startId){
-    if(in!=null&&"stop".equals(in.getAction())){finish();return START_NOT_STICKY;}
+    if(in!=null&&"stop".equals(in.getAction())){onStop(in);return START_NOT_STICKY;}
     int type=in==null?1:in.getIntExtra("type",1),idx=in==null?0:in.getIntExtra("idx",0);
+    long adhanAt=in==null?0:in.getLongExtra("t",0);
+    // 1.10.6: the stop button and a swipe both carry the instant this prayer's du'a is due.
+    long duaAt=(type==Scheduler.ADHAN||type==-99)?duaAtFor(this,idx,adhanAt):-1;
     // An adhan that is playing is never cut by another alert: re-attach the foreground notification and skip the newcomer.
     if(adhanActive&&curNotif!=null){try{if(Build.VERSION.SDK_INT>=29)startForeground(NID,curNotif,android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);else startForeground(NID,curNotif);}catch(Exception e){}return START_NOT_STICKY;}
     cleanup();
@@ -44,9 +47,9 @@ public class AlertService extends Service {
     if(Build.VERSION.SDK_INT>=26&&sal){NotificationChannel sc=new NotificationChannel("sali_salawat_v1",Prefs.t(c,"الصلاة على النبي ﷺ","Salawat reminders"),NotificationManager.IMPORTANCE_DEFAULT);sc.setSound(null,null);sc.enableVibration(false);nm.createNotificationChannel(sc);}
     if(Build.VERSION.SDK_INT>=26&&!sal){NotificationChannel ch=new NotificationChannel(CH,Prefs.t(c,"تنبيهات الصلاة","Prayer alerts"),NotificationManager.IMPORTANCE_HIGH);ch.setSound(null,null);ch.enableVibration(false);nm.createNotificationChannel(ch);}
     PendingIntent open=PendingIntent.getActivity(c,1,new Intent(c,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
-    PendingIntent stop=PendingIntent.getService(c,2,new Intent(c,AlertService.class).setAction("stop"),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+    PendingIntent stop=stopPI(idx,duaAt);
     Notification.Builder nb=Build.VERSION.SDK_INT>=26?new Notification.Builder(c,sal?"sali_salawat_v1":CH):new Notification.Builder(c);
-    nb.setSmallIcon(sal?R.drawable.ic_stat_pbuh:R.drawable.ic_notif).setContentTitle(title).setContentText(text).setContentIntent(open).setCategory(Notification.CATEGORY_ALARM).setAutoCancel(true)
+    nb.setSmallIcon(sal?R.drawable.ic_stat_pbuh:R.drawable.ic_notif).setContentTitle(title).setContentText(text).setContentIntent(open).setCategory(Notification.CATEGORY_ALARM).setAutoCancel(true).setDeleteIntent(stop)
       .addAction(new Notification.Action.Builder(null,Prefs.t(c,"إيقاف","Stop"),stop).build());
     if(sal){try{nb.setLargeIcon(android.graphics.BitmapFactory.decodeResource(getResources(),R.drawable.ic_pbuh));}catch(Exception e){}}
     Notification n=nb.build();curNotif=n;
@@ -104,15 +107,40 @@ public class AlertService extends Service {
     try{
       String[] tt=content(this,Scheduler.AFTER,sidx);
       PendingIntent open=PendingIntent.getActivity(this,1,new Intent(this,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
-      PendingIntent stop=PendingIntent.getService(this,2,new Intent(this,AlertService.class).setAction("stop"),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+      PendingIntent stop=stopPI(sidx,-1);
       Notification.Builder nb=Build.VERSION.SDK_INT>=26?new Notification.Builder(this,CH):new Notification.Builder(this);
-      nb.setSmallIcon(R.drawable.ic_notif).setContentTitle(tt[0]).setContentText(tt[1]).setContentIntent(open).setCategory(Notification.CATEGORY_ALARM).setAutoCancel(true)
+      nb.setSmallIcon(R.drawable.ic_notif).setContentTitle(tt[0]).setContentText(tt[1]).setContentIntent(open).setCategory(Notification.CATEGORY_ALARM).setAutoCancel(true).setDeleteIntent(stop)
         .addAction(new Notification.Action.Builder(null,Prefs.t(this,"إيقاف","Stop"),stop).build());
       curNotif=nb.build();
       if(Build.VERSION.SDK_INT>=29)startForeground(NID,curNotif,android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);else startForeground(NID,curNotif);
     }catch(Exception e){}
     h.removeCallbacks(stopper);h.postDelayed(stopper,180000L);
     play(true);
+  }
+  /** 1.10.6: the instant this prayer's du'a is due, or -1 when stopping the adhan must not touch it. */
+  static long duaAtFor(Context c,int idx,long adhanAt){
+    try{
+      if(!Scheduler.duaOn(c,idx))return -1;
+      long base=adhanAt>0?adhanAt:(Engine.day(c,0).length>idx?Engine.day(c,0)[idx]:0);
+      if(base<=0)return -1;
+      return base+Scheduler.duaDelay(c,idx)*60000L;
+    }catch(Exception e){return -1;}
+  }
+  PendingIntent stopPI(int idx,long duaAt){
+    Intent s=new Intent(this,AlertService.class).setAction("stop").putExtra("idx",idx).putExtra("dua_at",duaAt);
+    return PendingIntent.getService(this,2,s,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+  }
+  /** 1.10.6: stopping the adhan stops that prayer's du'a with it, so nothing starts playing after he silenced it.
+   *  Covers the «إيقاف» action, a swipe that dismisses the notification, and the in-app stop, which all land here. */
+  void onStop(Intent in){
+    try{
+      int i=in.getIntExtra("idx",-1);long at=in.getLongExtra("dua_at",-1);
+      if(i>=0&&at>System.currentTimeMillis()&&Scheduler.duaOn(this,i)){
+        Scheduler.skipDua(this,i,at);
+        Scheduler.scheduleNext(this); // drop the queued du'a alarm now instead of letting it fire a minute later
+      }
+    }catch(Exception e){}
+    finish();
   }
   void focus(){try{am=(AudioManager)getSystemService(AUDIO_SERVICE);
     if(Build.VERSION.SDK_INT>=26){AudioFocusRequest r=new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()).setOnAudioFocusChangeListener(fl).build();focusReq=r;am.requestAudioFocus(r);}

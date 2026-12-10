@@ -18,6 +18,12 @@ public class Scheduler {
     if(!duaOn(c,idx)||duaDelay(c,idx)!=0)return false;
     return Prefs.b(c,"en_"+idx,true)&&Prefs.b(c,"at_"+idx,true)&&!Prefs.b(c,"silent_"+idx,false);
   }
+  /** 1.10.6: stopping the adhan cancels that prayer's du'a, including one queued at a gap.
+   *  The cancelled instant is remembered per prayer, so the du'a alarm is dropped on the next schedule
+   *  and a fresh adhan (a different instant) is unaffected. */
+  static String skipKey(int idx){return "dua_skip_"+idx;}
+  static void skipDua(Context c,int idx,long at){if(at>0)Prefs.sp(c).edit().putString(skipKey(idx),""+at).commit();}
+  static boolean duaSkipped(Context c,int idx,long at){return Prefs.s(c,skipKey(idx),"").equals(""+at);}
   /** 1.8.4: the single before-prayer alert is 15 minutes. One-time: a stored 10 (the old default) becomes 15. */
   static void migrate(Context c){
     if(!Prefs.b(c,"mig_sal_on",false)){ // 1.8.6: salawat reminder is on by default; whoever never touched it waits one full period for the first one
@@ -49,7 +55,7 @@ public class Scheduler {
           // when no adhan sound plays at this prayer, it starts at the prayer time instead.
           if(duaOn(c,i)){
             int dd=duaDelay(c,i);
-            if(dd>0)l.add(new Ev(t[i]+dd*60000L,AFTER,i));
+            if(dd>0){long at=t[i]+dd*60000L;if(!duaSkipped(c,i,at))l.add(new Ev(at,AFTER,i));}
             else if(!duaFollowsAdhan(c,i))l.add(new Ev(t[i],AFTER,i));
           } else {int af=Prefs.i(c,"af_"+i,0);if(af>0)l.add(new Ev(t[i]+af*60000L,AFTER,i));}
         }

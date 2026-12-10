@@ -51,12 +51,13 @@ public class AlarmReceiver extends BroadcastReceiver {
     if(e.type==Scheduler.REFRESH||stale)return;
     if(e.type==Scheduler.ADHAN&&Prefs.b(c,"dnd_on_"+e.idx,false))Dnd.start(c,e.idx);
     boolean alert=Prefs.b(c,"en_"+e.idx,true)&&(e.type!=Scheduler.ADHAN||Prefs.b(c,"at_"+e.idx,true));
-    if(alert)startAlert(c,e.type,e.idx);
+    if(alert)startAlert(c,e.type,e.idx,e.t);
   }
 
-  private void startAlert(Context c,int type,int idx){
+  private void startAlert(Context c,int type,int idx){startAlert(c,type,idx,0);}
+  private void startAlert(Context c,int type,int idx,long at){
     try{
-      Intent s=new Intent(c,AlertService.class).putExtra("type",type).putExtra("idx",idx);
+      Intent s=new Intent(c,AlertService.class).putExtra("type",type).putExtra("idx",idx).putExtra("t",at);
       if(Build.VERSION.SDK_INT>=26)c.startForegroundService(s);else c.startService(s);
     }catch(Exception e){
       // e.g. ForegroundServiceStartNotAllowedException when the alarm was inexact (exact-alarm access revoked).

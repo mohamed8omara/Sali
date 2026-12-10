@@ -59,32 +59,58 @@ public class UpdaterTest {
   @Test public void aDownloadedVersionIsRememberedWhileTheFileIsThere() throws Exception{
     Context c=RuntimeEnvironment.getApplication();
     java.io.File f=fake(c,40);
-    Updater.remember(c,40,f,"SALI-1.10.9-40.apk");
-    assertTrue(Updater.haveFile(c,40));
-    assertEquals(40,Updater.readyCode(c));
-    assertFalse("another version is not this file",Updater.haveFile(c,41));
+    Updater.remember(c,40,f,"SALI-1.10.9-40.apk",true);
+    assertTrue(Updater.recorded(c,40));
+    assertEquals("a file that is not a real APK is never ready to install",0,Updater.readyCode(c));
+    assertFalse("another version is not this file",Updater.recorded(c,41));
   }
   @Test public void aDeletedOrBrokenFileMeansOneMoreDownload() throws Exception{
     Context c=RuntimeEnvironment.getApplication();
     java.io.File f=fake(c,41);
-    Updater.remember(c,41,f,"SALI-1.10.9-41.apk");
+    Updater.remember(c,41,f,"SALI-1.10.9-41.apk",false);
     assertTrue(f.delete());
-    assertFalse(Updater.haveFile(c,41));
+    assertFalse(Updater.recorded(c,41));
     assertEquals("nothing ready, so the updater downloads once",0,Updater.readyCode(c));
     java.io.File tiny=new java.io.File(c.getCacheDir(),"tiny.apk");
     java.io.FileOutputStream o=new java.io.FileOutputStream(tiny);o.write(new byte[10]);o.close();
-    Updater.remember(c,42,tiny,"x.apk");
-    assertFalse("a truncated file is not an update",Updater.haveFile(c,42));
+    Updater.remember(c,42,tiny,"x.apk",false);
+    assertFalse("a truncated file is not an update",Updater.recorded(c,42));
   }
   @Test public void aFinishedInstallClearsTheState() throws Exception{
     Context c=RuntimeEnvironment.getApplication();
     java.io.File f=fake(c,43);
-    Updater.remember(c,43,f,"SALI-1.10.9-43.apk");
+    Updater.remember(c,43,f,"SALI-1.10.9-43.apk",true);
     Updater.clearDownload(c);
     assertFalse(f.exists());
     assertEquals(0,Updater.readyCode(c));
   }
   @Test public void theAssetNameIsKeptForTheDownloadsCopy(){
     assertEquals("SALI-1.10.1-32.apk",Updater.parse(REL).asset);
+  }
+
+  // ---- a file that is not really this app, this version, signed with this key, is never offered as ready
+  @Test public void aFileThatIsNotARealApkIsNeverReady() throws Exception{
+    Context c=RuntimeEnvironment.getApplication();
+    java.io.File f=fake(c,44); // 1.2 MB of zeros: passes the size test, is not an APK
+    Updater.remember(c,44,f,"SALI-1.10.9-44.apk",false);
+    assertTrue("the size check alone would trust it",Updater.recorded(c,44));
+    assertFalse("but it is not a package",Updater.verified(c,f,44));
+    assertFalse(Updater.haveFile(c,44));
+    assertEquals("so the updater treats it as not downloaded",0,Updater.readyCode(c));
+  }
+  @Test public void aMissingFileIsNotReady(){
+    Context c=RuntimeEnvironment.getApplication();
+    java.io.File gone=new java.io.File(c.getCacheDir(),"never-written.apk");
+    Updater.remember(c,45,gone,"SALI-1.10.9-45.apk",false);
+    assertFalse(Updater.haveFile(c,45));
+    assertEquals(0,Updater.readyCode(c));
+  }
+  @Test public void theDownloadsCopyIsOnlyClaimedWhenConfirmed() throws Exception{
+    Context c=RuntimeEnvironment.getApplication();
+    java.io.File f=fake(c,46);
+    Updater.remember(c,46,f,"SALI-1.10.9-46.apk",true);
+    assertTrue(Prefs.b(c,"upd_saved",false));
+    Updater.remember(c,46,f,"SALI-1.10.9-46.apk",false);
+    assertFalse("an unconfirmed copy is not reported as saved",Prefs.b(c,"upd_saved",true));
   }
 }

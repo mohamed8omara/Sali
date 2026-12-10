@@ -110,6 +110,10 @@ public class SilentPerPrayerTest {
   @Test public void rendersTheSettingsPages() throws Exception{
     new java.io.File("/tmp/shots").mkdirs();
     shot(open(-1,-1),"set_root");
+    Activity sand=open(-1,-1);Prefs.put(RuntimeEnvironment.getApplication(),"theme","sand");((MainActivity)sand).showTab(2);
+    org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();shot(sand,"set_root_sand");
+    Activity slate=open(-1,-1);Prefs.put(RuntimeEnvironment.getApplication(),"theme","slate");((MainActivity)slate).showTab(2);
+    org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();shot(slate,"set_root_slate");
     shot(open(1,-1),"set_alerts");
     shot(open(1,0),"set_fajr");
     Activity dua=open(1,0);

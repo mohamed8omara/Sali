@@ -9,7 +9,7 @@ import android.widget.*;
  *  Chronometer ticking, so what he sees here is what lands on the home screen. */
 public class WidgetPrev {
   /** preview size in dp for each kind: day, small, medium, large, vert (same aspect as the widget) */
-  static final int[][] PX={{168,222},{104,104},{300,132},{212,212},{92,209}};
+  static final int[][] PX={{168,222},{104,104},{300,132},{212,212},{92,209},{104,104}};
   static View make(Context c,int k){
     int w=PX[k][0],h=PX[k][1];
     FrameLayout f=(FrameLayout)LayoutInflater.from(c).inflate(R.layout.widget_day,null);

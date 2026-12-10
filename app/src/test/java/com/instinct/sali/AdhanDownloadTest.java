@@ -16,7 +16,7 @@ public class AdhanDownloadTest {
     try(FileOutputStream o=new FileOutputStream(part)){o.write(new byte[bytes]);}
     if(p!=null)p.onProgress(bytes,bytes);};}
   @Test public void theCatalogIsHttpsAndComplete(){
-    assertEquals(22,AdhanDL.ALL.length);
+    assertEquals(23,AdhanDL.ALL.length); // 1.10.8: + Nasser Al-Qatami (islamweb)
     int fajr=0;
     for(AdhanDL.Sound s:AdhanDL.ALL){
       assertTrue("not https: "+s.url(),s.url().startsWith("https://"));
