@@ -105,22 +105,22 @@ public class ThemeShotsTest {
   @Test public void duaCard() throws Exception{
     Context c=RuntimeEnvironment.getApplication();
     Activity a=launch("dark",2);
-    c.getSharedPreferences("sali",0).edit().putString("dua_after","long").commit();
-    SettingsView.page=1;SettingsView.prayerPage=-1;SettingsView.adhanPage=-1;SettingsView.scrollY=0;
+    c.getSharedPreferences("sali",0).edit().putString("dua_after_0","long").commit();
+    SettingsView.page=1;SettingsView.prayerPage=0;SettingsView.adhanPage=-1;SettingsView.scrollY=0;
     a=Robolectric.buildActivity(MainActivity.class).create().start().resume().visible().get();
     ((MainActivity)a).showTab(2);
     org.robolectric.shadows.ShadowLooper.idleMainLooper();
     int w=a.getResources().getDisplayMetrics().widthPixels;
     draw(a.getWindow().getDecorView(),w,H);
     java.util.List<View> vs=new java.util.ArrayList<>();walk(a.getWindow().getDecorView(),vs);
-    android.widget.ScrollView sc=null;View target=findText(a.getWindow().getDecorView(),"الدعاء بعد الصلاة");
+    android.widget.ScrollView sc=null;View target=findText(a.getWindow().getDecorView(),"الدعاء بعد الأذان");
     for(View v:vs)if(v instanceof android.widget.ScrollView)sc=(android.widget.ScrollView)v;
     if(sc==null||target==null)throw new IllegalStateException("du'a card not found");
     int y=0;View cur=target;while(cur!=null&&cur!=sc){y+=cur.getTop();cur=(View)cur.getParent();}
     sc.scrollTo(0,Math.max(0,y-U.dp(c,140)));
     org.robolectric.shadows.ShadowLooper.idleMainLooper();
     save(draw(a.getWindow().getDecorView(),w,H),"theme_dark_dua_card");
-    c.getSharedPreferences("sali",0).edit().putString("dua_after","off").commit();
+    c.getSharedPreferences("sali",0).edit().putString("dua_after_0","off").commit();
   }
   /** The adhan-sounds rows with two downloaded sounds (one chosen, one not) and one downloading. */
   @Test public void adhanRows() throws Exception{

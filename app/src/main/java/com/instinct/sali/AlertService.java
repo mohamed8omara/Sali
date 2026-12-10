@@ -23,7 +23,7 @@ public class AlertService extends Service {
       if(type==Salawat.FRI_AM)title=Prefs.t(c,"جمعة مباركة","Blessed Friday");
       if(type==Salawat.FRI_PM)title=Prefs.t(c,"ساعة الإجابة","The hour of response");
     }
-    else if(type==Scheduler.AFTER&&!Prefs.s(c,"dua_after","off").equals("off")){
+    else if(type==Scheduler.AFTER&&Scheduler.duaOn(c,idx)){
       title=Prefs.t(c,"دعاء بعد صلاة ","Du'a after ")+pn;text=Prefs.t(c,"دعاء الشيخ الشعراوي","Sheikh Al-Sha'rawi's du'a");}
     else {title=Prefs.t(c,"أذكار بعد صلاة ","Dhikr after ")+pn;text=Prefs.t(c,"لا تنس أذكار بعد الصلاة","Don't forget your post-prayer dhikr");}
     if(type==-99){title=Prefs.t(c,"تجربة التنبيه","Test alert");text=Prefs.t(c,"التنبيهات تعمل بشكل سليم","Alerts are working");}
@@ -58,7 +58,7 @@ public class AlertService extends Service {
       sidx=0;vol=Prefs.i(c,"sal_vol",70)/100f;repeats=1;stopper=this::finish;h.postDelayed(stopper,25000);play(false);return START_NOT_STICKY;
     }
     boolean isAdhan=type==Scheduler.ADHAN||type==-99;
-    String dua=type==Scheduler.AFTER?Prefs.s(c,"dua_after","off"):"off";
+    String dua=type==Scheduler.AFTER?Scheduler.duaSel(c,idx):"off";
     boolean isDua=!dua.equals("off");
     boolean longAudio=isAdhan||isDua; // wake lock, alarm usage, duration-based stop
     boolean silent=Prefs.b(c,"silent_"+idx,false);

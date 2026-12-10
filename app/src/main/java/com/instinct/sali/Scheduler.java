@@ -8,6 +8,11 @@ public class Scheduler {
   static final int PRE=0,ADHAN=1,POST_ADHAN=2,AFTER=3,DND_END=4,REFRESH=5;
   public static class Ev{long t;int type,idx;Ev(long t,int type,int idx){this.t=t;this.type=type;this.idx=idx;}}
   static final int[] FIVE={0,2,3,4,5};
+  /** 1.10.2: the du'a is chosen per prayer; a prayer nobody touched keeps the value the app had globally. */
+  static String duaSel(Context c,int idx){return Prefs.s(c,"dua_after_"+idx,Prefs.s(c,"dua_after","off"));}
+  static boolean duaOn(Context c,int idx){return !duaSel(c,idx).equals("off");}
+  /** Minutes after the adhan when the chosen du'a plays, unless that prayer has its own dhikr minutes. */
+  static int duaDelay(Context c,int idx){int d=Prefs.i(c,"dua_delay_"+idx,Prefs.i(c,"dua_delay",5));return d<1?5:d;}
   /** 1.8.4: the single before-prayer alert is 15 minutes. One-time: a stored 10 (the old default) becomes 15. */
   static void migrate(Context c){
     if(!Prefs.b(c,"mig_sal_on",false)){ // 1.8.6: salawat reminder is on by default; whoever never touched it waits one full period for the first one
@@ -29,11 +34,14 @@ public class Scheduler {
           int pre=Prefs.i(c,"pre_"+i,15);if(pre>0)l.add(new Ev(t[i]-pre*60000L,PRE,i));
           if(Prefs.b(c,"at_"+i,true))l.add(new Ev(t[i],ADHAN,i));
           int pa=Prefs.i(c,"pa_"+i,0);if(pa>0)l.add(new Ev(t[i]+pa*60000L,POST_ADHAN,i));
-          int af=Prefs.i(c,"af_"+i,0);if(af>0)l.add(new Ev(t[i]+af*60000L,AFTER,i));
+          // 1.10.2: the du'a used to play only when the per-prayer dhikr minutes were above 0, and those
+          // default to 0, so choosing a du'a played nothing at all. A chosen du'a now brings its own time.
+          if(duaOn(c,i))l.add(new Ev(t[i]+duaDelay(c,i)*60000L,AFTER,i));
+          else{int af=Prefs.i(c,"af_"+i,0);if(af>0)l.add(new Ev(t[i]+af*60000L,AFTER,i));}
         }
         if(Prefs.b(c,"dnd_on_"+i,false)){
           if(!(Prefs.b(c,"en_"+i,true)&&Prefs.b(c,"at_"+i,true)))l.add(new Ev(t[i],ADHAN,i)); // DND start without alert (handled as silent)
-          l.add(new Ev(t[i]+Prefs.i(c,"dnd_min",20)*60000L,DND_END,i));
+          l.add(new Ev(t[i]+Dnd.mins(c,i)*60000L,DND_END,i));
         }
       }
     }

@@ -49,7 +49,7 @@ public class AlarmReceiver extends BroadcastReceiver {
       return;
     }
     if(e.type==Scheduler.REFRESH||stale)return;
-    if(e.type==Scheduler.ADHAN&&Prefs.b(c,"dnd_on_"+e.idx,false))Dnd.start(c);
+    if(e.type==Scheduler.ADHAN&&Prefs.b(c,"dnd_on_"+e.idx,false))Dnd.start(c,e.idx);
     boolean alert=Prefs.b(c,"en_"+e.idx,true)&&(e.type!=Scheduler.ADHAN||Prefs.b(c,"at_"+e.idx,true));
     if(alert)startAlert(c,e.type,e.idx);
   }

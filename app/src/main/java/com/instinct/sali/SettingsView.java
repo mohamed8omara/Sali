@@ -18,7 +18,7 @@ public class SettingsView {
   static int page=-1;static int prayerPage=-1;static int adhanPage=-1;boolean hideHdr=false;
   static final int[] PIC={Icons.PIN,Icons.BELL,Icons.ISHA,Icons.MAGHRIB,Icons.CLOCK,Icons.DHUHR,Icons.GEAR};
   String[] pageTitles(){return new String[]{T("المواقيت","Prayer times"),T("التنبيهات والأذان","Alerts & adhan"),T("الصلاة على النبي ﷺ","Salawat on the Prophet \uFDFA"),T("المظهر والأرقام","Appearance & numerals"),T("الويدجت","Widgets"),T("الطقس والإشعار","Weather & notification"),T("الهاتف والنسخ الاحتياطي والمزيد","Phone, backup & about")};}
-  String[] pageSubs(){return new String[]{T("الموقع وطريقة الحساب والتعديلات","Location, calculation and adjustments"),T("تنبيه كل صلاة وأصوات الأذان والصامت","Per-prayer alerts, adhan sounds, silent mode"),T("تذكيرات وأصوات وساعات هدوء","Reminders, sounds and quiet hours"),T("الوضع والألوان واللغة والأرقام ومشهد المسجد","Theme, colors, language, numerals, mosque scene"),T("تخصيص الويدجت الخمسة","Customize the five widgets"),T("درجة الحرارة والإشعار الدائم","Temperature and ongoing notification"),T("الصلاحيات والنسخ الاحتياطي وحول التطبيق والخصوصية","Permissions, backup, about, privacy")};}
+  String[] pageSubs(){return new String[]{T("الموقع وطريقة الحساب والتعديلات","Location, calculation and adjustments"),T("تنبيه كل صلاة وأصوات الأذان والصامت","Per-prayer alerts, adhan sounds, silent mode"),T("تذكيرات وأصوات وساعات هدوء","Reminders, sounds and quiet hours"),T("الوضع والألوان واللغة والأرقام ومشهد المسجد","Theme, colors, language, numerals, mosque scene"),T("تخصيص الويدجت الخمسة","Customize the five widgets"),T("درجة الحرارة والإشعار الدائم","Temperature and ongoing notification"),T("الصلاحيات والنسخ الاحتياطي وحول التطبيق","Permissions, backup and about")};}
   View build(){
     sv=new ScrollView(c);sv.setBackgroundColor(th.bg);root=U.col(c);int p=U.dp(c,16);root.setPadding(p,p+act.inTop,p,p);sv.addView(root);
     if(prayerPage>=0){
@@ -40,7 +40,7 @@ public class SettingsView {
       return sv;
     }
     if(page<0){
-      root.addView(U.tv(c,th,T("الإعدادات","Settings"),24,th.text,true));
+      TextView rt=U.tv(c,th,T("الإعدادات","Settings"),24,th.text,true);rt.setPadding(0,0,0,U.dp(c,2));root.addView(rt);
       String[] tt=pageTitles(),ss=pageSubs();
       int[][] grp={{0,1,2},{3,4,5},{6}};String[] gh={T("الموقع والتنبيهات","Location & alerts"),T("المظهر","Look"),T("المزيد","More")};
       for(int gi=0;gi<grp.length;gi++){
@@ -65,7 +65,7 @@ public class SettingsView {
     hideHdr=(page==0||page==2||page==4||page==5);
     switch(page){
       case 0:sec1();break;
-      case 1:sec3();sec2();sec2b();break;
+      case 1:sec2b();sec2();sec3();break;
       case 2:secSalawat();break;
       case 3:sec5();secGeneral();break;
       case 4:secPreviews();secWidgets();break;
@@ -247,62 +247,87 @@ public class SettingsView {
         Prefs.put(c,"auto_loc",false);Prefs.put(c,"lat",a);Prefs.put(c,"lng",b);Prefs.put(c,"tz",TimeZone.getDefault().getID());Prefs.put(c,"city",String.format(Locale.US,"%.2f, %.2f",a,b));changed();}catch(Exception e){}})
       .setNegativeButton(T("إلغاء","Cancel"),null).show();
   }
-  // ---------- 2 alerts
+  // ---------- 2 app-wide alert settings
   void sec2(){
-    LinearLayout s=sec(T("التنبيهات","Alerts"),"🔔");
-    preSoundCard(s);
+    LinearLayout s=sec(T("إعدادات عامة","General"),"\u2699\uFE0F");
+    TextView note=U.tv(c,th,T("دي إعدادات التنبيه العامة. كل صلاة ليها صفحتها من فوق: أصواتها وصامتها ودعاؤها.","These are the general alert settings. Each prayer has its own page above: its sounds, its silent mode and its du'a."),12,th.sub,false);
+    note.setPadding(0,0,0,U.dp(c,6));s.addView(note);
     action(s,T("تجربة تنبيه الآن","Test an alert now"),T("يشغّل الفجر بإعداداته الحالية","Plays Fajr alert with its current settings"),()->{
       Intent i=new Intent(c,AlertService.class).putExtra("type",-99).putExtra("idx",0);if(Build.VERSION.SDK_INT>=26)c.startForegroundService(i);else c.startService(i);});
     String[] av={"chime_1","chime_2","chime_3","default"};String[] al=new String[4];for(int i=0;i<4;i++)al[i]=Snd.label(c,av[i]);
-    choice(s,T("نغمة التنبيه بعد الأذان/أذكار بعد الصلاة","Alert tone (after adhan / post-prayer dhikr)"),"alert_snd","chime_1",av,al,false,false);
-    duaCard(s);
+    choice(s,T("نغمة التنبيه القصيرة","Short alert tone"),"alert_snd","chime_1",av,al,false,false);
     slider(s,T("مستوى صوت التنبيه","Alert volume"),"alert_vol",70);
   }
-  /** Per-prayer alert settings now open on their own page; this card only lists the prayers and their state. */
+  /** The five prayers, each opening its own page. This is the whole of the alerts tab apart from the general card. */
   void sec2b(){
     LinearLayout s=sec(T("تخصيص التنبيهات","Customize alerts"),"\uD83D\uDD14");
+    TextView hint=U.tv(c,th,T("اضغط على أي صلاة لتعديل تنبيهاتها وأصواتها وصامتها ودعائها.","Tap a prayer to change its alerts, sounds, silent mode and du'a."),12,th.sub,false);
+    hint.setPadding(0,0,0,U.dp(c,8));s.addView(hint);
     for(int k=0;k<5;k++){final int i=Scheduler.FIVE[k];
       boolean en=Prefs.b(c,"en_"+i,true);
-      LinearLayout r=baseRow(s,Engine.name(c,i),en?T("مفعّل","On"):T("متوقف","Off"));
+      StringBuilder st=new StringBuilder(en?T("مفعّل","On"):T("متوقف","Off"));
+      if(en){
+        if(Prefs.b(c,"dnd_on_"+i,false))st.append(" · ").append(T("صامت ","silent ")).append(Engine.digits(c,""+Dnd.mins(c,i))).append(T(" دقيقة"," min"));
+        if(Scheduler.duaOn(c,i))st.append(" · ").append(Scheduler.duaSel(c,i).equals("short")?T("دعاء قصير","Short du'a"):T("دعاء طويل","Long du'a"));
+      }
+      LinearLayout r=baseRow(s,Engine.name(c,i),st.toString());
       r.setOnClickListener(v->{prayerPage=i;scrollY=0;act.showTab(2);});
       r.addView(U.tv(c,th,"\u203A",20,th.sub,false));
     }
   }
-  /** One prayer's alert settings, on its own page behind a back arrow. Same rows, same order as the old inline list. */
+  /** One prayer's own page: its alerts, its sounds, its silent mode and its du'a. */
   void secPrayer(int i){
     LinearLayout s=sec(Engine.name(c,i),"\uD83D\uDD14");
     toggle(s,T("تفعيل تنبيهات هذه الصلاة","Enable alerts for this prayer"),null,"en_"+i,true,false);
     if(!Prefs.b(c,"en_"+i,true))return;
+    s.addView(cap(T("التنبيهات","Alerts")));
     toggle(s,T("تنبيه وقت الأذان","Alert at adhan time"),null,"at_"+i,true,false);
     choice(s,T("تنبيه قبل الصلاة","Alert before prayer"),"pre_"+i,"15",new String[]{"0","5","10","15","30","60"},new String[]{T("بدون","Off"),T("5 دقائق","5 min"),T("10 دقائق","10 min"),T("15 دقيقة","15 min"),T("30 دقيقة","30 min"),T("60 دقيقة","60 min")},true,false);
     num(s,T("تنبيه قبل بمدة مخصصة (0 = بدون)","Custom before-alert (0 = off)"),"pre_"+i,15,0,180,T("دقيقة","min"));
     num(s,T("تنبيه بعد الأذان (0 = بدون)","Alert after adhan (0 = off)"),"pa_"+i,0,0,120,T("دقيقة","min"));
-    num(s,T("تنبيه أذكار بعد الصلاة (0 = بدون)","Post-prayer dhikr alert (0 = off)"),"af_"+i,0,0,180,T("دقيقة","min"));
     toggle(s,T("الاهتزاز","Vibration"),null,"vib_"+i,true,false);
     toggle(s,T("وضع التنبيه الصامت (إشعار فقط)","Silent mode (notification only)"),null,"silent_"+i,false,false);
     choice(s,T("تكرار الأذان","Repeat adhan"),"rep_"+i,"1",new String[]{"1","2","3"},new String[]{T("مرة واحدة","Once"),T("مرتان","Twice"),T("3 مرات","3 times")},true,false);
+    s.addView(cap(T("الأصوات","Sounds")));
+    soundGroup(s,i);
+    preSoundRow(s,i);
+    s.addView(cap(T("الصامت وقت الصلاة","Silent at prayer time")));
+    toggle(s,T("تفعيل الصامت وقت هذه الصلاة","Silence during this prayer"),null,"dnd_on_"+i,false,false);
+    if(Prefs.b(c,"dnd_on_"+i,false)){
+      num(s,T("مدة الصامت","Silent duration"),"dnd_min_"+i,Dnd.mins(c,i),1,120,T("دقيقة","min"));
+      toggle(s,T("السماح بالمكالمات أثناء الصامت","Allow calls during silent"),T("حسب إعدادات الأولوية في الهاتف. عند الإيقاف يسمح بالمنبهات فقط","Follows phone priority settings. Off = alarms only"),"dnd_calls_"+i,true,false);
+      if(!Dnd.granted(c))action(s,T("صلاحية وضع عدم الإزعاج","Do Not Disturb access"),T("مطلوبة للصامت، اضغط للمنح","Needed for silent mode, tap to grant"),()->{
+        try{act.startActivity(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS));}catch(Exception e){}});
+    }
+    s.addView(cap(T("بعد الصلاة","After the prayer")));
+    duaBlock(s,i);
+    if(!Scheduler.duaOn(c,i))
+      num(s,T("تنبيه أذكار بعد الصلاة (0 = بدون)","Post-prayer dhikr alert (0 = off)"),"af_"+i,0,0,180,T("دقيقة","min"));
     action(s,T("تطبيق هذه الإعدادات على كل الصلوات","Apply these settings to all prayers"),null,()->{
       for(int j:Scheduler.FIVE){if(j==i)continue;
-        for(String kx:new String[]{"en_","at_","vib_","silent_"})Prefs.put(c,kx+j,Prefs.b(c,kx+i,kx.equals("silent_")?false:true));
-        for(String kx:new String[]{"pa_","af_"})Prefs.put(c,kx+j,Prefs.i(c,kx+i,0));Prefs.put(c,"pre_"+j,Prefs.i(c,"pre_"+i,15));
-        Prefs.put(c,"dur_"+j,Prefs.i(c,"dur_"+i,300));Prefs.put(c,"rep_"+j,Prefs.i(c,"rep_"+i,1));}
+        for(String kx:new String[]{"en_","at_","vib_","silent_","dnd_on_"})Prefs.put(c,kx+j,Prefs.b(c,kx+i,kx.equals("silent_")));
+        for(String kx:new String[]{"pa_","af_","rep_","dnd_min_","dua_delay_","vol_"})Prefs.put(c,kx+j,Prefs.i(c,kx+i,0));
+        for(String kx:new String[]{"presnd_","dua_after_","snd_","cust_"})Prefs.put(c,kx+j,Prefs.s(c,kx+i,""));
+        Prefs.put(c,"pre_"+j,Prefs.i(c,"pre_"+i,15));
+        Prefs.put(c,"dnd_calls_"+j,Prefs.b(c,"dnd_calls_"+i,true));
+        Prefs.put(c,"dur_"+j,Prefs.i(c,"dur_"+i,300));}
       Toast.makeText(c,T("تم التطبيق","Applied"),Toast.LENGTH_SHORT).show();changed();});
   }
   TextView seg(String label,boolean on,Runnable r){
     TextView t=U.tv(c,th,label,13,on?th.onAccent:th.text,on);t.setGravity(Gravity.CENTER);int p=U.dp(c,10);t.setPadding(p,p,p,p);
     t.setBackground(U.round(on?th.accent:th.line,10,c));t.setOnClickListener(v->r.run());return t;
   }
-  /** Sheikh Al-Sha'rawi's post-prayer du'a: off, short or long. Plays instead of the alert tone when the post-prayer dhikr alert fires. */
-  void duaCard(LinearLayout s){
+  /** Sheikh Al-Sha'rawi's post-prayer du'a for one prayer: off, short or long, and when it plays. */
+  void duaBlock(LinearLayout s,int i){
     LinearLayout box=U.col(c);box.setPadding(0,U.dp(c,12),0,U.dp(c,8));
-    box.addView(U.tv(c,th,T("الدعاء بعد الصلاة","Post-prayer du'a"),15,th.accent,true));
-    TextView hint=U.tv(c,th,T("دعاء الشيخ الشعراوي. يشتغل بدل نغمة التنبيه وقت «تنبيه أذكار بعد الصلاة» (اضبط دقايقه في إعدادات كل صلاة). اضغط ▶ للاستماع.","Sheikh Al-Sha'rawi's du'a. Plays instead of the alert tone when the post-prayer dhikr alert fires (set its minutes in each prayer's settings). Tap ▶ to listen."),12,th.sub,false);
+    box.addView(U.tv(c,th,T("الدعاء بعد الأذان","Du'a after the adhan"),15,th.accent,true));
+    TextView hint=U.tv(c,th,T("دعاء الشيخ الشعراوي. اختَر دعاءً فيشتغل بدل نغمة التنبيه بعد هذه الصلاة في الوقت المحدد تحته، من غير أي إعداد آخر. اضغط ▶ للاستماع.","Sheikh Al-Sha'rawi's du'a. Pick one and it plays instead of the alert tone after this prayer at the time set under it, with nothing else to switch on. Tap ▶ to listen."),12,th.sub,false);
     hint.setPadding(0,U.dp(c,4),0,U.dp(c,8));box.addView(hint);
     String[] vals={"off","short","long"};
     String[] names={T("بدون","Off"),
       T("دعاء قصير","Short du'a")+" · "+(Prefs.ar(c)?Engine.digits(c,"19")+" ثانية":"0:19"),
       T("دعاء طويل","Long du'a")+" · "+(Prefs.ar(c)?"دقيقة و"+Engine.digits(c,"10")+" ثوانٍ":"1:10")};
-    String cur=Prefs.s(c,"dua_after","off");
+    String cur=Scheduler.duaSel(c,i);
     for(int k=0;k<3;k++){
       final String v=vals[k];boolean on=v.equals(cur);
       LinearLayout r=U.row(c);int pd=U.dp(c,6);r.setPadding(pd,U.dp(c,10),pd,U.dp(c,10));
@@ -330,68 +355,71 @@ public class SettingsView {
         });
         r.addView(pl);
       }
-      r.setOnClickListener(x->{Prefs.put(c,"dua_after",v);stopPreview();refresh();});
+      r.setOnClickListener(x->{Prefs.put(c,"dua_after_"+i,v);stopPreview();refresh();});
       box.addView(r);
+    }
+    if(!cur.equals("off")){
+      num(box,T("وقت الدعاء بعد الأذان","When the du'a plays"),"dua_delay_"+i,Scheduler.duaDelay(c,i),1,60,T("دقيقة","min"));
+      LinearLayout tr=U.row(c);int tp=U.dp(c,6);tr.setPadding(tp,U.dp(c,10),tp,U.dp(c,10));
+      tr.addView(U.tv(c,th,T("تجربة الدعاء الآن","Test the du'a now"),14,th.accent,true),new LinearLayout.LayoutParams(0,-2,1));
+      tr.addView(U.tv(c,th,"\u25B6",14,th.accent,false));
+      tr.setOnClickListener(x->{
+        stopPreview();
+        try{
+          Intent svc=new Intent(c,AlertService.class).putExtra("type",Scheduler.AFTER).putExtra("idx",i);
+          if(Build.VERSION.SDK_INT>=26)c.startForegroundService(svc);else c.startService(svc);
+        }catch(Exception e){Toast.makeText(c,T("مش قادر أشغّل الصوت","Couldn't start the sound"),Toast.LENGTH_SHORT).show();}
+      });
+      box.addView(tr);
     }
     s.addView(box);
   }
-  void preSoundCard(LinearLayout s){
-    LinearLayout box=U.col(c);box.setPadding(0,U.dp(c,12),0,U.dp(c,8));
-    box.addView(U.tv(c,th,T("صوت التنبيه قبل الصلاة: الجديد أو القديم","Before-prayer alert sound: New or Old"),15,th.accent,true));
-    TextView hint=U.tv(c,th,T("اختار لكل صلاة، واضغط ▶ للمعاينة. يشتغل قبل الصلاة بالمدة المحددة في إعدادات كل صلاة (الافتراضي 10 دقائق).","Pick per prayer and tap ▶ to preview. Plays before each prayer by the time set in that prayer's settings (default 10 min)."),12,th.sub,false);
-    hint.setPadding(0,U.dp(c,4),0,U.dp(c,8));box.addView(hint);
-    // all prayers
-    boolean allNew=true,allOld=true;for(int i:Scheduler.FIVE){String v=Prefs.s(c,"presnd_"+i,"new");if(!v.equals("new"))allNew=false;if(!v.equals("old"))allOld=false;}
-    LinearLayout ra=U.row(c);ra.setPadding(0,U.dp(c,4),0,U.dp(c,8));
-    TextView ln=U.tv(c,th,T("كل الصلوات","All prayers"),14,th.text,true);ra.addView(ln,new LinearLayout.LayoutParams(0,-2,1));
-    ra.addView(seg(T("الجديد","New"),allNew,()->{for(int i:Scheduler.FIVE)Prefs.put(c,"presnd_"+i,"new");stopPreview();refresh();}),new LinearLayout.LayoutParams(U.dp(c,80),-2));
-    View sp=new View(c);ra.addView(sp,new LinearLayout.LayoutParams(U.dp(c,6),1));
-    ra.addView(seg(T("القديم","Old"),allOld,()->{for(int i:Scheduler.FIVE)Prefs.put(c,"presnd_"+i,"old");stopPreview();refresh();}),new LinearLayout.LayoutParams(U.dp(c,80),-2));
-    View sp2=new View(c);ra.addView(sp2,new LinearLayout.LayoutParams(U.dp(c,46),1));
-    box.addView(ra);
-    for(int k=0;k<5;k++){final int i=Scheduler.FIVE[k];String cur=Prefs.s(c,"presnd_"+i,"new");
-      LinearLayout r=U.row(c);r.setPadding(0,U.dp(c,4),0,U.dp(c,4));
-      r.addView(U.tv(c,th,Engine.name(c,i),14,th.text,false),new LinearLayout.LayoutParams(0,-2,1));
-      r.addView(seg(T("الجديد","New"),cur.equals("new"),()->{Prefs.put(c,"presnd_"+i,"new");stopPreview();refresh();}),new LinearLayout.LayoutParams(U.dp(c,80),-2));
-      View g1=new View(c);r.addView(g1,new LinearLayout.LayoutParams(U.dp(c,6),1));
-      r.addView(seg(T("القديم","Old"),cur.equals("old"),()->{Prefs.put(c,"presnd_"+i,"old");stopPreview();refresh();}),new LinearLayout.LayoutParams(U.dp(c,80),-2));
-      View g2=new View(c);r.addView(g2,new LinearLayout.LayoutParams(U.dp(c,6),1));
-      boolean playing=prevIdx==i+10;
-      r.addView(seg(playing?"■":"▶",playing,()->{
-        if(prevIdx==i+10){stopPreview();refresh();return;}
-        stopPreview();
-        try{prev=new MediaPlayer();prev.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
-          Snd.source(c,prev,"soon_"+Prefs.s(c,"presnd_"+i,"new"),i);float vv=Prefs.i(c,"alert_vol",70)/100f;prev.setVolume(vv,vv);prevIdx=i+10;
-          prev.setOnPreparedListener(MediaPlayer::start);prev.setOnCompletionListener(m->{stopPreview();});prev.prepareAsync();refresh();}catch(Exception e){stopPreview();}}),new LinearLayout.LayoutParams(U.dp(c,40),-2));
-      box.addView(r);}
-    s.addView(box);View line=new View(c);line.setBackgroundColor(th.line);s.addView(line,new LinearLayout.LayoutParams(-1,1));
+  /** One prayer's adhan sound: the picker, its volume, a preview and the download library. */
+  void soundGroup(LinearLayout s,int i){
+    final String[] ids=Snd.idsFor(c,i);final String[] sl=new String[ids.length];for(int q=0;q<ids.length;q++)sl[q]=Snd.label(c,ids[q]);
+    String cur=Snd.sel(c,i);
+    LinearLayout g=group(s,"ad"+i,T("صوت الأذان","Adhan sound"),Snd.label(c,cur));
+    int sel=0;for(int j=0;j<ids.length;j++)if(ids[j].equals(cur))sel=j;final int sel0=sel;
+    LinearLayout r=baseRow(g,T("الصوت","Sound"),sl[sel]);r.addView(U.tv(c,th,"\u203A",20,th.sub,false));
+    r.setOnClickListener(v->new U.B(act,th).setTitle(Engine.name(c,i)).setSingleChoiceItems(sl,sel0,(d,w)->{
+      d.dismiss();stopPreview();
+      if(ids[w].equals("custom")){Intent in=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*");act.startActivityForResult(in,100+i);}
+      else{Prefs.put(c,"snd_"+i,ids[w]);changed();}}).show());
+    slider(g,T("مستوى صوت الأذان","Adhan volume"),"vol_"+i,80);
+    action(g,prevIdx==i?T("إيقاف المعاينة","Stop preview"):T("معاينة الصوت","Preview sound"),null,()->{
+      if(prevIdx==i){stopPreview();refresh();return;}
+      stopPreview();
+      try{prev=new MediaPlayer();prev.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+        Snd.source(c,prev,Snd.sel(c,i),i);float vv=Prefs.i(c,"vol_"+i,80)/100f;prev.setVolume(vv,vv);prevIdx=i;
+        prev.setOnPreparedListener(MediaPlayer::start);prev.setOnCompletionListener(m->{stopPreview();});prev.prepareAsync();refresh();}catch(Exception e){stopPreview();}});
+    action(g,T("أصوات أذان للتحميل","Adhan sounds to download"),T("مؤذنون مصريون، تنزيل مرة واحدة ثم تعمل بدون إنترنت","Egyptian muezzins, download once then works offline"),()->{adhanPage=0;refresh();});
+    action(g,T("استخدام هذا الصوت لكل الصلوات","Use this sound for all prayers"),null,()->{
+      for(int j:Scheduler.FIVE){if(!(j!=0&&Snd.sel(c,i).equals("azan_harak")))Prefs.put(c,"snd_"+j,Snd.sel(c,i));if(j!=i&&Prefs.s(c,"cust_"+i,"").length()>0)Prefs.put(c,"cust_"+j,Prefs.s(c,"cust_"+i,""));Prefs.put(c,"vol_"+j,Prefs.i(c,"vol_"+i,80));}
+      Toast.makeText(c,T("تم التطبيق","Applied"),Toast.LENGTH_SHORT).show();changed();});
   }
-  // ---------- 3 adhan
+  /** One prayer's before-prayer alert sound: new or old, with a preview. */
+  void preSoundRow(LinearLayout s,int i){
+    s.addView(U.tv(c,th,T("صوت التنبيه قبل الصلاة","Before-prayer alert sound"),15,th.text,false));
+    LinearLayout r=U.row(c);r.setPadding(0,U.dp(c,6),0,U.dp(c,10));
+    String cur=Prefs.s(c,"presnd_"+i,"new");
+    r.addView(seg(T("الجديد","New"),cur.equals("new"),()->{Prefs.put(c,"presnd_"+i,"new");stopPreview();refresh();}),new LinearLayout.LayoutParams(U.dp(c,74),-2));
+    View g1=new View(c);r.addView(g1,new LinearLayout.LayoutParams(U.dp(c,6),1));
+    r.addView(seg(T("القديم","Old"),cur.equals("old"),()->{Prefs.put(c,"presnd_"+i,"old");stopPreview();refresh();}),new LinearLayout.LayoutParams(U.dp(c,74),-2));
+    View g2=new View(c);r.addView(g2,new LinearLayout.LayoutParams(U.dp(c,6),1));
+    boolean playing=prevIdx==i+10;
+    r.addView(seg(playing?"\u25A0":"\u25B6",playing,()->{
+      if(prevIdx==i+10){stopPreview();refresh();return;}
+      stopPreview();
+      try{prev=new MediaPlayer();prev.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+        Snd.source(c,prev,"soon_"+Prefs.s(c,"presnd_"+i,"new"),i);float vv=Prefs.i(c,"alert_vol",70)/100f;prev.setVolume(vv,vv);prevIdx=i+10;
+        prev.setOnPreparedListener(MediaPlayer::start);prev.setOnCompletionListener(m->{stopPreview();});prev.prepareAsync();refresh();}catch(Exception e){stopPreview();}}),new LinearLayout.LayoutParams(U.dp(c,40),-2));
+    s.addView(r);
+  }
+  // ---------- 3 adhan library
   void sec3(){
-    LinearLayout s=sec(T("الأذان","Adhan"),"🔊");
-    TextView note=U.tv(c,th,T("المؤذن الافتراضي: سعد الغامدي، وللفجر عبد الناصر حرك. تقدر تختار نغمة أو ملف صوتي من هاتفك لأي صلاة.","Defaults: Saad Al-Ghamdi, and Abdelnaser Harak for Fajr. You can pick a tone or an audio file from your phone for any prayer."),12,th.sub,false);note.setPadding(0,0,0,U.dp(c,6));s.addView(note);
+    LinearLayout s=sec(T("مكتبة الأصوات","Sound library"),"\uD83D\uDD0A");
+    TextView note=U.tv(c,th,T("نزّل صوت مرة واحدة ويشتغل بعدها من غير إنترنت، واختَر لكل صلاة صوتها من صفحتها.","Download a sound once and it works offline; pick each prayer's sound from its own page."),12,th.sub,false);note.setPadding(0,0,0,U.dp(c,6));s.addView(note);
     action(s,T("أصوات أذان للتحميل","Adhan sounds to download"),T("مؤذنون مصريون، تنزيل مرة واحدة ثم تعمل بدون إنترنت","Egyptian muezzins, download once then works offline"),()->{adhanPage=0;refresh();});
-        for(int k=0;k<5;k++){final int i=Scheduler.FIVE[k];
-      final String[] ids=Snd.idsFor(c,i);final String[] sl=new String[ids.length];for(int q=0;q<ids.length;q++)sl[q]=Snd.label(c,ids[q]);
-      String cur=Snd.sel(c,i);
-      LinearLayout g=group(s,"ad"+i,Engine.name(c,i),Snd.label(c,cur));
-      int sel=0;for(int j=0;j<ids.length;j++)if(ids[j].equals(cur))sel=j;final int sel0=sel;
-      LinearLayout r=baseRow(g,T("الصوت","Sound"),sl[sel]);r.addView(U.tv(c,th,"›",20,th.sub,false));
-      r.setOnClickListener(v->new U.B(act,th).setTitle(Engine.name(c,i)).setSingleChoiceItems(sl,sel0,(d,w)->{
-        d.dismiss();stopPreview();
-        if(ids[w].equals("custom")){Intent in=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*");act.startActivityForResult(in,100+i);}
-        else{Prefs.put(c,"snd_"+i,ids[w]);changed();}}).show());
-      slider(g,T("مستوى صوت الأذان","Adhan volume"),"vol_"+i,80);
-      action(g,prevIdx==i?T("إيقاف المعاينة","Stop preview"):T("معاينة الصوت","Preview sound"),null,()->{
-        if(prevIdx==i){stopPreview();refresh();return;}
-        stopPreview();
-        try{prev=new MediaPlayer();prev.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
-          Snd.source(c,prev,Snd.sel(c,i),i);float vv=Prefs.i(c,"vol_"+i,80)/100f;prev.setVolume(vv,vv);prevIdx=i;
-          prev.setOnPreparedListener(MediaPlayer::start);prev.setOnCompletionListener(m->{stopPreview();});prev.prepareAsync();refresh();}catch(Exception e){stopPreview();}});
-      action(g,T("استخدام هذا الصوت لكل الصلوات","Use this sound for all prayers"),null,()->{
-        for(int j:Scheduler.FIVE){if(!(j!=0&&Snd.sel(c,i).equals("azan_harak")))Prefs.put(c,"snd_"+j,Snd.sel(c,i));if(j!=i&&Prefs.s(c,"cust_"+i,"").length()>0)Prefs.put(c,"cust_"+j,Prefs.s(c,"cust_"+i,""));Prefs.put(c,"vol_"+j,Prefs.i(c,"vol_"+i,80));}
-        Toast.makeText(c,T("تم التطبيق","Applied"),Toast.LENGTH_SHORT).show();changed();});
-    }
   }
   static void stopPreview(){if(prev!=null){try{prev.stop();}catch(Exception e){}try{prev.release();}catch(Exception e){}prev=null;}prevIdx=-1;}
   // ---------- downloaded adhan sounds: one page where a sound is heard, chosen, downloaded and deleted
@@ -516,9 +544,7 @@ public class SettingsView {
     boolean g=Dnd.granted(c);
     action(s,T("صلاحية وضع عدم الإزعاج","Do Not Disturb access"),g?T("ممنوحة ✓","Granted ✓"):T("غير ممنوحة، اضغط للمنح (مطلوبة لتفعيل الصامت وقت الصلاة)","Not granted, tap to grant (needed for silent during prayer)"),()->{
       try{act.startActivity(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS));}catch(Exception e){}});
-    num(s,T("مدة الصامت وقت الصلاة","Silent duration"),"dnd_min",20,1,120,T("دقيقة","min"));
-    toggle(s,T("السماح بالمكالمات أثناء الصامت","Allow calls during silent"),T("حسب إعدادات الأولوية في الهاتف. عند الإيقاف يسمح بالمنبهات فقط","Follows phone priority settings. Off = alarms only"),"dnd_calls",true,false);
-    for(int k=0;k<5;k++){int i=Scheduler.FIVE[k];toggle(s,T("وضع صامت وقت ","Silent at ")+Engine.name(c,i),null,"dnd_on_"+i,false,false);}
+    // The per-prayer silent switches and their duration live on each prayer's own page now.
     action(s,T("إعدادات الإشعارات","Notification settings"),null,()->{
       try{act.startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,c.getPackageName()));}catch(Exception e){}});
     action(s,T("العمل في الخلفية (البطارية)","Background work (battery)"),batteryOk(c)?T("مستثنى من توفير البطارية ✓ (على سامسونج راجع الخطوات أيضًا)","Exempt from battery optimization ✓ (on Samsung also check the steps)"):T("غير مستثنى، اضغط للخطوات","Not exempt, tap for steps"),()->batteryGuide(act));
@@ -678,8 +704,8 @@ public class SettingsView {
     action(s,T("استعادة الإعدادات الافتراضية","Reset to defaults"),null,()->new U.B(act,th).setMessage(T("سيتم إرجاع كل الإعدادات للوضع الافتراضي. متأكد؟","All settings will be reset. Continue?"))
       .setPositiveButton(T("نعم","Yes"),(d,w)->{Dnd.end(c);Prefs.reset(c);Scheduler.refreshAll(c);act.recreate();}).setNegativeButton(T("لا","No"),null).show());
     action(s,T("حول التطبيق","About"),null,()->new U.B(act,th).setTitle("صَلِّ | SALI").setMessage(T(
-      "الإصدار 1.10.1\n\nتطبيق مواقيت صلاة عربي بسيط وسريع.\n\nهذا التطبيق مبني بالكامل بواسطة Instinct (مساعد ذكاء اصطناعي)، من التصميم إلى الكود.\n\nالأذان بصوت: سعد الغامدي، وأذان الفجر بصوت عبد الناصر حرك. ويمكن تنزيل أصوات أذان أخرى من موقع إسلام ويب.\n\nدعاء ما بعد الصلاة بصوت: الشيخ محمد متولي الشعراوي.\n\nالخط: 18 Khebrat Musamim.\n\nفكرة وتصميم: محمد عماره.\n\nأصوات الصلاة على النبي ﷺ وأيقونتها من مشروع ShafeeZekr للمطوّر Islam AlorabI (رخصة MIT):\nhttps://github.com/islamalorabi/ShafeeZekr\n\nMIT License\nCopyright (c) 2026 Islam AlorabI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n\nالمواقيت محسوبة محليًا وهي تقريبية، راجع الجهة الرسمية في بلدك عند الحاجة.",
-      "Version 1.10.1\n\nA simple, fast Arabic prayer times app.\n\nThis app was built entirely by Instinct (an AI assistant), from design to code.\n\nAdhan recitations: Saad Al-Ghamdi, and the Fajr adhan by Abdelnaser Harak. More adhan sounds can be downloaded from islamweb.\n\nPost-prayer du'a recitation: Sheikh Muhammad Metwalli Al-Sha'rawi.\n\nFont: 18 Khebrat Musamim.\n\nIdea and design: Mohamed Emara.\n\nSalawat sounds and icon are from the ShafeeZekr project by Islam AlorabI (MIT License):\nhttps://github.com/islamalorabi/ShafeeZekr\n\nMIT License\nCopyright (c) 2026 Islam AlorabI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n\nTimes are calculated on-device and are approximate; check your local authority when needed."))
+      "الإصدار 1.10.2\n\nتطبيق مواقيت صلاة عربي بسيط وسريع.\n\nهذا التطبيق مبني بالكامل بواسطة Instinct (مساعد ذكاء اصطناعي)، من التصميم إلى الكود.\n\nالأذان بصوت: سعد الغامدي، وأذان الفجر بصوت عبد الناصر حرك. ويمكن تنزيل أصوات أذان أخرى من موقع إسلام ويب.\n\nدعاء ما بعد الصلاة بصوت: الشيخ محمد متولي الشعراوي.\n\nالخط: 18 Khebrat Musamim.\n\nفكرة وتصميم: محمد عماره.\n\nأصوات الصلاة على النبي ﷺ وأيقونتها من مشروع ShafeeZekr للمطوّر Islam AlorabI (رخصة MIT):\nhttps://github.com/islamalorabi/ShafeeZekr\n\nMIT License\nCopyright (c) 2026 Islam AlorabI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n\nالمواقيت محسوبة محليًا وهي تقريبية، راجع الجهة الرسمية في بلدك عند الحاجة.",
+      "Version 1.10.2\n\nA simple, fast Arabic prayer times app.\n\nThis app was built entirely by Instinct (an AI assistant), from design to code.\n\nAdhan recitations: Saad Al-Ghamdi, and the Fajr adhan by Abdelnaser Harak. More adhan sounds can be downloaded from islamweb.\n\nPost-prayer du'a recitation: Sheikh Muhammad Metwalli Al-Sha'rawi.\n\nFont: 18 Khebrat Musamim.\n\nIdea and design: Mohamed Emara.\n\nSalawat sounds and icon are from the ShafeeZekr project by Islam AlorabI (MIT License):\nhttps://github.com/islamalorabi/ShafeeZekr\n\nMIT License\nCopyright (c) 2026 Islam AlorabI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n\nTimes are calculated on-device and are approximate; check your local authority when needed."))
       .setPositiveButton(T("حسنًا","OK"),null).show());
     action(s,T("سياسة الخصوصية","Privacy policy"),null,()->new U.B(act,th).setTitle(T("سياسة الخصوصية","Privacy policy")).setMessage(T(
       "• التطبيق لا يجمع أي بيانات شخصية ولا يحتوي على أي إعلانات أو تتبع.\n• الاتصال بالإنترنت مستخدم لثلاثة أشياء فقط: جلب درجة الحرارة من خدمة Open-Meteo (يمكن إيقافه من الإعدادات)، ويُرسل لها خط العرض وخط الطول مقرّبين لخانتين عشريتين (حوالي كيلومتر)؛ وجلب التاريخ الهجري الرسمي من دار الإفتاء المصرية مرة واحدة في اليوم، ولا يُرسل لها أي بيانات عنك ولا موقعك. والتحقق من تحديثات التطبيق على جيتهوب مرة واحدة في اليوم، من غير أي بيانات عنك. بدون إنترنت يُحسب التاريخ على الجهاز.\n• الموقع يُستخدم داخل الهاتف لحساب المواقيت والقبلة.\n• كل الإعدادات محفوظة على هاتفك فقط وتُحذف عند إزالة التطبيق.\n• الأذونات: الموقع (اختياري)، الإشعارات، المنبهات الدقيقة، الإنترنت (للطقس والتاريخ الهجري والتحديثات).",
