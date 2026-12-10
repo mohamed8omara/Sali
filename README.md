@@ -357,7 +357,7 @@ Every sound the app ships is in the repository: the two adhan recordings, the po
 - **Downloadable adhan sounds**: from [Islamweb](https://audio.islamweb.net/), fetched from their servers when the user asks, credited in the app as "الأصوات من موقع إسلام ويب". The recordings belong to their owners.
 - **Salawat sounds and icon**: from the [ShafeeZekr](https://github.com/islamalorabi/ShafeeZekr) project by Islam AlorabI, MIT licence.
 - **Font**: 18 Khebrat Musamim, included in `app/src/main/assets/fonts/`.
-- **Idea and design**: Mohamed Emara.
+- **Idea and design**: Mohamed Omara.
 - **Licence**: MIT, see the `LICENSE` file.
 - **App**: built entirely by Instinct (an AI assistant), from design to code.
 
