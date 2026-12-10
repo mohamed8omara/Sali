@@ -23,7 +23,7 @@
 
 <img src="docs/img/home-dark.jpg" width="19%" alt="الرئيسية (ليلي)"> <img src="docs/img/home-light.jpg" width="19%" alt="الرئيسية (فاتح)"> <img src="docs/img/qibla.jpg" width="19%" alt="القبلة"> <img src="docs/img/adhan-sounds.jpg" width="19%" alt="أصوات الأذان"> <img src="docs/img/settings.jpg" width="19%" alt="الإعدادات">
 
-[English below](#english) | [صفحة التطبيق](docs/index.html)
+[English below](#english) | [صفحة التطبيق](https://mohamed8omara.github.io/Sali/)
 
 </div>
 
