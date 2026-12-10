@@ -131,7 +131,7 @@ public class MainActivity extends Activity {
   void openSettings(){showTab(2);}
   void rebuildAll(){recreate();}
   @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);}
-  @Override protected void onResume(){super.onResume();if(getIntent()!=null&&getIntent().getBooleanExtra("refresh_loc",false)){getIntent().removeExtra("refresh_loc");fetchLocation();Weather.refreshIfNeeded(this,true);}h.post(ticker);if(tab==1&&qibla!=null)qibla.start();if(tab==0&&home!=null)home.recompute();if(tab==2&&settings!=null)settings.refresh();Scheduler.refreshAll(this);if(asking)h.postDelayed(this::checkAskStuck,1500);}
+  @Override protected void onResume(){super.onResume();if(getIntent()!=null&&getIntent().getBooleanExtra("refresh_loc",false)){getIntent().removeExtra("refresh_loc");fetchLocation();Weather.refreshIfNeeded(this,true);}h.post(ticker);if(tab==1&&qibla!=null)qibla.start();if(tab==0&&home!=null)home.recompute();if(tab==2&&settings!=null)settings.refresh();Scheduler.refreshAll(this);Updater.autoCheck(this);if(asking)h.postDelayed(this::checkAskStuck,1500);}
   @Override protected void onPause(){super.onPause();h.removeCallbacks(ticker);if(qibla!=null)qibla.stop();SettingsView.stopPreview();}
   // ---- location
   void fetchLocation(){

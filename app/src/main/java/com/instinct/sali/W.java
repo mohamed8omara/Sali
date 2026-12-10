@@ -42,14 +42,15 @@ public class W {
       int size=Math.max(1,Math.round(WidgetArt.CD[1])),col=WidgetArt.cdColor;
       // the platform Chronometer prints MM:SS under an hour and H:MM:SS above it, so the hours are a
       // separate prefix kept in step by this build (the widget is rebuilt every minute).
-      v.setTextViewText(R.id.cdh,(Math.max(0,target-now)/3600000L)+":");
+      long rem=Math.max(0,target-now);
+      v.setTextViewText(R.id.cdh,rem>=3600000L?"":"0:");
       v.setTextViewTextSize(R.id.cdlbl,TypedValue.COMPLEX_UNIT_PX,size);
       v.setTextViewTextSize(R.id.cdh,TypedValue.COMPLEX_UNIT_PX,size);
       v.setTextViewTextSize(R.id.cd,TypedValue.COMPLEX_UNIT_PX,size);
       v.setTextColor(R.id.cdlbl,col);v.setTextColor(R.id.cdh,col);v.setTextColor(R.id.cd,col);
       v.setInt(R.id.cdrow,"setLayoutDirection",ar?View.LAYOUT_DIRECTION_RTL:View.LAYOUT_DIRECTION_LTR);
       v.setViewPadding(R.id.cdrow,0,Math.max(0,Math.round(WidgetArt.CD[0])),0,0);
-      v.setChronometer(R.id.cd,android.os.SystemClock.elapsedRealtime()+Math.max(0,target-now),null,true);
+      v.setChronometer(R.id.cd,android.os.SystemClock.elapsedRealtime()+rem,null,true);
       v.setChronometerCountDown(R.id.cd,true);
     }
     return v;

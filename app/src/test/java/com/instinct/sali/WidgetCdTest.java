@@ -71,8 +71,23 @@ public class WidgetCdTest {
     for(int k=0;k<4;k++){
       View v=inflate(c,k);
       android.widget.TextView h=v.findViewById(R.id.cdh);
-      assertEquals("kind "+NM[k]+" hours prefix",View.VISIBLE,h.getVisibility());
-      assertTrue("kind "+NM[k]+" prefix was "+h.getText(),h.getText().toString().matches("\\d{1,2}:"));
+      assertEquals("kind "+NM[k]+" hours field",View.VISIBLE,h.getVisibility());
+      String pre=h.getText().toString();
+      assertTrue("kind "+NM[k]+" prefix was "+pre,pre.isEmpty()||pre.equals("0:"));
+    }
+  }
+  /** 1.10.1 regression: 1.9.10 always prefixed the hours, so anything over an hour read "1:1:04:26".
+   *  The platform Chronometer prints H:MM:SS by itself from an hour up, so the field must be empty then. */
+  @Test public void theHoursFieldNeverRepeatsTheChronometerHours(){
+    Context c=app("lang=ar");
+    for(int k=0;k<4;k++){
+      View v=inflate(c,k);
+      android.widget.Chronometer cd=v.findViewById(R.id.cd);
+      android.widget.TextView h=v.findViewById(R.id.cdh);
+      long rem=cd.getBase()-android.os.SystemClock.elapsedRealtime();
+      String pre=h.getText().toString();
+      if(rem>=3600000L)assertEquals("kind "+NM[k]+": the chronometer already prints the hour",pre,"");
+      else assertEquals("kind "+NM[k]+": a zero hour keeps the field",pre,"0:");
     }
   }
   @Test public void turningTheCountdownOffLeavesNoRow(){
