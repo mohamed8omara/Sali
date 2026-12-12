@@ -7,6 +7,11 @@ public class AlertService extends Service {
   MediaPlayer mp;Handler h=new Handler(Looper.getMainLooper());Runnable stopper;int repeats;String sid;int sidx;float vol;boolean vibrate;
   boolean adhanActive,testAlert,chainDua;Notification curNotif;AudioManager am;Object focusReq;final AudioManager.OnAudioFocusChangeListener fl=x->{};
   static final String CH="sali_alert_v1";static final int NID=4242;
+  /** 1.10.9: a new channel id. A channel's importance and sound are frozen once it exists, and v1 was
+   *  created silent, so the reminder could never sound there again without him changing it by hand. */
+  static final String SAL_CH="sali_salawat_v2";
+  /** This run is a salawat reminder: its notification goes away when the reminder is over. */
+  boolean salNotif;
   /** Title and text for an alert type. Shared with AlarmReceiver's fallback notification. */
   static String[] content(Context c,int type,int idx){
     String pn=Engine.name(c,idx);
@@ -44,21 +49,28 @@ public class AlertService extends Service {
     NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);
     boolean sal=(type>=Salawat.SALAWAT&&type<=Salawat.DAILY)||type==-98;
     if(type==-98){title=Prefs.t(c,"اللهم صلِّ وسلِّم على نبينا محمد ﷺ","O Allah, send blessings and peace upon our Prophet Muhammad \uFDFA");text=Prefs.t(c,"هذه تجربة تذكير","This is a test reminder");}
-    if(Build.VERSION.SDK_INT>=26&&sal){NotificationChannel sc=new NotificationChannel("sali_salawat_v1",Prefs.t(c,"الصلاة على النبي ﷺ","Salawat reminders"),NotificationManager.IMPORTANCE_DEFAULT);sc.setSound(null,null);sc.enableVibration(false);nm.createNotificationChannel(sc);}
+    // 1.10.9: the reminder is a heads-up notification on its own channel. The channel itself stays silent
+    // because the chosen zikr sound is played below on the alarm stream, and the app vibrates itself so the
+    // switch in Settings still decides. The old silent channel is removed so it stops showing up in Settings.
+    salNotif=sal;
+    if(Build.VERSION.SDK_INT>=26&&sal){NotificationChannel sc=new NotificationChannel(SAL_CH,Prefs.t(c,"الصلاة على النبي ﷺ","Salawat reminders"),NotificationManager.IMPORTANCE_HIGH);sc.setSound(null,null);sc.enableVibration(false);sc.setShowBadge(false);nm.createNotificationChannel(sc);try{nm.deleteNotificationChannel("sali_salawat_v1");}catch(Exception e){}}
     if(Build.VERSION.SDK_INT>=26&&!sal){NotificationChannel ch=new NotificationChannel(CH,Prefs.t(c,"تنبيهات الصلاة","Prayer alerts"),NotificationManager.IMPORTANCE_HIGH);ch.setSound(null,null);ch.enableVibration(false);nm.createNotificationChannel(ch);}
     PendingIntent open=PendingIntent.getActivity(c,1,new Intent(c,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
     PendingIntent stop=stopPI(idx,duaAt);
-    Notification.Builder nb=Build.VERSION.SDK_INT>=26?new Notification.Builder(c,sal?"sali_salawat_v1":CH):new Notification.Builder(c);
+    Notification.Builder nb=Build.VERSION.SDK_INT>=26?new Notification.Builder(c,sal?SAL_CH:CH):new Notification.Builder(c);
     nb.setSmallIcon(sal?R.drawable.ic_stat_pbuh:R.drawable.ic_notif).setContentTitle(title).setContentText(text).setContentIntent(open).setCategory(Notification.CATEGORY_ALARM).setAutoCancel(true).setDeleteIntent(stop)
       .addAction(new Notification.Action.Builder(null,Prefs.t(c,"إيقاف","Stop"),stop).build());
     if(sal){try{nb.setLargeIcon(android.graphics.BitmapFactory.decodeResource(getResources(),R.drawable.ic_pbuh));}catch(Exception e){}}
     Notification n=nb.build();curNotif=n;
     if(Build.VERSION.SDK_INT>=29)startForeground(NID,n,android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);else startForeground(NID,n);
     if(sal){
-      vibrate=Prefs.b(c,"sal_vib",false);if(vibrate)vibrate();
-      sid=Salawat.pickSound(c);
-      if(sid==null||Prefs.b(c,"sal_silent",false)){stopper=this::finish;h.postDelayed(stopper,4000);return START_NOT_STICKY;}
-      sidx=0;vol=Prefs.i(c,"sal_vol",70)/100f;repeats=1;stopper=this::finish;h.postDelayed(stopper,25000);play(false);return START_NOT_STICKY;
+      // 1.10.9: the reminder sounds on the alarm stream (play(true) below), which is not muted by the
+      // phone being on vibrate or by Do Not Disturb, so it behaves like the adhan instead of like a
+      // notification. Vibration is on unless he turned it off.
+      vibrate=Prefs.b(c,"sal_vib",true);if(vibrate)vibrate();
+      sid=Salawat.pickSound(c);sidx=0;vol=Prefs.i(c,"sal_vol",70)/100f;repeats=1;stopper=this::finish;
+      if(sid==null){h.postDelayed(stopper,20000);return START_NOT_STICKY;} // "no sound": the notification still shows, then clears
+      h.postDelayed(stopper,25000);play(true);return START_NOT_STICKY;
     }
     boolean isAdhan=type==Scheduler.ADHAN||type==-99;
     // 1.10.3: with no gap set, the du'a follows the adhan sound instead of starting on top of it.
@@ -81,18 +93,23 @@ public class AlertService extends Service {
   }
   void vibrate(){try{Vibrator v=(Vibrator)getSystemService(VIBRATOR_SERVICE);long[] p={0,500,300,500,300,800};
     if(Build.VERSION.SDK_INT>=26)v.vibrate(VibrationEffect.createWaveform(p,-1));else v.vibrate(p,-1);}catch(Exception e){}}
-  void play(boolean adhan){
+  /** Plays sid. asAlarm puts it on the alarm stream with audio focus: that is what the adhan uses, and what
+   *  the salawat reminder uses since 1.10.9, because the notification stream is silent in vibrate mode and
+   *  in Do Not Disturb. */
+  void play(boolean asAlarm){
     try{
       mp=new MediaPlayer();
-      if(adhan){try{mp.setWakeMode(this,PowerManager.PARTIAL_WAKE_LOCK);}catch(Exception e){}focus();}
-      mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(adhan?AudioAttributes.USAGE_ALARM:AudioAttributes.USAGE_NOTIFICATION_EVENT).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+      if(asAlarm){try{mp.setWakeMode(this,PowerManager.PARTIAL_WAKE_LOCK);}catch(Exception e){}focus();}
+      mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(asAlarm?AudioAttributes.USAGE_ALARM:AudioAttributes.USAGE_NOTIFICATION_EVENT).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
       Snd.source(this,mp,sid,sidx);
       mp.setVolume(vol,vol);
       mp.setOnCompletionListener(m->{ if(--repeats>0){h.postDelayed(()->{try{if(mp!=null){mp.seekTo(0);mp.start();}}catch(Exception e){}},3000);}
-        else if(chainDua){chainDua=false;startDua();} else finish(); });
+        else if(chainDua){chainDua=false;startDua();}
+        else if(salNotif){h.removeCallbacks(stopper);h.postDelayed(stopper,20000);} // 1.10.9: read it, then it clears itself
+        else finish(); });
       mp.setOnErrorListener((m,w,e)->{ if(chainDua){chainDua=false;startDua();return true;} finish();return true;});
       mp.setOnPreparedListener(m->{
-        if(adhan){try{int d=m.getDuration();long cap=d>0?(long)d*repeats+3000L*(repeats-1)+20000L:900000L;if(testAlert)cap=Math.min(cap,30000L);
+        if(asAlarm){try{int d=m.getDuration();long cap=d>0?(long)d*repeats+3000L*(repeats-1)+20000L:900000L;if(testAlert)cap=Math.min(cap,30000L);
           h.removeCallbacks(stopper);h.postDelayed(stopper,cap);}catch(Exception e){}}
         m.start();});
       mp.prepareAsync();
@@ -147,6 +164,13 @@ public class AlertService extends Service {
     else am.requestAudioFocus(fl,AudioManager.STREAM_ALARM,AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);}catch(Exception e){}}
   void abandonFocus(){try{if(am!=null){if(Build.VERSION.SDK_INT>=26&&focusReq!=null)am.abandonAudioFocusRequest((AudioFocusRequest)focusReq);else am.abandonAudioFocus(fl);}}catch(Exception e){}focusReq=null;}
   void cleanup(){adhanActive=false;testAlert=false;abandonFocus();h.removeCallbacksAndMessages(null);if(mp!=null){try{mp.stop();}catch(Exception e){}try{mp.release();}catch(Exception e){}mp=null;}}
-  void finish(){cleanup();if(Build.VERSION.SDK_INT>=24)stopForeground(STOP_FOREGROUND_DETACH);stopSelf();}
+  /** 1.10.9: a salawat reminder takes its notification with it, so nothing is left in the shade and the
+   *  «إيقاف» action never outlives the sound. Prayer alerts keep their notification as before. */
+  void finish(){
+    cleanup();
+    if(Build.VERSION.SDK_INT>=24)stopForeground(salNotif?STOP_FOREGROUND_REMOVE:STOP_FOREGROUND_DETACH);
+    else if(salNotif)stopForeground(true);
+    stopSelf();
+  }
   @Override public void onDestroy(){cleanup();super.onDestroy();}
 }

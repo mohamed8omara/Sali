@@ -4,6 +4,15 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: the patch number runs from 0 to 10, then the minor goes up (1.9.10 → 1.10.0, 1.10.10 → 1.11.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 1.10.9 — 2026-12-12
+
+- The salawat reminder now really sounds. Its sound plays on the alarm stream, the same one the adhan uses, so it is heard with the phone on vibrate or in Do Not Disturb. It used to play on the notification stream, which the phone mutes in exactly those states.
+- The reminder gets a new notification channel (`sali_salawat_v2`) at high importance, so it shows as a heads-up. The old silent channel is removed.
+- Vibration is on by default for the reminder, and the switch in Settings still turns it off.
+- The reminder clears its own notification once the sound is over, and «إيقاف» now removes it immediately instead of leaving it in the shade.
+- The 1×1 salawat button goes through a receiver first, so a foreground-service start the system refuses ends in a fallback notification instead of a tap that does nothing.
+- Removed the unused silent-switch pref (`sal_silent`).
+
 ## 1.10.8 — 2026-12-10
 
 - Added Nasser Al-Qatami's adhan to the download library (from Islamweb), and credited it in About in both languages.

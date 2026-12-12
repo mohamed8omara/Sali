@@ -26,12 +26,15 @@ public class W {
    *  Chronometer so the seconds tick inside the launcher instead of the app waking every second.
    *  WidgetArt.cdMark() filled CD[] with the row's top, text size, colour and max width in view pixels. */
   /** Tapping the 1x1 salawat button posts the reminder through the same alert the scheduled one uses.
-   *  With notifications blocked the tap opens the app instead, so it is never a tap that does nothing. */
+   *  With notifications blocked the tap opens the app instead, so it is never a tap that does nothing.
+   *  1.10.9: the tap is a broadcast to SalawatTap, which starts the service and falls back to a plain
+   *  notification if the system refuses that start; a refused foreground-service start used to mean a
+   *  tap that did nothing at all. */
   static PendingIntent salawatTap(Context c){
     boolean blocked=android.os.Build.VERSION.SDK_INT>=33&&c.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED;
-    Intent in=blocked?new Intent(c,MainActivity.class):new Intent(c,AlertService.class).putExtra("type",Salawat.SALAWAT).putExtra("idx",0).putExtra("manual",true);
-    return blocked?PendingIntent.getActivity(c,31,in,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT)
-      :PendingIntent.getForegroundService(c,31,in,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+    if(blocked)return PendingIntent.getActivity(c,31,new Intent(c,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+    Intent in=new Intent(c,SalawatTap.class).setAction(SalawatTap.ACT);
+    return PendingIntent.getBroadcast(c,31,in,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
   }
   static RemoteViews build(Context c,int k,int wdp,int hdp){
     Bitmap bm=WidgetArt.render(c,k,wdp,hdp);
