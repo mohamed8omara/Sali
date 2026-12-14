@@ -4,6 +4,12 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: the patch number runs from 0 to 10, then the minor goes up (1.9.10 → 1.10.0, 1.10.10 → 1.11.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 1.10.10 — 2026-12-14
+
+- The "What's new" text now belongs to SALI and to the version you are running. The old text still listed the 1.10.6 changes, including one line about the updater that did not describe this build, and it is gone.
+- The version shown in About is read from the app itself instead of being typed by hand, so it can no longer fall behind the build you have installed.
+- No changes to prayer times, the interface or the settings.
+
 ## 1.10.9 — 2026-12-12
 
 - The salawat reminder now really sounds. Its sound plays on the alarm stream, the same one the adhan uses, so it is heard with the phone on vibrate or in Do Not Disturb. It used to play on the notification stream, which the phone mutes in exactly those states.
