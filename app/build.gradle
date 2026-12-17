@@ -5,9 +5,9 @@ if (kpf.exists()) { kpf.withInputStream { kp.load(it) } }
 // A clone without the signing key still builds: the release build is simply left unsigned.
 def canSign = kpf.exists() && rootProject.file('sali.jks').exists()
 android {
-  namespace 'com.instinct.sali'
+  namespace 'com.a2.sali'
   compileSdk 34
-  defaultConfig { applicationId 'com.instinct.sali'; minSdk 24; targetSdk 34; versionCode 41; versionName "1.10.10" }
+  defaultConfig { applicationId 'com.a2.sali'; minSdk 24; targetSdk 34; versionCode 42; versionName "1.10.11" }
   signingConfigs { if (canSign) rel { storeFile file('../sali.jks'); storePassword kp['storePassword']; keyAlias kp['keyAlias']; keyPassword kp['keyPassword'] } }
   buildTypes { release { minifyEnabled false; if (canSign) signingConfig signingConfigs.rel } }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

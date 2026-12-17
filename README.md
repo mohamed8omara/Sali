@@ -45,7 +45,7 @@
 
 ## نبذة
 
-- اسم الحزمة: `com.instinct.sali`
+- اسم الحزمة: `com.a2.sali`
 - أندرويد 7.0 وأحدث (minSdk 24)، مُختبَر على targetSdk 34
 - الواجهة عربية أو إنجليزية، والأرقام عربية أو غربية
 - لا تسجيل دخول ولا تتبّع. التفاصيل في قسم «الخصوصية»
@@ -137,7 +137,7 @@
 
 ## بنية المشروع
 
-كل الكود في `app/src/main/java/com/instinct/sali/`:
+كل الكود في `app/src/main/java/com/a2/sali/`:
 
 | الملف | وظيفته |
 | --- | --- |
@@ -167,7 +167,7 @@
 | `Cities` | قائمة المدن المدمجة |
 | `Prefs` | تخزين الإعدادات والنسخ الاحتياطي |
 
-الاختبارات في `app/src/test/java/com/instinct/sali/` (١٧٠ اختبارًا: حساب المواقيت، الجدولة، التنزيل، الأذونات، واختبارات رسم للشاشات بـRobolectric).
+الاختبارات في `app/src/test/java/com/a2/sali/` (١٧٧ اختبارًا: حساب المواقيت، الجدولة، التنزيل، الأذونات، واختبارات رسم للشاشات بـRobolectric).
 
 ---
 
@@ -240,7 +240,7 @@ keyPassword=...
 
 An Arabic-first Android prayer-times and qibla app: no ads, no account, and every calculation runs on the device.
 
-- Package: `com.instinct.sali`
+- Package: `com.a2.sali`
 - Android 7.0+ (minSdk 24), built against targetSdk 34
 - Arabic or English UI, Arabic-Indic or Western numerals
 - No sign-in and no tracking. See Privacy below.
@@ -327,7 +327,7 @@ This repository is the complete source of the app: code, design and copy. A few 
 
 ## Project layout
 
-All code is in `app/src/main/java/com/instinct/sali/`; the table in the Arabic section above lists what each class does. Tests are in `app/src/test/java/com/instinct/sali/` (170 tests: prayer-time maths, scheduling, downloads, permissions, and Robolectric screen renders).
+All code is in `app/src/main/java/com/a2/sali/`; the table in the Arabic section above lists what each class does. Tests are in `app/src/test/java/com/a2/sali/` (177 tests: prayer-time maths, scheduling, downloads, permissions, and Robolectric screen renders).
 
 ## Building
 

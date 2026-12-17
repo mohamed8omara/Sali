@@ -4,6 +4,11 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: the patch number runs from 0 to 10, then the minor goes up (1.9.10 → 1.10.0, 1.10.10 → 1.11.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 1.10.11 — 2026-12-17
+
+- The package name is now `com.a2.sali` instead of `com.instinct.sali`. Android treats that as a different app: it installs alongside the old one, starts with default settings, and the old app's built-in updater cannot install it, because it refuses an APK whose package name is not its own. Install this build from the release page, set it up, then remove the old app.
+- Everything inside the app is unchanged: the same screens, the same widgets, the same settings, and the same signing key.
+
 ## 1.10.10 — 2026-12-14
 
 - The "What's new" text now belongs to SALI and to the version you are running. The old text still listed the 1.10.6 changes, including one line about the updater that did not describe this build, and it is gone.
