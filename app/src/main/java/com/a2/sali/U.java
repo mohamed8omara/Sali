@@ -21,9 +21,9 @@ public class U {
     return systemDark(c)?"dark":"light";
   }
   /** {bg, card, text, sub, accent, onAccent, line, dialog} */
-  static final int[] T_LIGHT ={0xFFF2F2F7,0xFFFFFFFF,0xFF0B0B0C,0xFF6B6B70,0xFF0B63D6,0xFFFFFFFF,0xFFE4E4E9,0xFFFFFFFF};
-  static final int[] T_DARK  ={0xFF0F0F0F,0xFF1C1C1E,0xFFF2F2F7,0xFF8E8E93,0xFF1E88FF,0xFFFFFFFF,0xFF2C2C2E,0xFF1C1C1E};
-  static final int[] T_AMOLED={0xFF000000,0xFF0E0E0E,0xFFF2F2F7,0xFF8E8E93,0xFF1E88FF,0xFFFFFFFF,0xFF1F1F1F,0xFF0E0E0E};
+  static final int[] T_LIGHT ={0xFFF2F2F7,0xFFFFFFFF,0xFF0B0B0C,0xFF6B6B70,0xFF0B63D6,0xFFFFFFFF,0xFFE6E6EC,0xFFFFFFFF};
+  static final int[] T_DARK  ={0xFF0B0B0D,0xFF17171B,0xFFF5F5F7,0xFF8A8A93,0xFF1E88FF,0xFFFFFFFF,0xFF26262C,0xFF17171B};
+  static final int[] T_AMOLED={0xFF000000,0xFF0C0C0F,0xFFF5F5F7,0xFF8A8A93,0xFF1E88FF,0xFFFFFFFF,0xFF1C1C22,0xFF0C0C0F};
   // 1.10.5: two warmer themes. Sand is a light page with white cards and a deep amber accent; slate is a
   // dark page with lifted slate cards and the same amber, so a toggle reads the same in both.
   static final int[] T_SAND ={0xFFF7F3EA,0xFFFFFFFF,0xFF1C2126,0xFF6E767E,0xFF9A6A12,0xFFFFFFFF,0xFFE8E1D2,0xFFFFFFFF};

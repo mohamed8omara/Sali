@@ -19,8 +19,8 @@ public class SettingsView {
   static final int[] PIC={Icons.PIN,Icons.BELL,Icons.ISHA,Icons.MAGHRIB,Icons.CLOCK,Icons.DHUHR,Icons.GEAR,Icons.BELL};
   /** Shown behind «ما الجديد». Keep it to the current version's lines, updated with each release. */
   static String WHATS_NEW(){
-    return "• تنبيه الصلاة بقى فيه اسم الصلاة ووقتها في العنوان، وتحته «حان الآن وقت صلاة …» وجملة قصيرة من حديث أو آية.\n"
-      +"• كل جملة مكتوبة بنصها المنشور، ومرجعها في الكود.\n"
+    return "• الضغط على أي صلاة في شريط المواقيت في الرئيسية بيفتح صفحة الصلاة دي: تنبيهاتها وأصواتها.\n"
+      +"• الشكل بقى أهدى: خلفية أغمق من الكروت، وزوايا أنعم، وأسهم رمادية في صفوف الإعدادات.\n"
       +"• صف «ما الجديد» ده نفسه.";
   }
   String[] pageTitles(){return new String[]{T("المواقيت","Prayer times"),T("التنبيهات والأذان","Alerts & adhan"),T("الصلاة على النبي ﷺ","Salawat on the Prophet \uFDFA"),T("المظهر والأرقام","Appearance & numerals"),T("الويدجت","Widgets"),T("الطقس والإشعار","Weather & notification"),T("الهاتف والنسخ الاحتياطي والمزيد","Phone, backup & about"),T("الإشعارات","Notifications")};}
@@ -49,27 +49,27 @@ public class SettingsView {
       TextView rt=U.tv(c,th,T("الإعدادات","Settings"),24,th.text,true);rt.setPadding(0,0,0,U.dp(c,2));root.addView(rt);
       // 1.10.5: what is new sits on its own above the groups, then the groups follow the same shape as the
       // reference app he pointed at: settings first, then look, then the app itself.
-      LinearLayout nw=U.col(c);nw.setBackground(U.round(th.card,20,c));root.addView(nw,new LinearLayout.LayoutParams(-1,-2));
+      LinearLayout nw=U.col(c);nw.setBackground(U.round(th.card,24,c));root.addView(nw,new LinearLayout.LayoutParams(-1,-2));
       LinearLayout nwr=U.row(c);int np=U.dp(c,16);nwr.setPadding(np,np,np,np);
       nwr.addView(U.tv(c,th,"\u2605",20,th.h2,false));
       LinearLayout ntx=U.col(c);ntx.setPadding(np,0,np,0);
       ntx.addView(U.tv(c,th,T("ما الجديد","What's new"),16,th.text,false));
       ntx.addView(U.tv(c,th,T("آخر تحديث ","Latest: ")+Updater.curName(c),12,th.sub,false));
       nwr.addView(ntx,new LinearLayout.LayoutParams(0,-2,1));
-      Icons.V nch=new Icons.V(c,Icons.CHEV,20,th.accent,th.accent);if(!Prefs.ar(c))nch.setRotation(180);nwr.addView(nch);
+      Icons.V nch=new Icons.V(c,Icons.CHEV,20,th.sub,th.sub);if(!Prefs.ar(c))nch.setRotation(180);nwr.addView(nch);
       nwr.setOnClickListener(v->new U.B(act,th).setTitle(T("ما الجديد","What's new")+" · "+Updater.curName(c)).setMessage(WHATS_NEW()).setPositiveButton(T("تمام","OK"),null).show());
       nw.addView(nwr);
       String[] tt=pageTitles(),ss=pageSubs();
       int[][] grp={{0,1,2,5,7},{3,4},{6}};String[] gh={T("إعدادات","Settings"),T("الشكل","Look"),T("التطبيق","The app")};
       for(int gi=0;gi<grp.length;gi++){
-        TextView hh=U.tv(c,th,gh[gi],12,th.sub,false);hh.setPadding(U.dp(c,4),U.dp(c,18),0,U.dp(c,6));root.addView(hh);
-        LinearLayout gc=U.col(c);gc.setBackground(U.round(th.card,20,c));root.addView(gc,new LinearLayout.LayoutParams(-1,-2));
+        TextView hh=U.tv(c,th,gh[gi],12,th.sub,false);hh.setPadding(U.dp(c,6),U.dp(c,22),0,U.dp(c,7));root.addView(hh);
+        LinearLayout gc=U.col(c);gc.setBackground(U.round(th.card,24,c));root.addView(gc,new LinearLayout.LayoutParams(-1,-2));
         for(int j=0;j<grp[gi].length;j++){final int k=grp[gi][j];
-          LinearLayout r=U.row(c);int pd=U.dp(c,16);r.setPadding(pd,pd,pd,pd);
+          LinearLayout r=U.row(c);int pd=U.dp(c,16);r.setPadding(pd,U.dp(c,15),pd,U.dp(c,15));
           r.addView(new Icons.V(c,PIC[k],26,th.sub,th.sub));
           LinearLayout tx=U.col(c);tx.setPadding(pd,0,pd,0);tx.addView(U.tv(c,th,tt[k],16,th.text,false));tx.addView(U.tv(c,th,ss[k],12,th.sub,false));
           r.addView(tx,new LinearLayout.LayoutParams(0,-2,1));
-          Icons.V ch=new Icons.V(c,Icons.CHEV,20,th.accent,th.accent);if(!Prefs.ar(c))ch.setRotation(180);r.addView(ch);
+          Icons.V ch=new Icons.V(c,Icons.CHEV,20,th.sub,th.sub);if(!Prefs.ar(c))ch.setRotation(180);r.addView(ch);
           r.setOnClickListener(v->{stopPreview();page=k;prayerPage=-1;scrollY=0;act.showTab(2);});gc.addView(r);
           if(j<grp[gi].length-1){View ln=new View(c);ln.setBackgroundColor(th.line);LinearLayout.LayoutParams ll=new LinearLayout.LayoutParams(-1,1);ll.setMarginStart(U.dp(c,58));gc.addView(ln,ll);}
         }
@@ -99,11 +99,11 @@ public class SettingsView {
   void changed(){Scheduler.refreshAll(c);refresh();}
   // ---------- helpers
   LinearLayout sec(String title,String emoji){
-    if(!hideHdr){TextView h=U.tv(c,th,title,12,th.sub,false);h.setPadding(U.dp(c,4),U.dp(c,18),0,U.dp(c,6));root.addView(h);}else{View sp=new View(c);root.addView(sp,new LinearLayout.LayoutParams(1,U.dp(c,10)));}
-    LinearLayout card=U.card(c,th);card.setBackground(U.round(th.card,20,c));card.setPadding(U.dp(c,16),U.dp(c,2),U.dp(c,16),U.dp(c,2));root.addView(card);return card;
+    if(!hideHdr){TextView h=U.tv(c,th,title,12,th.sub,false);h.setPadding(U.dp(c,6),U.dp(c,22),0,U.dp(c,7));root.addView(h);}else{View sp=new View(c);root.addView(sp,new LinearLayout.LayoutParams(1,U.dp(c,10)));}
+    LinearLayout card=U.card(c,th);card.setBackground(U.round(th.card,24,c));card.setPadding(U.dp(c,16),U.dp(c,2),U.dp(c,16),U.dp(c,2));root.addView(card);return card;
   }
   LinearLayout baseRow(LinearLayout parent,String title,String sub){
-    LinearLayout r=U.row(c);r.setPadding(0,U.dp(c,14),0,U.dp(c,14));
+    LinearLayout r=U.row(c);r.setPadding(0,U.dp(c,15),0,U.dp(c,15));
     LinearLayout tx=U.col(c);tx.addView(U.tv(c,th,title,15,th.text,false));
     if(sub!=null&&!sub.isEmpty()){TextView s=U.tv(c,th,sub,12,th.sub,false);tx.addView(s);}
     r.addView(tx,new LinearLayout.LayoutParams(0,-2,1));parent.addView(r);
@@ -526,7 +526,7 @@ public class SettingsView {
     note.setPadding(U.dp(c,4),0,U.dp(c,4),U.dp(c,8));root.addView(note);
     if(n>0){TextView st=U.tv(c,th,T("محمّل: ","Downloaded: ")+Engine.digits(c,""+n)+" "+T("من ","of ")+Engine.digits(c,""+AdhanDL.ALL.length)+" · "+AdhanDL.size(c,used),12,th.sub,false);
       st.setPadding(U.dp(c,4),0,U.dp(c,4),U.dp(c,6));root.addView(st);}
-    LinearLayout card=U.card(c,th);card.setBackground(U.round(th.card,20,c));card.setPadding(U.dp(c,16),U.dp(c,2),U.dp(c,16),U.dp(c,2));root.addView(card);
+    LinearLayout card=U.card(c,th);card.setBackground(U.round(th.card,24,c));card.setPadding(U.dp(c,16),U.dp(c,2),U.dp(c,16),U.dp(c,2));root.addView(card);
     dlCtl.clear();
     boolean capFajr=false,capOther=false;
     final AdhanDL.Sound[] list=AdhanDL.ordered();

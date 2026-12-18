@@ -168,7 +168,7 @@
 | `Cities` | قائمة المدن المدمجة |
 | `Prefs` | تخزين الإعدادات والنسخ الاحتياطي |
 
-الاختبارات في `app/src/test/java/com/a2/sali/` (١٨٥ اختبارًا: حساب المواقيت، الجدولة، التنزيل، الأذونات، واختبارات رسم للشاشات بـRobolectric).
+الاختبارات في `app/src/test/java/com/a2/sali/` (١٨٧ اختبارًا: حساب المواقيت، الجدولة، التنزيل، الأذونات، واختبارات رسم للشاشات بـRobolectric).
 
 ---
 
@@ -329,7 +329,7 @@ This repository is the complete source of the app: code, design and copy. A few 
 
 ## Project layout
 
-All code is in `app/src/main/java/com/a2/sali/`; the table in the Arabic section above lists what each class does. Tests are in `app/src/test/java/com/a2/sali/` (185 tests: prayer-time maths, scheduling, downloads, permissions, and Robolectric screen renders).
+All code is in `app/src/main/java/com/a2/sali/`; the table in the Arabic section above lists what each class does. Tests are in `app/src/test/java/com/a2/sali/` (187 tests: prayer-time maths, scheduling, downloads, permissions, and Robolectric screen renders).
 
 ## Building
 

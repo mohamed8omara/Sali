@@ -4,6 +4,12 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: the patch number runs from 0 to 10, then the minor goes up (1.9.10 → 1.10.0, 1.10.10 → 1.11.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 1.11.2 — 2026-12-18
+
+- A tap on any prayer in the home strip opens that prayer's own page, with its alerts and its sounds. Before this the strip was a readout. Sunrise has no alert page, so its cell stays a readout.
+- The surfaces settle into the reference identity: the page sits darker than the cards in the dark and AMOLED themes, cards take a 24 corner, the section headers get more air, and the row chevrons are grey instead of blue so the accent stays for things that act. Nothing about the home scene, the prayer times or the widgets changed.
+- 187 tests.
+
 ## 1.11.1 — 2026-12-18
 
 - The prayer alert now reads like this: the prayer and its time as the title, then «حان الآن وقت صلاة …», then one short line from a hadith or a verse, visible as the alert appears.

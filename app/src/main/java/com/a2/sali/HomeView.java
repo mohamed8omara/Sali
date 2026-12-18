@@ -114,6 +114,10 @@ public class HomeView {
       LinearLayout cell=U.col(c);cell.setGravity(Gravity.CENTER_HORIZONTAL);cell.setPadding(U.dp(c,2),U.dp(c,10),U.dp(c,2),U.dp(c,10));
       cell.setBackground(U.round(nxt?pal[0]:th.card,16,c));cell.setElevation(U.dp(c,nxt?4:1));
       int fg=nxt?(cardDarkText?0xFF10202B:0xFFFFFFFF):th.text;
+      // 1.11.2: tapping a prayer opens that prayer's own page (its alerts and sounds), not always the next one.
+      // Sunrise has no alert page, so its cell stays a plain readout.
+      if(i!=1){final int pi=i;cell.setClickable(true);cell.setFocusable(true);
+        cell.setOnClickListener(v->{SettingsView.page=-1;SettingsView.prayerPage=pi;SettingsView.scrollY=0;act.showTab(2);});}
       cell.addView(new Icons.V(c,ic[i],26,nxt?fg:th.accentHome,nxt?0xFFFFC857:0xFFE0A93B));
       TextView nm=U.tv(c,th,Engine.name(c,i),11,nxt?fg:th.sub,true);nm.setGravity(Gravity.CENTER);nm.setPadding(0,U.dp(c,6),0,U.dp(c,2));nm.setSingleLine(true);cell.addView(nm);
       String ft=Engine.fmt(c,today[i]);TextView tt=U.tv(c,th,ft,12,fg,true);tt.setGravity(Gravity.CENTER);tt.setSingleLine(true);cell.addView(tt);
