@@ -68,12 +68,12 @@ public class AlarmReceiver extends BroadcastReceiver {
     }
   }
 
-  static final String FALLBACK_CH="sali_fallback_v1";
+  static final String FALLBACK_CH=Channels.FALLBACK;
   static void fallbackNotify(Context c,int type,int idx){
     try{
       if(Build.VERSION.SDK_INT>=33&&c.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)return;
       android.app.NotificationManager nm=(android.app.NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);
-      if(Build.VERSION.SDK_INT>=26)nm.createNotificationChannel(new android.app.NotificationChannel(FALLBACK_CH,Prefs.t(c,"تنبيهات الصلاة (احتياطي)","Prayer alerts (fallback)"),android.app.NotificationManager.IMPORTANCE_HIGH));
+      Channels.create(c,FALLBACK_CH);
       String[] tt=AlertService.content(c,type,idx);
       android.app.PendingIntent open=android.app.PendingIntent.getActivity(c,1,new Intent(c,MainActivity.class),android.app.PendingIntent.FLAG_IMMUTABLE|android.app.PendingIntent.FLAG_UPDATE_CURRENT);
       android.app.Notification.Builder nb=Build.VERSION.SDK_INT>=26?new android.app.Notification.Builder(c,FALLBACK_CH):new android.app.Notification.Builder(c);

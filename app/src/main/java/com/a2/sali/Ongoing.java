@@ -6,7 +6,7 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 /** Persistent (ongoing) notification. No foreground service: the user can swipe it away on Android 14+. */
 public class Ongoing {
-  static final String CH="sali_ongoing_v1";static final int ID=4300;
+  static final String CH=Channels.ONGOING;static final int ID=4300;
   static void update(Context c){
     c=c.getApplicationContext();
     NotificationManager nm=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);
@@ -15,7 +15,7 @@ public class Ongoing {
     try{
       long now=System.currentTimeMillis();long[] t=Engine.day(c,0);int nx=Engine.nextIdx(t,now);long target;
       if(nx<0){nx=0;target=Engine.day(c,1)[0];}else target=t[nx];
-      if(Build.VERSION.SDK_INT>=26){NotificationChannel ch=new NotificationChannel(CH,Prefs.t(c,"إشعار المواقيت الدائم","Ongoing prayer notification"),NotificationManager.IMPORTANCE_LOW);ch.setShowBadge(false);nm.createNotificationChannel(ch);}
+      Channels.create(c,CH);
       PendingIntent open=PendingIntent.getActivity(c,21,new Intent(c,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
       PendingIntent loc=PendingIntent.getActivity(c,22,new Intent(c,MainActivity.class).putExtra("refresh_loc",true).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
       String[] hj=Engine.hijriParts(c);

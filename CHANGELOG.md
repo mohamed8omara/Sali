@@ -4,6 +4,13 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: the patch number runs from 0 to 10, then the minor goes up (1.9.10 → 1.10.0, 1.10.10 → 1.11.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 1.11.0 — 2026-12-18
+
+- Settings has a Notifications page that lists every notification channel the app registers: the adhan and prayer alerts, the salawat reminder, the ongoing prayer notification, and the fallback alert. Each row has a switch and one line saying what it does and when it fires.
+- The switches write the real Android channels and the page reads their real state, so a channel turned off in the phone's settings shows as off here. Tapping a row opens that channel's own system page for sound, popup and vibration.
+- Channels are created in one place now, `Channels`, which honours the stored choice. Before this the alert service re-created its channel at high importance on every adhan, which could undo a channel the user had turned off.
+- The version rolls over to 1.11.0.
+
 ## 1.10.11 — 2026-12-17
 
 - The package name is now `com.a2.sali` instead of `com.instinct.sali`. Android treats that as a different app: it installs alongside the old one, starts with default settings, and the old app's built-in updater cannot install it, because it refuses an APK whose package name is not its own. Install this build from the release page, set it up, then remove the old app.

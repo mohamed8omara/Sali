@@ -22,6 +22,7 @@ public class MainActivity extends Activity {
     super.attachBaseContext(b.createConfigurationContext(cfg));
   }
   @Override protected void onCreate(Bundle s){
+    Channels.ensure(this);
     super.onCreate(s);
     if(Prefs.s(this,"tz","").isEmpty()&&Prefs.b(this,"auto_loc",true)){} // default Cairo until GPS fix
     buildUi();

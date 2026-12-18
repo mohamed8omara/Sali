@@ -121,6 +121,7 @@
 - إعدادات الهاتف: صلاحية وضع عدم الإزعاج، ومدة الصامت وقت الصلاة، والسماح بالمكالمات أثناءه، وإعدادات الإشعارات، واستثناء التطبيق من توفير البطارية، وصلاحية المنبهات الدقيقة، وقائمة أذونات التطبيق.
 - نسخة احتياطية للإعدادات إلى ملف JSON، واستعادتها، وإرجاع كل شيء للافتراضي.
 - «حول التطبيق» (الإصدار والحقوق) و«سياسة الخصوصية».
+- صفحة «الإشعارات»: كل قنوات الإشعارات اللي التطبيق بيستخدمها، لكل واحدة مفتاح وسطر بيشرح وظيفتها. المفتاح بيغيّر القناة نفسها في أندرويد، فلو قفلتها من إعدادات الموبايل هتلاقيها مقفولة هنا، والضغط على السطر بيفتح إعدادات النظام بتاعة القناة.
 
 ### ١٠. كيف يشتغل الصوت والإشعارات
 - المواقيت تُحسب محليًا، والتنبيهات تُجدول بمنبهات دقيقة (`AlarmManager`)، وتُعاد جدولتها بعد إعادة تشغيل الهاتف.
@@ -167,7 +168,7 @@
 | `Cities` | قائمة المدن المدمجة |
 | `Prefs` | تخزين الإعدادات والنسخ الاحتياطي |
 
-الاختبارات في `app/src/test/java/com/a2/sali/` (١٧٧ اختبارًا: حساب المواقيت، الجدولة، التنزيل، الأذونات، واختبارات رسم للشاشات بـRobolectric).
+الاختبارات في `app/src/test/java/com/a2/sali/` (١٨٢ اختبارًا: حساب المواقيت، الجدولة، التنزيل، الأذونات، واختبارات رسم للشاشات بـRobolectric).
 
 ---
 
@@ -313,6 +314,7 @@ This repository is the complete source of the app: code, design and copy. A few 
 - Phone settings: do-not-disturb access, how long silent mode lasts during prayer, whether calls are allowed during it, notification settings, battery-optimisation exemption, exact-alarm access, and the app's permission list.
 - Back the settings up to a JSON file, restore them, or reset everything to defaults.
 - About (version and credits) and the privacy policy.
+- A Notifications page listing every notification channel the app uses, each with a switch and one line saying what it does. The switch changes the real Android channel, so a channel turned off in the phone's settings shows as off here, and tapping a row opens that channel's system page.
 
 ### 10. How audio and notifications work
 - Times are calculated on the device and alerts are scheduled with exact alarms, and rescheduled after a reboot.
@@ -327,7 +329,7 @@ This repository is the complete source of the app: code, design and copy. A few 
 
 ## Project layout
 
-All code is in `app/src/main/java/com/a2/sali/`; the table in the Arabic section above lists what each class does. Tests are in `app/src/test/java/com/a2/sali/` (177 tests: prayer-time maths, scheduling, downloads, permissions, and Robolectric screen renders).
+All code is in `app/src/main/java/com/a2/sali/`; the table in the Arabic section above lists what each class does. Tests are in `app/src/test/java/com/a2/sali/` (182 tests: prayer-time maths, scheduling, downloads, permissions, and Robolectric screen renders).
 
 ## Building
 

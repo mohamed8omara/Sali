@@ -6,10 +6,10 @@ import android.os.*;
 public class AlertService extends Service {
   MediaPlayer mp;Handler h=new Handler(Looper.getMainLooper());Runnable stopper;int repeats;String sid;int sidx;float vol;boolean vibrate;
   boolean adhanActive,testAlert,chainDua;Notification curNotif;AudioManager am;Object focusReq;final AudioManager.OnAudioFocusChangeListener fl=x->{};
-  static final String CH="sali_alert_v1";static final int NID=4242;
+  static final String CH=Channels.ALERT;static final int NID=4242;
   /** 1.10.9: a new channel id. A channel's importance and sound are frozen once it exists, and v1 was
    *  created silent, so the reminder could never sound there again without him changing it by hand. */
-  static final String SAL_CH="sali_salawat_v2";
+  static final String SAL_CH=Channels.SALAWAT;
   /** This run is a salawat reminder: its notification goes away when the reminder is over. */
   boolean salNotif;
   /** Title and text for an alert type. Shared with AlarmReceiver's fallback notification. */
@@ -53,8 +53,9 @@ public class AlertService extends Service {
     // because the chosen zikr sound is played below on the alarm stream, and the app vibrates itself so the
     // switch in Settings still decides. The old silent channel is removed so it stops showing up in Settings.
     salNotif=sal;
-    if(Build.VERSION.SDK_INT>=26&&sal){NotificationChannel sc=new NotificationChannel(SAL_CH,Prefs.t(c,"الصلاة على النبي ﷺ","Salawat reminders"),NotificationManager.IMPORTANCE_HIGH);sc.setSound(null,null);sc.enableVibration(false);sc.setShowBadge(false);nm.createNotificationChannel(sc);try{nm.deleteNotificationChannel("sali_salawat_v1");}catch(Exception e){}}
-    if(Build.VERSION.SDK_INT>=26&&!sal){NotificationChannel ch=new NotificationChannel(CH,Prefs.t(c,"تنبيهات الصلاة","Prayer alerts"),NotificationManager.IMPORTANCE_HIGH);ch.setSound(null,null);ch.enableVibration(false);nm.createNotificationChannel(ch);}
+    // 1.11.0: the channel is created through Channels, which honours the switch the user set in Settings.
+    // Creating it here with a fixed importance would turn a channel he turned off back on at the next adhan.
+    if(Build.VERSION.SDK_INT>=26){Channels.create(c,sal?SAL_CH:CH);if(sal){try{nm.deleteNotificationChannel("sali_salawat_v1");}catch(Exception e){}}}
     PendingIntent open=PendingIntent.getActivity(c,1,new Intent(c,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
     PendingIntent stop=stopPI(idx,duaAt);
     Notification.Builder nb=Build.VERSION.SDK_INT>=26?new Notification.Builder(c,sal?SAL_CH:CH):new Notification.Builder(c);

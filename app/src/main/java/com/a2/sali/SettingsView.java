@@ -16,15 +16,15 @@ public class SettingsView {
   SettingsView(MainActivity a){act=a;c=a;th=U.th(c);}
   String T(String ar,String en){return Prefs.t(c,ar,en);}
   static int page=-1;static int prayerPage=-1;static int adhanPage=-1;boolean hideHdr=false;
-  static final int[] PIC={Icons.PIN,Icons.BELL,Icons.ISHA,Icons.MAGHRIB,Icons.CLOCK,Icons.DHUHR,Icons.GEAR};
+  static final int[] PIC={Icons.PIN,Icons.BELL,Icons.ISHA,Icons.MAGHRIB,Icons.CLOCK,Icons.DHUHR,Icons.GEAR,Icons.BELL};
   /** Shown behind «ما الجديد». Keep it to the current version's lines, updated with each release. */
   static String WHATS_NEW(){
-    return "• اسم حزمة التطبيق بقى com.a2.sali، فالتطبيق بيتثبت كتطبيق جديد لوحده جنب القديم.\n"
-      +"• التطبيق الجديد بيبدأ بإعدادات فاضية، وبعد ما تتأكد إن كل حاجة تمام تقدر تمسح النسخة القديمة.\n"
+    return "• صفحة «الإشعارات» في الإعدادات: كل قنوات الإشعارات اللي التطبيق بيستخدمها، لكل واحدة مفتاح وسطر بيقول هي بتعمل إيه.\n"
+      +"• المفتاح بيغيّر القناة نفسها في أندرويد مش إعداد جوه التطبيق، فلو قفلتها من إعدادات الموبايل هتلاقيها مقفولة هنا.\n"
       +"• صف «ما الجديد» ده نفسه.";
   }
-  String[] pageTitles(){return new String[]{T("المواقيت","Prayer times"),T("التنبيهات والأذان","Alerts & adhan"),T("الصلاة على النبي ﷺ","Salawat on the Prophet \uFDFA"),T("المظهر والأرقام","Appearance & numerals"),T("الويدجت","Widgets"),T("الطقس والإشعار","Weather & notification"),T("الهاتف والنسخ الاحتياطي والمزيد","Phone, backup & about")};}
-  String[] pageSubs(){return new String[]{T("الموقع وطريقة الحساب والتعديلات","Location, calculation and adjustments"),T("تنبيه كل صلاة وأصوات الأذان والصامت","Per-prayer alerts, adhan sounds, silent mode"),T("تذكيرات وأصوات وساعات هدوء","Reminders, sounds and quiet hours"),T("الوضع والألوان واللغة والأرقام ومشهد المسجد","Theme, colors, language, numerals, mosque scene"),T("تخصيص الويدجت الخمسة","Customize the five widgets"),T("درجة الحرارة والإشعار الدائم","Temperature and ongoing notification"),T("الصلاحيات والنسخ الاحتياطي وحول التطبيق","Permissions, backup and about")};}
+  String[] pageTitles(){return new String[]{T("المواقيت","Prayer times"),T("التنبيهات والأذان","Alerts & adhan"),T("الصلاة على النبي ﷺ","Salawat on the Prophet \uFDFA"),T("المظهر والأرقام","Appearance & numerals"),T("الويدجت","Widgets"),T("الطقس والإشعار","Weather & notification"),T("الهاتف والنسخ الاحتياطي والمزيد","Phone, backup & about"),T("الإشعارات","Notifications")};}
+  String[] pageSubs(){return new String[]{T("الموقع وطريقة الحساب والتعديلات","Location, calculation and adjustments"),T("تنبيه كل صلاة وأصوات الأذان والصامت","Per-prayer alerts, adhan sounds, silent mode"),T("تذكيرات وأصوات وساعات هدوء","Reminders, sounds and quiet hours"),T("الوضع والألوان واللغة والأرقام ومشهد المسجد","Theme, colors, language, numerals, mosque scene"),T("تخصيص الويدجت الخمسة","Customize the five widgets"),T("درجة الحرارة والإشعار الدائم","Temperature and ongoing notification"),T("الصلاحيات والنسخ الاحتياطي وحول التطبيق","Permissions, backup and about"),T("قنوات الإشعارات وتفعيل كل واحدة","Notification channels and their switches")};}
   View build(){
     sv=new ScrollView(c);sv.setBackgroundColor(th.bg);root=U.col(c);int p=U.dp(c,16);root.setPadding(p,p+act.inTop,p,p);sv.addView(root);
     if(prayerPage>=0){
@@ -60,7 +60,7 @@ public class SettingsView {
       nwr.setOnClickListener(v->new U.B(act,th).setTitle(T("ما الجديد","What's new")+" · "+Updater.curName(c)).setMessage(WHATS_NEW()).setPositiveButton(T("تمام","OK"),null).show());
       nw.addView(nwr);
       String[] tt=pageTitles(),ss=pageSubs();
-      int[][] grp={{0,1,2,5},{3,4},{6}};String[] gh={T("إعدادات","Settings"),T("الشكل","Look"),T("التطبيق","The app")};
+      int[][] grp={{0,1,2,5,7},{3,4},{6}};String[] gh={T("إعدادات","Settings"),T("الشكل","Look"),T("التطبيق","The app")};
       for(int gi=0;gi<grp.length;gi++){
         TextView hh=U.tv(c,th,gh[gi],12,th.sub,false);hh.setPadding(U.dp(c,4),U.dp(c,18),0,U.dp(c,6));root.addView(hh);
         LinearLayout gc=U.col(c);gc.setBackground(U.round(th.card,20,c));root.addView(gc,new LinearLayout.LayoutParams(-1,-2));
@@ -88,6 +88,7 @@ public class SettingsView {
       case 3:sec5();secGeneral();break;
       case 4:secPreviews();secWidgets();break;
       case 5:secWeather();break;
+      case 7:secChannels();break;
       default:sec4();sec6();secUpdates();
     }
     sv.post(()->sv.scrollTo(0,scrollY));
@@ -683,6 +684,41 @@ public class SettingsView {
     }
   }
   /** 1.10.1: a live preview of every widget size, drawn with the same artwork and timer the launcher gets. */
+  /** 1.11.0: every notification channel the app registers, each with the real state read from Android and a
+   *  switch that writes that same channel. A row opens the channel's own system page for sound and popups. */
+  void secChannels(){
+    if(Build.VERSION.SDK_INT<26){
+      LinearLayout card0=sec(T("الإشعارات","Notifications"),"");
+      LinearLayout r0=baseRow(card0,T("إعدادات إشعارات النظام","System notification settings"),
+        T("النسخة دي من أندرويد ملهاش قنوات إشعارات، فالتحكم كله من إعدادات النظام.","This Android version has no notification channels, so the control lives in the system settings."));
+      r0.setOnClickListener(v->Channels.openSystem(c,Channels.ALERT));
+      return;
+    }
+    Channels.ensure(c);
+    TextView info=U.tv(c,th,T("دي القنوات اللي التطبيق بيستخدمها، وحالتها هنا هي حالتها الحقيقية في أندرويد. المفتاح بيغيّر القناة نفسها. ولو أندرويد رفض التغيير (بيحصل لو انت قفلتها من إعدادات الموبايل قبل كده)، هيقولك وهيفتحلك إعدادات النظام بتاعة القناة دي على طول.","These are the channels the app uses, and the state shown here is the real one in Android. You can turn any of them off from here, but Android does not let the app turn one back on by itself: a channel you switched off shows a link to the system settings, and tapping its row opens that channel's system page."),12,th.sub,false);
+    info.setPadding(U.dp(c,4),0,0,U.dp(c,8));root.addView(info);
+    LinearLayout card=sec(T("قنوات الإشعارات","Notification channels"),"");
+    String[] ids=Channels.ids();
+    for(int k=0;k<ids.length;k++){
+      final String id=ids[k];
+      boolean on=Channels.on(c,id);
+      String sub=Channels.note(c,id)+(on?"":"\n"+T("مقفولة دلوقتي. تفتحها من إعدادات النظام.","Off right now. Turn it back on in the system settings."));
+      LinearLayout r=baseRow(card,Channels.name(c,id),sub);
+      final Sw sw=new Sw(c,on,th.accent,th.dark?0xFF39393D:0xFFD9D9DE,0xFFFFFFFF,Prefs.ar(c));
+      sw.act=()->{
+        boolean wantOn=sw.on;               // the value the tap asked for
+        boolean ok=Channels.set(c,id,wantOn);
+        if(ok){changed();return;}
+        sw.on=!wantOn;sw.invalidate();      // Android refused, so show what is really there
+        new U.B(act,th).setTitle(Channels.name(c,id))
+          .setMessage(T("أندرويد مش بيسمح للتطبيق يفتح قناة قفلها. دي حاجة بيدك انت في إعدادات النظام، وهنوديك عليها دلوقتي.","Android does not let an app turn a channel back on after it was switched off. That is yours to set in the system settings, and the next screen is that channel's page."))
+          .setPositiveButton(T("إعدادات النظام","System settings"),(d,w)->Channels.openSystem(c,id))
+          .setNegativeButton(T("تمام","OK"),null).show();
+      };
+      r.addView(sw);
+      r.setOnClickListener(v->Channels.openSystem(c,id));
+    }
+  }
   void secPreviews(){
     LinearLayout s=sec(T("معاينة الويدجت","Widget preview"),"👀");
     String[] wl={T("ويدجت اليوم (4×5)","Day widget (4x5)"),T("الويدجت الصغيرة (2×2)","Small widget (2x2)"),T("الويدجت المتوسطة (4×2)","Medium widget (4x2)"),T("الويدجت الكبيرة (4×4)","Large widget (4x4)"),T("الساعة الرأسية (2×5)","Vertical clock (2x5)"),T("زر الصلاة على النبي (1×1)","Salawat button (1x1)")};
