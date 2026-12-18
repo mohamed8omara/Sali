@@ -4,6 +4,13 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: the patch number runs from 0 to 10, then the minor goes up (1.9.10 → 1.10.0, 1.10.10 → 1.11.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 1.11.1 — 2026-12-18
+
+- The prayer alert now reads like this: the prayer and its time as the title, then «حان الآن وقت صلاة …», then one short line from a hadith or a verse, visible as the alert appears.
+- The line for each prayer, with its reference in the code: Fajr «مَن صلَّى صلاةَ الصُّبحِ فهو في ذِمَّةِ الله» (Muslim 657), Dhuhr «إنَّ الصلاةَ كانت على المؤمنين كتابًا موقوتًا» (An-Nisa 103), Asr «مَن صلَّى البَردَينِ دخلَ الجنَّة» (Bukhari 574, Muslim 635), Maghrib «لا تزالُ أمَّتي بخيرٍ ما لم يؤخِّروا المغربَ إلى أن تَشتبِكَ النجوم» (Abu Dawud 418, hasan per Albani), Isha «مَن صلَّى العِشاءَ في جماعةٍ فكأنَّما قامَ نِصفَ الليل» (Muslim 656). Sunrise has no alert, so no line.
+- Every line is the complete published wording, not a cut-down half, and the fallback notification carries the same two lines.
+- Nothing else changed: the adhan, the du'a, the per-prayer settings, the ongoing notification and the widgets are untouched.
+
 ## 1.11.0 — 2026-12-18
 
 - Settings has a Notifications page that lists every notification channel the app registers: the adhan and prayer alerts, the salawat reminder, the ongoing prayer notification, and the fallback alert. Each row has a switch and one line saying what it does and when it fires.

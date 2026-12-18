@@ -78,6 +78,7 @@ public class AlarmReceiver extends BroadcastReceiver {
       android.app.PendingIntent open=android.app.PendingIntent.getActivity(c,1,new Intent(c,MainActivity.class),android.app.PendingIntent.FLAG_IMMUTABLE|android.app.PendingIntent.FLAG_UPDATE_CURRENT);
       android.app.Notification.Builder nb=Build.VERSION.SDK_INT>=26?new android.app.Notification.Builder(c,FALLBACK_CH):new android.app.Notification.Builder(c);
       nb.setSmallIcon(R.drawable.ic_notif).setContentTitle(tt[0]).setContentText(tt[1]).setContentIntent(open).setCategory(android.app.Notification.CATEGORY_ALARM).setAutoCancel(true);
+      if(type==Scheduler.ADHAN){String hl=Hadith.line(c,idx);if(!hl.isEmpty())nb.setStyle(new android.app.Notification.BigTextStyle().bigText(tt[1]+"\n"+hl));}
       if(Build.VERSION.SDK_INT<26)nb.setDefaults(android.app.Notification.DEFAULT_ALL);
       nm.notify(4250+type*10+idx,nb.build());
     }catch(Exception e){android.util.Log.e("SALI","fallback notify failed",e);}

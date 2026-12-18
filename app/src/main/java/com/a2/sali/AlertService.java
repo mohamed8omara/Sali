@@ -17,7 +17,9 @@ public class AlertService extends Service {
     String pn=Engine.name(c,idx);
     String title,text;
     if(type==Scheduler.PRE){title=Prefs.t(c,"اقترب موعد صلاة ","Upcoming prayer: ")+pn;text=Engine.digits(c,Prefs.t(c,"باقي "+Prefs.i(c,"pre_"+idx,15)+" دقيقة","In "+Prefs.i(c,"pre_"+idx,15)+" minutes"));}
-    else if(type==Scheduler.ADHAN){title=Prefs.t(c,"حان الآن موعد صلاة ","It is time for ")+pn;text=Prefs.t(c,"حيّ على الصلاة","Prayer time");}
+    // 1.11.1: the alert reads like the reference app he sent: the prayer and its time on top, then
+    // «حان الآن وقت صلاة …», then one short hadith line (Hadith.java, with its reference).
+    else if(type==Scheduler.ADHAN){title=pn+" "+Engine.fmt(c,Engine.day(c,0)[idx]);text=Prefs.t(c,"حان الآن وقت صلاة ","It is time for ")+pn;}
     else if(type==Scheduler.POST_ADHAN){title=Prefs.t(c,"تذكير: صلاة ","Reminder: ")+pn;text=Engine.digits(c,Prefs.t(c,"مرّ "+Prefs.i(c,"pa_"+idx,0)+" دقيقة على الأذان","Adhan was "+Prefs.i(c,"pa_"+idx,0)+" minutes ago"));}
     else if(type>=Salawat.SALAWAT&&type<=Salawat.DAILY){
       title=Prefs.t(c,"اللهم صلِّ وسلِّم على نبينا محمد ﷺ","O Allah, send blessings and peace upon our Prophet Muhammad \uFDFA");
@@ -61,6 +63,8 @@ public class AlertService extends Service {
     Notification.Builder nb=Build.VERSION.SDK_INT>=26?new Notification.Builder(c,sal?SAL_CH:CH):new Notification.Builder(c);
     nb.setSmallIcon(sal?R.drawable.ic_stat_pbuh:R.drawable.ic_notif).setContentTitle(title).setContentText(text).setContentIntent(open).setCategory(Notification.CATEGORY_ALARM).setAutoCancel(true).setDeleteIntent(stop)
       .addAction(new Notification.Action.Builder(null,Prefs.t(c,"إيقاف","Stop"),stop).build());
+    // the hadith sits on the second body line and shows with the alert, not only after expanding it
+    if(type==Scheduler.ADHAN){String hl=Hadith.line(c,idx);if(!hl.isEmpty())nb.setStyle(new Notification.BigTextStyle().bigText(text+"\n"+hl));}
     if(sal){try{nb.setLargeIcon(android.graphics.BitmapFactory.decodeResource(getResources(),R.drawable.ic_pbuh));}catch(Exception e){}}
     Notification n=nb.build();curNotif=n;
     if(Build.VERSION.SDK_INT>=29)startForeground(NID,n,android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);else startForeground(NID,n);

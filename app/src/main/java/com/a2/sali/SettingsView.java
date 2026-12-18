@@ -19,8 +19,8 @@ public class SettingsView {
   static final int[] PIC={Icons.PIN,Icons.BELL,Icons.ISHA,Icons.MAGHRIB,Icons.CLOCK,Icons.DHUHR,Icons.GEAR,Icons.BELL};
   /** Shown behind «ما الجديد». Keep it to the current version's lines, updated with each release. */
   static String WHATS_NEW(){
-    return "• صفحة «الإشعارات» في الإعدادات: كل قنوات الإشعارات اللي التطبيق بيستخدمها، لكل واحدة مفتاح وسطر بيقول هي بتعمل إيه.\n"
-      +"• المفتاح بيغيّر القناة نفسها في أندرويد مش إعداد جوه التطبيق، فلو قفلتها من إعدادات الموبايل هتلاقيها مقفولة هنا.\n"
+    return "• تنبيه الصلاة بقى فيه اسم الصلاة ووقتها في العنوان، وتحته «حان الآن وقت صلاة …» وجملة قصيرة من حديث أو آية.\n"
+      +"• كل جملة مكتوبة بنصها المنشور، ومرجعها في الكود.\n"
       +"• صف «ما الجديد» ده نفسه.";
   }
   String[] pageTitles(){return new String[]{T("المواقيت","Prayer times"),T("التنبيهات والأذان","Alerts & adhan"),T("الصلاة على النبي ﷺ","Salawat on the Prophet \uFDFA"),T("المظهر والأرقام","Appearance & numerals"),T("الويدجت","Widgets"),T("الطقس والإشعار","Weather & notification"),T("الهاتف والنسخ الاحتياطي والمزيد","Phone, backup & about"),T("الإشعارات","Notifications")};}
