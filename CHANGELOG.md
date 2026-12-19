@@ -4,6 +4,13 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: the patch number runs from 0 to 10, then the minor goes up (1.9.10 → 1.10.0, 1.10.10 → 1.11.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 1.11.3 — 2026-12-19
+
+- The weather is complete. The same Open-Meteo request now brings the current conditions (a WMO weather code), the temperature and today's high and low, and the home screen has a small field under the prayer strip with a glyph for the condition, the condition in words, the temperature and the outlook. It stays hidden when the weather is off or the reading is more than three hours old, and it follows the language, the numerals and the theme like everything else. The temperature in the ongoing notification and in the widgets is unchanged.
+- Six calculation methods join the six that were there: Diyanet (Turkey) 18/17, Dubai 18.2/18.2, Qatar 18 with Isha 90 minutes after Maghrib, Singapore (MUIS) 20/18, France (UOIF) 12/12, and Tehran 17.7/14 with Maghrib computed at 4.5 degrees. Each pair is the parameter its authority publishes.
+- The English interface is complete: the hadith line under «حان الآن وقت صلاة …» now follows the app language, and the downloadable adhan list shows every muezzin's name and place in English too.
+- 204 tests.
+
 ## 1.11.2 — 2026-12-18
 
 - A tap on any prayer in the home strip opens that prayer's own page, with its alerts and its sounds. Before this the strip was a readout. Sunrise has no alert page, so its cell stays a readout.

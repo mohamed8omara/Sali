@@ -38,6 +38,28 @@ public class ShotTest {
   @Test public void homeDay() throws Exception{run("home_day","theme=light;scene=day",0);}
   @Test public void homeSunset() throws Exception{run("home_sunset","theme=dark;scene=sunset",0);}
   @Test public void homeLight() throws Exception{run("home_light","theme=light",0);}
+  /** 1.11.3: the home screen with a real weather reading, in both themes and in English. */
+  static void putWeather(Context c){
+    android.content.SharedPreferences.Editor e=c.getSharedPreferences("sali",0).edit();
+    e.putLong("wx_c",Double.doubleToLongBits(24.4));e.putInt("wx_code",2);
+    e.putLong("wx_max",Double.doubleToLongBits(27.1));e.putLong("wx_min",Double.doubleToLongBits(15.2));
+    e.putLong("wx_time",System.currentTimeMillis());e.commit();
+  }
+  void weatherRun(String name,String prefs) throws Exception{
+    new File("/tmp/shots").mkdirs();H=2700;
+    Context c=org.robolectric.RuntimeEnvironment.getApplication();
+    c.getSharedPreferences("sali",0).edit().clear().commit();
+    for(String kv:prefs.split(";")){if(kv.isEmpty())continue;String[] p=kv.split("=");putv(c,p[0],p[1]);}
+    c.getSharedPreferences("sali",0).edit().putBoolean("loc_asked",true).putBoolean("auto_loc",false).commit();
+    putWeather(c);
+    Activity a=Robolectric.buildActivity(MainActivity.class).create().start().resume().visible().get();
+    ((MainActivity)a).showTab(0);
+    org.robolectric.shadows.ShadowLooper.idleMainLooper();
+    shot(a,name);
+  }
+  @Test public void homeWeather() throws Exception{weatherRun("home_weather","theme=light;scene=day;lang=ar;num=ar");}
+  @Test public void homeWeatherDark() throws Exception{weatherRun("home_weather_dark","theme=dark;scene=night;lang=ar;num=ar");}
+  @Test public void homeWeatherEnglish() throws Exception{weatherRun("home_weather_en","theme=light;scene=day;lang=en;num=en");}
   @Test public void qibla() throws Exception{run("qibla_dark","theme=dark",1);}
   @Test public void settings() throws Exception{run("settings_dark","theme=dark",2);}
   @Test public void settingsAlertsBottom() throws Exception{H=2700;SettingsView.page=1;SettingsView.prayerPage=-1;SettingsView.scrollY=2400;

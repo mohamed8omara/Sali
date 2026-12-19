@@ -25,7 +25,7 @@ public class Snd {
   }
   static String label(Context c,String id){
     if(id.startsWith(DL)){AdhanDL.Sound s=AdhanDL.byId(id.substring(DL.length()));
-      return s==null?Prefs.t(c,"صوت محمّل","Downloaded sound"):s.name+" · "+s.place;}
+      return s==null?Prefs.t(c,"صوت محمّل","Downloaded sound"):AdhanDL.name(c,s)+" · "+AdhanDL.place(c,s);}
     switch(id){case "azan_ghamdi":return Prefs.t(c,"أذان سعد الغامدي","Adhan - Saad Al-Ghamdi");case "azan_harak":return Prefs.t(c,"أذان الفجر - عبد الناصر حرك","Fajr adhan - Abdelnaser Harak");case "chime_1":return Prefs.t(c,"نغمة جرس","Bell chime");
       case "chime_2":return Prefs.t(c,"نغمة هادئة","Soft melody");case "chime_3":return Prefs.t(c,"نغمة قصيرة","Short beeps");
       case "soon_new":return Prefs.t(c,"الجديد","New");case "soon_old":return Prefs.t(c,"القديم","Old");

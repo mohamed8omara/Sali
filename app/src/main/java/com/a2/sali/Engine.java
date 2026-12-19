@@ -6,12 +6,26 @@ public class Engine {
   static final String[] ID={"fajr","sunrise","dhuhr","asr","maghrib","isha"};
   static final String[] AR={"الفجر","الشروق","الظهر","العصر","المغرب","العشاء"};
   static final String[] EN={"Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"};
-  static final String[] METHODS={"egypt","mwl","ummqura","karachi","isna","kuwait"};
-  static final String[] METHOD_AR={"الهيئة المصرية العامة للمساحة","رابطة العالم الإسلامي","أم القرى (مكة)","جامعة العلوم الإسلامية بكراتشي","أمريكا الشمالية (ISNA)","الكويت"};
-  static final String[] METHOD_EN={"Egyptian General Authority of Survey","Muslim World League","Umm al-Qura (Makkah)","Univ. of Islamic Sciences, Karachi","North America (ISNA)","Kuwait"};
+  // 1.11.3: the six original methods plus the authorities the app was missing. Every angle below is the
+  // published parameter of that authority (the same table the Aladhan API serves at /v1/methods):
+  // Turkey (Diyanet) 18/17, Dubai 18.2/18.2, Qatar 18 and Isha 90 minutes after Maghrib,
+  // Singapore (MUIS) 20/18, France (UOIF) 12/12, Tehran 17.7/14 with Maghrib at 4.5 degrees.
+  static final String[] METHODS={"egypt","mwl","ummqura","karachi","isna","kuwait","turkey","dubai","qatar","singapore","france","tehran"};
+  static final String[] METHOD_AR={"الهيئة المصرية العامة للمساحة","رابطة العالم الإسلامي","أم القرى (مكة)","جامعة العلوم الإسلامية بكراتشي","أمريكا الشمالية (ISNA)","الكويت","ديانت تركيا","دبي","قطر","سنغافورة (MUIS)","فرنسا (UOIF)","طهران"};
+  static final String[] METHOD_EN={"Egyptian General Authority of Survey","Muslim World League","Umm al-Qura (Makkah)","Univ. of Islamic Sciences, Karachi","North America (ISNA)","Kuwait","Diyanet, Turkey","Dubai (UAE)","Qatar","Singapore (MUIS)","France (UOIF)","Tehran (Geophysics)"};
   static String name(Context c,int i){return Prefs.ar(c)?AR[i]:EN[i];}
-  static double fajrAngle(String m){switch(m){case "mwl":return 18;case "ummqura":return 18.5;case "karachi":return 18;case "isna":return 15;case "kuwait":return 18;default:return 19.5;}}
-  static double ishaAngle(String m){switch(m){case "mwl":return 17;case "karachi":return 18;case "isna":return 15;case "kuwait":return 17.5;default:return 17.5;}}
+  static double fajrAngle(String m){switch(m){
+    case "mwl":return 18;case "ummqura":return 18.5;case "karachi":return 18;case "isna":return 15;case "kuwait":return 18;
+    case "turkey":return 18;case "dubai":return 18.2;case "qatar":return 18;case "singapore":return 20;case "france":return 12;case "tehran":return 17.7;
+    default:return 19.5;}}
+  static double ishaAngle(String m){switch(m){
+    case "mwl":return 17;case "karachi":return 18;case "isna":return 15;case "kuwait":return 17.5;
+    case "turkey":return 17;case "dubai":return 18.2;case "singapore":return 18;case "france":return 12;case "tehran":return 14;
+    default:return 17.5;}}
+  /** Isha as a fixed number of minutes after Maghrib, for the authorities that publish it that way. */
+  static int ishaMinutes(String m){return m.equals("ummqura")||m.equals("qatar")?90:0;}
+  /** Maghrib depression angle for the authorities that compute it instead of taking sunset; 0 means sunset. */
+  static double maghribAngle(String m){return m.equals("tehran")?4.5:0;}
   static final double R=Math.PI/180;
   /** returns UTC millis for fajr,sunrise,dhuhr,asr,maghrib,isha for civil date y-m-d at the location. */
   public static long[] calc(int y,int m,int d,double lat,double lng,String method,boolean hanafi){
@@ -27,15 +41,19 @@ public class Engine {
     double asrAlt=Math.atan(1.0/((hanafi?2:1)+Math.tan(Math.abs(lat*R-dec))))/R;
     double asr=noon+ha(asrAlt,lat,dec);
     double fj=noon-ha(-fa,lat,dec);
-    double is= method.equals("ummqura")? ss+1.5 : noon+ha(-ishaAngle(method),lat,dec);
     if(Double.isNaN(sr)||Double.isNaN(ss)){sr=noon-6;ss=noon+6;}
+    double mg=ss;
+    double mag=maghribAngle(method);
+    if(mag>0){double v=noon+ha(-mag,lat,dec);if(!Double.isNaN(v))mg=v;}
+    int im=ishaMinutes(method);
+    double is= im>0? mg+im/60.0 : noon+ha(-ishaAngle(method),lat,dec);
     if(Double.isNaN(asr))asr=noon+3;
     double night=24-(ss-sr);
     if(Double.isNaN(fj))fj=sr-night/7;
     if(Double.isNaN(is))is=ss+night/7;
     long base=utcMidnight(y,m,d);
     double dh=noon+1.0/60; // 1 minute after transit
-    double[] h={fj,sr,dh,asr,ss,is};
+    double[] h={fj,sr,dh,asr,mg,is};
     long[] out=new long[6];
     for(int i=0;i<6;i++)out[i]=base+Math.round(h[i]*3600000.0/60000.0)*60000L; // round to whole minutes
     return out;

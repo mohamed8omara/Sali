@@ -19,8 +19,9 @@ public class SettingsView {
   static final int[] PIC={Icons.PIN,Icons.BELL,Icons.ISHA,Icons.MAGHRIB,Icons.CLOCK,Icons.DHUHR,Icons.GEAR,Icons.BELL};
   /** Shown behind «ما الجديد». Keep it to the current version's lines, updated with each release. */
   static String WHATS_NEW(){
-    return "• الضغط على أي صلاة في شريط المواقيت في الرئيسية بيفتح صفحة الصلاة دي: تنبيهاتها وأصواتها.\n"
-      +"• الشكل بقى أهدى: خلفية أغمق من الكروت، وزوايا أنعم، وأسهم رمادية في صفوف الإعدادات.\n"
+    return "• الطقس بقى كامل: وصف الحالة وأيقونة والعظمى والصغرى لليوم، وخانة صغيرة في الرئيسية تحت المواقيت. درجة الحرارة فضلت زي ما هي في الإشعار الدائم والويدجت.\n"
+      +"• ست طرق حساب جديدة: ديانت تركيا، دبي، قطر، سنغافورة، فرنسا (UOIF)، وطهران، بقوا جانب الست القديمة.\n"
+      +"• سطر الحديث في تنبيه الأذان وأسماء المؤذنين وأماكنهم بقوا بيظهروا بالإنجليزي لما التطبيق يكون إنجليزي.\n"
       +"• صف «ما الجديد» ده نفسه.";
   }
   String[] pageTitles(){return new String[]{T("المواقيت","Prayer times"),T("التنبيهات والأذان","Alerts & adhan"),T("الصلاة على النبي ﷺ","Salawat on the Prophet \uFDFA"),T("المظهر والأرقام","Appearance & numerals"),T("الويدجت","Widgets"),T("الطقس والإشعار","Weather & notification"),T("الهاتف والنسخ الاحتياطي والمزيد","Phone, backup & about"),T("الإشعارات","Notifications")};}
@@ -541,8 +542,8 @@ public class SettingsView {
       int rp=U.dp(c,10);r.setPadding(rp,U.dp(c,9),rp,U.dp(c,9));
       if(sel)r.setBackground(U.round(tint(th.accent,0.10f),14,c));
       LinearLayout tx=U.col(c);
-      tx.addView(U.tv(c,th,s.name,15,sel?th.accent:th.text,sel));
-      String sub=s.place+" · "+AdhanDL.size(c,s.bytes)+(s.fajr?" · "+T("للفجر","Fajr"):"");
+      tx.addView(U.tv(c,th,AdhanDL.name(c,s),15,sel?th.accent:th.text,sel));
+      String sub=AdhanDL.place(c,s)+" · "+AdhanDL.size(c,s.bytes)+(s.fajr?" · "+T("للفجر","Fajr"):"");
       tx.addView(U.tv(c,th,sub,12,s.fajr?th.accent:th.sub,false));
       r.addView(tx,new LinearLayout.LayoutParams(0,-2,1));
       LinearLayout strip=U.row(c);strip.setGravity(Gravity.CENTER_VERTICAL);
@@ -568,7 +569,7 @@ public class SettingsView {
         FrameLayout del=iconBtn(Icons.TRASH,dangerCol(),0,17,10);
         del.setContentDescription(T("حذف الصوت","Delete sound"));
         del.setOnClickListener(v->new U.B(act,th).setTitle(T("حذف الصوت؟","Delete this sound?"))
-          .setMessage(s.name+" · "+AdhanDL.size(c,s.bytes)).setPositiveButton(T("حذف","Delete"),(d,w)->dropSound(sid)).setNegativeButton(T("إلغاء","Cancel"),null).show());
+          .setMessage(AdhanDL.name(c,s)+" · "+AdhanDL.size(c,s.bytes)).setPositiveButton(T("حذف","Delete"),(d,w)->dropSound(sid)).setNegativeButton(T("إلغاء","Cancel"),null).show());
         strip.addView(del);
       } else {
         boolean busy=dlBusy.contains(s.id);
@@ -678,9 +679,10 @@ public class SettingsView {
   void secWeather(){
     LinearLayout s=sec(T("الطقس والإشعار","Weather & notification"),"🌡");
     toggle(s,T("إشعار دائم بالمواقيت","Ongoing prayer notification"),T("يعرض التاريخ والصلاة القادمة والعدّاد. الأذان والتنبيهات تعمل كالمعتاد حتى لو أوقفته","Shows the date, next prayer and countdown. Adhan and alerts still work when it is off"),"ongoing_on",true,false);
-    toggle(s,T("عرض درجة الحرارة","Show temperature"),T("تُجلب من Open-Meteo ويُرسل لها الموقع مقرّبًا لخانتين عشريتين فقط، دون أي بيانات أخرى","Fetched from Open-Meteo; only your location rounded to 2 decimals is sent, nothing else"),"w_temp_on",true,false);
+    toggle(s,T("عرض الطقس","Show weather"),T("الحالة ودرجة الحرارة والعظمى والصغرى من Open-Meteo، في الرئيسية والإشعار الدائم والويدجت. يُرسل الموقع مقرّبًا لخانتين عشريتين فقط، دون أي بيانات أخرى","Conditions, temperature and today's high and low from Open-Meteo, on the home screen, the ongoing notification and the widgets. Only your location rounded to 2 decimals is sent, nothing else"),"w_temp_on",true,false);
     if(Prefs.b(c,"w_temp_on",true)){LinearLayout tk=kids(s);
     choice(tk,T("وحدة الحرارة","Temperature unit"),"w_unit","c",new String[]{"c","f"},new String[]{T("مئوية °C","Celsius \u00B0C"),T("فهرنهايت °F","Fahrenheit \u00B0F")},false,false);
+    action(tk,T("تحديث الطقس الآن","Refresh the weather now"),Weather.updated(c),()->{Toast.makeText(c,T("جارٍ التحديث…","Refreshing…"),Toast.LENGTH_SHORT).show();Weather.refreshIfNeeded(c,true);refresh();});
     }
   }
   /** 1.10.1: a live preview of every widget size, drawn with the same artwork and timer the launcher gets. */

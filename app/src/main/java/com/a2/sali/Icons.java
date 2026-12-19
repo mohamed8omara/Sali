@@ -4,7 +4,8 @@ import android.graphics.*;
 import android.view.View;
 /** Small vector icons drawn with Canvas (the app font has no icons). */
 public class Icons {
-  static final int FAJR=0,SUNRISE=1,DHUHR=2,ASR=3,MAGHRIB=4,ISHA=5,GEAR=6,COMPASS=7,CAL=8,PIN=9,CLOCK=10,CHEV=11,HOME=12,BELL=13,THEME=14,PLAY=15,TRASH=16,CHECK=17,DOWNLOAD=18,STOP=19;
+  static final int FAJR=0,SUNRISE=1,DHUHR=2,ASR=3,MAGHRIB=4,ISHA=5,GEAR=6,COMPASS=7,CAL=8,PIN=9,CLOCK=10,CHEV=11,HOME=12,BELL=13,THEME=14,PLAY=15,TRASH=16,CHECK=17,DOWNLOAD=18,STOP=19,
+    WX_SUN=20,WX_PARTLY=21,WX_CLOUD=22,WX_RAIN=23,WX_SNOW=24,WX_STORM=25,WX_FOG=26;
   static Paint st(int col,float w){Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(w);p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);p.setColor(col);return p;}
   static Paint fl(int col){Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColor(col);return p;}
   static void rays(Canvas c,float x,float y,float r1,float r2,int n,double a0,double a1,Paint p){for(int i=0;i<n;i++){double a=a0+(a1-a0)*i/(n-1.0);c.drawLine(x+(float)Math.cos(a)*r1,y+(float)Math.sin(a)*r1,x+(float)Math.cos(a)*r2,y+(float)Math.sin(a)*r2,p);}}
@@ -32,6 +33,19 @@ public class Icons {
       case CHECK:{Path ck=new Path();ck.moveTo(4.5f,12.5f);ck.lineTo(9.5f,17.5f);ck.lineTo(19.5f,6.5f);c.drawPath(ck,st(col,2.4f));break;}
       case DOWNLOAD:{c.drawLine(12,3.5f,12,14.5f,l);Path aw=new Path();aw.moveTo(7.5f,10.5f);aw.lineTo(12,15);aw.lineTo(16.5f,10.5f);c.drawPath(aw,l);c.drawLine(5,19.5f,19,19.5f,l);break;}
       case BELL:{Path b=new Path();b.moveTo(5,17);b.cubicTo(7,15,7,13,7,10);b.cubicTo(7,6.5f,9.5f,5,12,5);b.cubicTo(14.5f,5,17,6.5f,17,10);b.cubicTo(17,13,17,15,19,17);b.close();c.drawPath(b,f);c.drawCircle(12,19.5f,1.8f,f);break;}
+      // 1.11.3: the weather glyphs. The sun is the accent, the cloud is the text colour, and rain, snow and
+      // the bolt take the accent so they read on any theme.
+      case WX_SUN:{c.drawCircle(12,12,4.6f,a);rays(c,12,12,7.2f,9.8f,8,0,Math.PI*2*7/8,as);break;}
+      case WX_PARTLY:{c.drawCircle(9,8.5f,3.4f,a);rays(c,9,8.5f,5.2f,7.4f,8,0,Math.PI*2*7/8,as);
+        Path cl=new Path();cl.moveTo(6,20);cl.cubicTo(2,20,2,14.5f,6.5f,14.5f);cl.cubicTo(7.5f,11,13.5f,11,14.5f,14.8f);cl.cubicTo(19.5f,14.6f,20,20,16,20);cl.close();c.drawPath(cl,f);break;}
+      case WX_CLOUD:{Path cl=new Path();cl.moveTo(5,19);cl.cubicTo(1.5f,19,1.5f,13.5f,6,13.5f);cl.cubicTo(7,9.5f,13.5f,9.5f,14.5f,13.6f);cl.cubicTo(19.5f,13.4f,20.5f,19,16,19);cl.close();c.drawPath(cl,f);break;}
+      case WX_RAIN:{Path cl=new Path();cl.moveTo(5,15);cl.cubicTo(1.5f,15,1.5f,9.5f,6,9.5f);cl.cubicTo(7,5.5f,13.5f,5.5f,14.5f,9.6f);cl.cubicTo(19.5f,9.4f,20.5f,15,16,15);cl.close();c.drawPath(cl,f);
+        Paint rp=st(acc,1.8f);c.drawLine(8,17.2f,7,21,rp);c.drawLine(12,17.2f,11,21,rp);c.drawLine(16,17.2f,15,21,rp);break;}
+      case WX_SNOW:{Path cl=new Path();cl.moveTo(5,15);cl.cubicTo(1.5f,15,1.5f,9.5f,6,9.5f);cl.cubicTo(7,5.5f,13.5f,5.5f,14.5f,9.6f);cl.cubicTo(19.5f,9.4f,20.5f,15,16,15);cl.close();c.drawPath(cl,f);
+        Paint sp=fl(acc);c.drawCircle(8,18.4f,1.3f,sp);c.drawCircle(12,20.4f,1.3f,sp);c.drawCircle(16,18.4f,1.3f,sp);break;}
+      case WX_STORM:{Path cl=new Path();cl.moveTo(5,14);cl.cubicTo(1.5f,14,1.5f,8.5f,6,8.5f);cl.cubicTo(7,4.5f,13.5f,4.5f,14.5f,8.6f);cl.cubicTo(19.5f,8.4f,20.5f,14,16,14);cl.close();c.drawPath(cl,f);
+        Path b=new Path();b.moveTo(12.8f,15);b.lineTo(9.4f,20.4f);b.lineTo(11.7f,20.4f);b.lineTo(10.6f,23.4f);b.lineTo(14.6f,18.6f);b.lineTo(12.2f,18.6f);b.close();c.drawPath(b,a);break;}
+      case WX_FOG:{Paint fp=st(col,2f);c.drawLine(4,8.5f,20,8.5f,fp);c.drawLine(6,13f,18,13f,fp);c.drawLine(4,17.5f,16,17.5f,fp);break;}
     }
     c.restore();
   }

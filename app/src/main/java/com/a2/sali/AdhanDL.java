@@ -6,39 +6,46 @@ import java.util.*;
 /** Adhan recordings the user downloads on demand; nothing is bundled in the APK.
  *  The catalog is one line per sound: id, name, place, size in bytes, and whether it is a Fajr adhan.
  *  Adding a sound later is one line here and nothing else: the page, the per-prayer picker and the
- *  credit line all read from this list. */
+ *  credit line all read from this list.
+ *  1.11.3: every sound carries its English name and place too, so the download page reads in the language
+ *  the app is set to instead of showing Arabic names inside an English interface. */
 public class AdhanDL {
   static final class Sound{
-    final String id,name,place;final long bytes;final boolean fajr;
-    Sound(String id,String name,String place,long bytes,boolean fajr){this.id=id;this.name=name;this.place=place;this.bytes=bytes;this.fajr=fajr;}
+    final String id,name,nameEn,place,placeEn;final long bytes;final boolean fajr;
+    Sound(String id,String name,String nameEn,String place,String placeEn,long bytes,boolean fajr){
+      this.id=id;this.name=name;this.nameEn=nameEn;this.place=place;this.placeEn=placeEn;this.bytes=bytes;this.fajr=fajr;}
     String url(){return "https://audio.islamweb.net/audio/download/"+id;}
   }
   static final Sound[] ALL={
-    new Sound("455084","عمران منصور","مصر",719216,false),
-    new Sound("452695","عبد الله الذهبي","مصر",4416814,false),
-    new Sound("452804","أذان الفجر — إبراهيم جبر أبو رحيق","مصر",4773652,true),
-    new Sound("285050","محمود الطوخي","مسجد الرفاعي، القاهرة",3239171,false),
-    new Sound("405192","أحمد علي","مصر",3435405,false),
-    new Sound("88633","عبد الباسط عبد الصمد ١","مصر",489872,false),
-    new Sound("88634","عبد الباسط عبد الصمد ٢","مصر",494336,false),
-    new Sound("197595","عبد الباسط عبد الصمد ٣","مصر",4536824,false),
-    new Sound("197594","عبد الباسط عبد الصمد ٤","مصر",4492938,false),
-    new Sound("122664","عبد الباسط عبد الصمد","القاهرة",403584,false),
-    new Sound("404627","أذان الفجر ١ — عبد الباسط عبد الصمد","مصر",11809225,true),
-    new Sound("404628","أذان الفجر ٢ — عبد الباسط عبد الصمد","مصر",3160432,true),
-    new Sound("176760","مصطفى إسماعيل","مصر",737408,false),
-    new Sound("122667","محمود خليل الحصري","القاهرة",256128,false),
-    new Sound("88639","محمد صديق المنشاوي","مصر",503264,false),
-    new Sound("450508","محمد صديق المنشاوي — أذان رمضان","مصر",4019726,false),
-    new Sound("122662","أبو العينين شعيشع","القاهرة",473216,false),
-    new Sound("88640","أحمد نعينع","مصر",409592,false),
-    new Sound("122663","أحمد نعينع","القاهرة",422016,false),
-    new Sound("122666","محمود علي البنا","القاهرة",332888,false),
-    new Sound("122665","محمد رفعت","القاهرة",407680,false),
-    new Sound("122661","أذان الفجر — القاهرة","القاهرة",491648,true),
-    new Sound("400861","ناصر القطامي","السعودية",2181966,false)
+    new Sound("455084","عمران منصور","Omran Mansour","مصر","Egypt",719216,false),
+    new Sound("452695","عبد الله الذهبي","Abdullah Al-Dhahabi","مصر","Egypt",4416814,false),
+    new Sound("452804","أذان الفجر — إبراهيم جبر أبو رحيق","Fajr adhan — Ibrahim Gabr Abu Ruhaik","مصر","Egypt",4773652,true),
+    new Sound("285050","محمود الطوخي","Mahmoud Al-Toukhy","مسجد الرفاعي، القاهرة","Al-Rifai Mosque, Cairo",3239171,false),
+    new Sound("405192","أحمد علي","Ahmed Ali","مصر","Egypt",3435405,false),
+    new Sound("88633","عبد الباسط عبد الصمد ١","Abdul Basit Abdus Samad 1","مصر","Egypt",489872,false),
+    new Sound("88634","عبد الباسط عبد الصمد ٢","Abdul Basit Abdus Samad 2","مصر","Egypt",494336,false),
+    new Sound("197595","عبد الباسط عبد الصمد ٣","Abdul Basit Abdus Samad 3","مصر","Egypt",4536824,false),
+    new Sound("197594","عبد الباسط عبد الصمد ٤","Abdul Basit Abdus Samad 4","مصر","Egypt",4492938,false),
+    new Sound("122664","عبد الباسط عبد الصمد","Abdul Basit Abdus Samad","القاهرة","Cairo",403584,false),
+    new Sound("404627","أذان الفجر ١ — عبد الباسط عبد الصمد","Fajr adhan 1 — Abdul Basit Abdus Samad","مصر","Egypt",11809225,true),
+    new Sound("404628","أذان الفجر ٢ — عبد الباسط عبد الصمد","Fajr adhan 2 — Abdul Basit Abdus Samad","مصر","Egypt",3160432,true),
+    new Sound("176760","مصطفى إسماعيل","Mustafa Ismail","مصر","Egypt",737408,false),
+    new Sound("122667","محمود خليل الحصري","Mahmoud Khalil Al-Husary","القاهرة","Cairo",256128,false),
+    new Sound("88639","محمد صديق المنشاوي","Mohamed Siddiq El-Minshawi","مصر","Egypt",503264,false),
+    new Sound("450508","محمد صديق المنشاوي — أذان رمضان","Mohamed Siddiq El-Minshawi — Ramadan adhan","مصر","Egypt",4019726,false),
+    new Sound("122662","أبو العينين شعيشع","Abu Al-Ainin Shuaisha","القاهرة","Cairo",473216,false),
+    new Sound("88640","أحمد نعينع","Ahmed Nainaa","مصر","Egypt",409592,false),
+    new Sound("122663","أحمد نعينع","Ahmed Nainaa","القاهرة","Cairo",422016,false),
+    new Sound("122666","محمود علي البنا","Mahmoud Ali Al-Banna","القاهرة","Cairo",332888,false),
+    new Sound("122665","محمد رفعت","Mohamed Rifaat","القاهرة","Cairo",407680,false),
+    new Sound("122661","أذان الفجر — القاهرة","Fajr adhan — Cairo","القاهرة","Cairo",491648,true),
+    new Sound("400861","ناصر القطامي","Nasser Al-Qatami","السعودية","Saudi Arabia",2181966,false)
   };
   static Sound byId(String id){for(Sound s:ALL)if(s.id.equals(id))return s;return null;}
+  /** The name in the app language. */
+  static String name(Context c,Sound s){return s==null?"":(Prefs.ar(c)?s.name:s.nameEn);}
+  /** The place in the app language. */
+  static String place(Context c,Sound s){return s==null?"":(Prefs.ar(c)?s.place:s.placeEn);}
   /** The catalog in the order the page shows it: every Fajr adhan first, then the rest, each group in catalog order. */
   static Sound[] ordered(){
     java.util.List<Sound> l=new java.util.ArrayList<>();

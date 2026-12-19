@@ -8,6 +8,8 @@ import java.util.*;
 public class HomeView {
   Context c;U.Th th;MainActivity act;ScrollView sv;LinearLayout root;TextView tvNext,tvCd,tvRem,tvDate,tvHijri,tvCity;
   LinearLayout strip;long[] today,tomorrow;String dk;int lastNext=-9;int[] pal;boolean cardDarkText;
+  // 1.11.3: the small weather field under the prayer strip.
+  LinearLayout wxRow;FrameLayout wxIconBox;TextView wxDesc,wxHL,wxTemp;int wxLastType=-99;String wxLastLine="";
   HomeView(MainActivity a){act=a;c=a;th=U.th(c);}
   static class Arch extends FrameLayout{
     int[] col;float crown,rr;int stroke;
@@ -77,6 +79,17 @@ public class HomeView {
     TextView ti=U.tv(c,th,Prefs.t(c,"مواقيت الصلاة اليوم","Today's prayer times"),15,th.text,true);
     LinearLayout trow=U.row(c);trow.addView(ti,new LinearLayout.LayoutParams(0,-2,1));trow.addView(new Icons.V(c,Icons.CAL,22,th.text,th.accentHome));sheet.addView(trow);
     strip=U.row(c);strip.setPadding(0,U.dp(c,8),0,0);sheet.addView(strip);
+    // weather field: glyph, condition, temperature and today's high/low; hidden until there is a reading
+    wxRow=U.row(c);wxRow.setBackground(U.round(th.card,18,c));wxRow.setElevation(U.dp(c,2));
+    int wp=U.dp(c,14);wxRow.setPadding(wp,U.dp(c,12),wp,U.dp(c,12));
+    wxIconBox=new FrameLayout(c);LinearLayout.LayoutParams wil=new LinearLayout.LayoutParams(-2,-2);wil.setMarginEnd(U.dp(c,12));wxRow.addView(wxIconBox,wil);
+    LinearLayout wxTxt=U.col(c);
+    wxDesc=U.tv(c,th,"",15,th.text,true);wxTxt.addView(wxDesc);
+    wxHL=U.tv(c,th,"",12,th.sub,false);wxHL.setPadding(0,U.dp(c,3),0,0);wxTxt.addView(wxHL);
+    wxRow.addView(wxTxt,new LinearLayout.LayoutParams(0,-2,1));
+    wxTemp=U.tv(c,th,"",22,th.text,true);wxTemp.setPadding(U.dp(c,8),0,0,0);wxRow.addView(wxTemp);
+    wxRow.setVisibility(View.GONE);
+    LinearLayout.LayoutParams wxl=new LinearLayout.LayoutParams(-1,-2);wxl.topMargin=U.dp(c,10);sheet.addView(wxRow,wxl);
     // qibla button
     LinearLayout qb=U.row(c);qb.setBackground(U.round(th.card,18,c));qb.setPadding(U.dp(c,16),U.dp(c,16),U.dp(c,16),U.dp(c,16));qb.setElevation(U.dp(c,2));
     qb.addView(new Icons.V(c,Icons.COMPASS,30,th.accentHome,th.accentHome));
@@ -95,12 +108,33 @@ public class HomeView {
   void recompute(){
     today=Engine.day(c,0);tomorrow=Engine.day(c,1);dk=Engine.dayKey(c);lastNext=-9;
     tvDate.setText(Engine.greg(c));tvHijri.setText(Engine.hijri(c));tvCity.setText(Engine.city(c));
+    paintWeather();
+  }
+  /** Fills the weather field from the last reading; stays hidden when the weather is off or the reading is old. */
+  void paintWeather(){
+    if(wxRow==null)return;
+    String d=Weather.desc(c);
+    if(d==null){if(wxRow.getVisibility()!=View.GONE)wxRow.setVisibility(View.GONE);return;}
+    String temp=Weather.text(c),hl=Weather.highLow(c);
+    String line=d+"|"+temp+"|"+hl;
+    if(line.equals(wxLastLine)&&wxRow.getVisibility()==View.VISIBLE)return;
+    wxLastLine=line;
+    int type=Weather.icon(Weather.code(c));
+    if(type!=wxLastType){
+      wxLastType=type;wxIconBox.removeAllViews();
+      wxIconBox.addView(new Icons.V(c,type,28,th.accentHome,0xFFE0A93B),new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));
+    }
+    wxDesc.setText(d);
+    wxTemp.setText(temp==null?"":temp);
+    wxHL.setText(hl==null?"":hl);wxHL.setVisibility(hl==null?View.GONE:View.VISIBLE);
+    wxRow.setVisibility(View.VISIBLE);
   }
   void tick(){
     if(!Engine.dayKey(c).equals(dk))recompute();
     long now=System.currentTimeMillis();int nx=Engine.nextIdx(today,now);long target;
     if(nx<0){nx=0;target=tomorrow[0];}else target=today[nx];
     tvNext.setText(Engine.name(c,nx));tvCd.setText(Engine.fmtCountdown(c,target-now));
+    paintWeather();
     if(nx!=lastNext){lastNext=nx;buildStrip(nx);}
   }
   void buildStrip(int nx){
