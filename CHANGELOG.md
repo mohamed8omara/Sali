@@ -4,6 +4,12 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: the patch number runs from 0 to 10, then the minor goes up (1.9.10 → 1.10.0, 1.10.10 → 1.11.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 1.12.2 — 2026-12-20
+
+- The update download is a card now. Instead of a wide strip along the bottom of the screen, a rounded card sits in the middle: the download icon, «تحديث صَلِّ» with the new version number, a ring that fills as the file arrives, the percentage written inside it, and a line under the ring that says what is happening. The ring closes and the line turns gold at 100%, then the installer opens as before.
+- The behaviour is the same: the card appears when the download starts, the percentage runs to 100, and the APK is verified and installed at the end. A failed download says so and keeps the retry message.
+- 211 tests.
+
 ## 1.12.1 — 2026-12-20
 
 - The end of the home page now clears the tab bar: the page keeps room under its last card, so with the page scrolled to its end the last prayer (Maghrib in the list, Isha in the cards) sits complete above the bar.

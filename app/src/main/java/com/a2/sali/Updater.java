@@ -1,6 +1,11 @@
 package com.a2.sali;
 import android.app.AlertDialog;
 import android.content.*;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Window;
+import android.view.WindowManager;
+import android.app.Dialog;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.MediaStore;
@@ -196,8 +201,21 @@ public class Updater {
   static void download(final MainActivity act,final Rel r){
     final Context c=act.getApplicationContext();
     if(haveFile(c,r.code)){install(act);return;} // already on the phone: never fetch it a second time
-    final AlertDialog[] box=new AlertDialog[1];
-    box[0]=new U.B(act,act.th).setMessage(Prefs.t(c,"بينزّل… 0%","Downloading… 0%")).setCancelable(false).show();
+    // 1.12.2: the download is a rounded card in the middle of the screen with a ring and the percentage inside it.
+    final Dialog dlg=new Dialog(act);
+    dlg.requestWindowFeature(Window.FEATURE_NO_TITLE);
+    final UpdateCard card=new UpdateCard(act,act.th,r.name);
+    dlg.setContentView(card.root);
+    dlg.setCancelable(false);
+    Window w=dlg.getWindow();
+    if(w!=null){
+      w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));
+      w.setDimAmount(0.45f);w.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+      int width=Math.min(act.getResources().getDisplayMetrics().widthPixels-U.dp(act,64),U.dp(act,340));
+      w.setLayout(width,WindowManager.LayoutParams.WRAP_CONTENT);
+    }
+    card.set(0);
+    dlg.show();
     new Thread(()->{
       HttpURLConnection h=null;boolean ok=false;
       try{
@@ -214,8 +232,8 @@ public class Updater {
             fo.write(buf,0,n);got+=n;
             if(total>0){
               int pct=(int)(got*100/total);
-              if(pct>=lastPct+5){lastPct=pct;final int fp=pct;
-                act.runOnUiThread(()->{try{box[0].setMessage(Prefs.t(c,"بينزّل… "+fp+"%","Downloading… "+fp+"%"));}catch(Exception e){}});}
+              if(pct>=lastPct+2){lastPct=pct;final int fp=pct;
+                act.runOnUiThread(()->{try{card.set(fp);}catch(Exception e){}});}
             }
           }
           fo.close();in.close();
@@ -229,9 +247,11 @@ public class Updater {
       }catch(Exception e){}finally{if(h!=null)h.disconnect();}
       final boolean fok=ok;
       act.runOnUiThread(()->{
-        try{box[0].dismiss();}catch(Exception e){}
-        if(!fok){msg(act,Prefs.t(c,"التنزيل ما كملش. جرّب تاني.","The download did not finish. Try again."));return;}
-        install(act);
+        try{
+          if(!fok){card.failed();msg(act,Prefs.t(c,"التنزيل ما كملش. جرّب تاني.","The download did not finish. Try again."));dlg.dismiss();return;}
+          card.done(); // the card says 100% and that the file is ready, then the installer opens
+          new Handler(Looper.getMainLooper()).postDelayed(()->{try{dlg.dismiss();}catch(Exception e){}install(act);},650);
+        }catch(Exception e){try{dlg.dismiss();}catch(Exception e2){}}
       });
     }).start();
   }
