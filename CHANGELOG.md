@@ -4,6 +4,13 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: the patch number runs from 0 to 10, then the minor goes up (1.9.10 → 1.10.0, 1.10.10 → 1.11.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 1.12.1 — 2026-12-20
+
+- The end of the home page now clears the tab bar: the page keeps room under its last card, so with the page scrolled to its end the last prayer (Maghrib in the list, Isha in the cards) sits complete above the bar.
+- In the list, the «القادمة» chip no longer crowds the prayer time: the time has its own width and the chip keeps a gap from it.
+- The four mosque scenes are visible again. The page colour used to be laid over the scene almost flat, which turned dawn, day, sunset and night into the same dark teal; it now comes down as a gradient, light at the sky and heavier where the text sits, so dawn is purple with a crescent, day is blue with the sun, sunset is orange-red and night is navy with stars, in both themes.
+- 210 tests.
+
 ## 1.12.0 — 2026-12-20
 
 - The identity from the four screenshots he sent: deep green and gold in the dark theme, a warm cream page with the same green and gold in the light one. Rounded cards with a thin gold edge, a faint Islamic star pattern behind the page, circular icon badges on every row, and the app wordmark at the end of Settings.

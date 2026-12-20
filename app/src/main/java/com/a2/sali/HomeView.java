@@ -51,7 +51,7 @@ public class HomeView {
 
     sv=new ScrollView(c);sv.setFillViewport(true);sv.setVerticalScrollBarEnabled(false);
     sv.setBackground(Ornament.page(c,th));
-    root=U.col(c);int p=U.dp(c,18);root.setPadding(p,0,p,U.dp(c,20));
+    root=U.col(c);int p=U.dp(c,18);root.setPadding(p,0,p,U.dp(c,26));
     sv.addView(root);
 
     // ---- the top band: the mosque scene ghosted into the page, with the header over it
@@ -62,7 +62,9 @@ public class HomeView {
       ImageView scene=new ImageView(c);scene.setScaleType(ImageView.ScaleType.FIT_XY);
       scene.setImageBitmap(Scene.get(sw,bandH,Scene.phaseNow(c)));
       hero.addView(scene,new FrameLayout.LayoutParams(-1,bandH));
-      View wash=new View(c);wash.setBackgroundColor(U.alpha(th.bg,th.dark?0xDC:0xEE));
+      // the scene keeps its own colours in the sky and only melts into the page where the text sits
+      View wash=new View(c);wash.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+        new int[]{U.alpha(th.bg,th.dark?0x3C:0x3A),U.alpha(th.bg,th.dark?0x74:0x86),U.alpha(th.bg,th.dark?0xCC:0xDE)}));
       hero.addView(wash,new FrameLayout.LayoutParams(-1,bandH));
       View fade=new View(c);
       fade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{U.alpha(th.bg,0),th.bg}));
@@ -250,11 +252,11 @@ public class HomeView {
       TextView en=U.tv(c,th,Engine.EN[i],11,fgSub,false);
       en.setGravity(ar?Gravity.RIGHT:Gravity.LEFT);tx.addView(en);
       row.addView(tx,new LinearLayout.LayoutParams(0,-2,1));
-      TextView tm=U.tv(c,th,Engine.fmt(c,today[i]),14,fg,true);tm.setTextDirection(View.TEXT_DIRECTION_LTR);row.addView(tm);
+      TextView tm=U.tv(c,th,Engine.fmt(c,today[i]),14,fg,true);tm.setTextDirection(View.TEXT_DIRECTION_LTR);tm.setMinWidth(U.dp(c,50));tm.setGravity(ar?Gravity.LEFT:Gravity.RIGHT);row.addView(tm);
       if(nxt){
         TextView chip=U.tv(c,th,Prefs.t(c,"القادمة","Next"),10,0xFF0B3D2E,true);
         chip.setBackground(U.round(0xFFFFF8E2,20,c));chip.setPadding(U.dp(c,7),U.dp(c,2),U.dp(c,7),U.dp(c,2));
-        LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(-2,-2);cl.setMarginStart(U.dp(c,8));row.addView(chip,cl);
+        LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(-2,-2);cl.setMarginStart(U.dp(c,10));cl.setMarginEnd(U.dp(c,2));row.addView(chip,cl);
       }else if(past){
         LinearLayout.LayoutParams ck=new LinearLayout.LayoutParams(-2,-2);ck.setMarginStart(U.dp(c,8));
         row.addView(new Icons.V(c,Icons.CHECK,15,U.alpha(th.gold,0xCC),U.alpha(th.gold,0xCC)),ck);
