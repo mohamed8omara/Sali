@@ -19,10 +19,11 @@ public class SettingsView {
   static final int[] PIC={Icons.PIN,Icons.BELL,Icons.ISHA,Icons.MAGHRIB,Icons.CLOCK,Icons.DHUHR,Icons.GEAR,Icons.BELL};
   /** Shown behind «ما الجديد». Keep it to the current version's lines, updated with each release. */
   static String WHATS_NEW(){
-    return "• الطقس بقى كامل: وصف الحالة وأيقونة والعظمى والصغرى لليوم، وخانة صغيرة في الرئيسية تحت المواقيت. درجة الحرارة فضلت زي ما هي في الإشعار الدائم والويدجت.\n"
-      +"• ست طرق حساب جديدة: ديانت تركيا، دبي، قطر، سنغافورة، فرنسا (UOIF)، وطهران، بقوا جانب الست القديمة.\n"
-      +"• سطر الحديث في تنبيه الأذان وأسماء المؤذنين وأماكنهم بقوا بيظهروا بالإنجليزي لما التطبيق يكون إنجليزي.\n"
-      +"• صف «ما الجديد» ده نفسه.";
+    return "• الشكل الجديد اللي بعتّه: أخضر غامق وذهبي في الوضع الداكن، وكريمي وبيج في الفاتح، كروت مدوّرة بحواف ذهبية رقيقة، زخارف إسلامية خفيفة في الخلفية، وأيقونات دائرية في كل صف.\n"
+      +"• الرئيسية: العدّاد التنازلي جوه دايرة تقدّم ذهبية بالساعات:الدقايق:الثواني، والأرقام بخط ثابت العرض عشان مفيش نص بيترعشش، والصلاة القادمة مميزة بالذهبي في قائمة الخمس صلوات، وكارت الشروق وكارت آية اليوم.\n"
+      +"• القبلة: بوصلة كبيرة بأرقام الاتجاهات والكعبة في النص وسهم ذهبي للقبلة، وتحت البوصلة المسافة لمكة والزاوية ودقة الإشارة.\n"
+      +"• الإعدادات: صفوف بأيقونات دائرية وشعار التطبيق في آخر الصفحة.\n"
+      +"• كل الوظائف زي ما هي: المواقيت والحساب والأذان والتنبيهات والويدجتات والإشعار الدايم والطقس واللغتين والأرقام.";
   }
   String[] pageTitles(){return new String[]{T("المواقيت","Prayer times"),T("التنبيهات والأذان","Alerts & adhan"),T("الصلاة على النبي ﷺ","Salawat on the Prophet \uFDFA"),T("المظهر والأرقام","Appearance & numerals"),T("الويدجت","Widgets"),T("الطقس والإشعار","Weather & notification"),T("الهاتف والنسخ الاحتياطي والمزيد","Phone, backup & about"),T("الإشعارات","Notifications")};}
   String[] pageSubs(){return new String[]{T("الموقع وطريقة الحساب والتعديلات","Location, calculation and adjustments"),T("تنبيه كل صلاة وأصوات الأذان والصامت","Per-prayer alerts, adhan sounds, silent mode"),T("تذكيرات وأصوات وساعات هدوء","Reminders, sounds and quiet hours"),T("الوضع والألوان واللغة والأرقام ومشهد المسجد","Theme, colors, language, numerals, mosque scene"),T("تخصيص الويدجت الخمسة","Customize the five widgets"),T("درجة الحرارة والإشعار الدائم","Temperature and ongoing notification"),T("الصلاحيات والنسخ الاحتياطي وحول التطبيق","Permissions, backup and about"),T("قنوات الإشعارات وتفعيل كل واحدة","Notification channels and their switches")};}
@@ -67,7 +68,7 @@ public class SettingsView {
         LinearLayout gc=U.col(c);gc.setBackground(U.round(th.card,24,c));root.addView(gc,new LinearLayout.LayoutParams(-1,-2));
         for(int j=0;j<grp[gi].length;j++){final int k=grp[gi][j];
           LinearLayout r=U.row(c);int pd=U.dp(c,16);r.setPadding(pd,U.dp(c,15),pd,U.dp(c,15));
-          r.addView(new Icons.V(c,PIC[k],26,th.sub,th.sub));
+          r.addView(new Ornament.Badge(c,th,PIC[k],36,false));
           LinearLayout tx=U.col(c);tx.setPadding(pd,0,pd,0);tx.addView(U.tv(c,th,tt[k],16,th.text,false));tx.addView(U.tv(c,th,ss[k],12,th.sub,false));
           r.addView(tx,new LinearLayout.LayoutParams(0,-2,1));
           Icons.V ch=new Icons.V(c,Icons.CHEV,20,th.sub,th.sub);if(!Prefs.ar(c))ch.setRotation(180);r.addView(ch);
@@ -75,6 +76,13 @@ public class SettingsView {
           if(j<grp[gi].length-1){View ln=new View(c);ln.setBackgroundColor(th.line);LinearLayout.LayoutParams ll=new LinearLayout.LayoutParams(-1,1);ll.setMarginStart(U.dp(c,58));gc.addView(ln,ll);}
         }
       }
+      // 1.12.0: the settings page closes on the app itself, the way his screenshot ends
+      LinearLayout foot=U.col(c);foot.setGravity(android.view.Gravity.CENTER);
+      foot.setPadding(0,U.dp(c,26),0,U.dp(c,6));
+      foot.addView(new HomeView.Logo(c,th));
+      TextView ver=U.tv(c,th,T("الإصدار ","Version ")+Engine.digits(c,Updater.curName(c)),11,th.sub,false);
+      ver.setGravity(android.view.Gravity.CENTER);ver.setPadding(0,U.dp(c,4),0,0);foot.addView(ver);
+      root.addView(foot,new LinearLayout.LayoutParams(-1,-2));
       sv.post(()->sv.scrollTo(0,0));
       return sv;
     }

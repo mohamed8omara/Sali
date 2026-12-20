@@ -4,6 +4,16 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: the patch number runs from 0 to 10, then the minor goes up (1.9.10 → 1.10.0, 1.10.10 → 1.11.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 1.12.0 — 2026-12-20
+
+- The identity from the four screenshots he sent: deep green and gold in the dark theme, a warm cream page with the same green and gold in the light one. Rounded cards with a thin gold edge, a faint Islamic star pattern behind the page, circular icon badges on every row, and the app wordmark at the end of Settings.
+- Home is rebuilt around the countdown: the next prayer sits in a gold-edged card with a progress dial that fills clockwise as the interval runs out, a dot riding the arc, and the remaining time inside in fixed-width digit slots so the line never jitters as the seconds change. Under it the five prayers as a list with the English name beneath the Arabic, the next one marked in gold, then sunrise, the ayah of the day and the weather.
+- Qibla is a full compass dial: the degree ring with its numbers, the Kaaba at the centre, a gold needle to the qibla, and the distance to Makkah, the angle and the signal accuracy in three cards under it.
+- Settings keeps every page and every control it had; the rows now carry circular icon badges and the page closes on the app itself with its version.
+- Nothing was removed: the calculation methods, the adhan library, the per-prayer pages, the alerts, the widgets, the ongoing notification, the weather, both languages and the numeral choice all still work.
+- «شكل عرض المواقيت» (list / cards) works on the new home again: with «بطاقات» the five prayers become compact tiles, two per row, the next one still in gold, and a tap still opens that prayer's page.
+- 210 tests.
+
 ## 1.11.3 — 2026-12-19
 
 - The weather is complete. The same Open-Meteo request now brings the current conditions (a WMO weather code), the temperature and today's high and low, and the home screen has a small field under the prayer strip with a glyph for the condition, the condition in words, the temperature and the outlook. It stays hidden when the weather is off or the reading is more than three hours old, and it follows the language, the numerals and the theme like everything else. The temperature in the ongoing notification and in the widgets is unchanged.

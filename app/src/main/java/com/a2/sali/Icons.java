@@ -5,7 +5,7 @@ import android.view.View;
 /** Small vector icons drawn with Canvas (the app font has no icons). */
 public class Icons {
   static final int FAJR=0,SUNRISE=1,DHUHR=2,ASR=3,MAGHRIB=4,ISHA=5,GEAR=6,COMPASS=7,CAL=8,PIN=9,CLOCK=10,CHEV=11,HOME=12,BELL=13,THEME=14,PLAY=15,TRASH=16,CHECK=17,DOWNLOAD=18,STOP=19,
-    WX_SUN=20,WX_PARTLY=21,WX_CLOUD=22,WX_RAIN=23,WX_SNOW=24,WX_STORM=25,WX_FOG=26;
+    WX_SUN=20,WX_PARTLY=21,WX_CLOUD=22,WX_RAIN=23,WX_SNOW=24,WX_STORM=25,WX_FOG=26,BOOK=27,SIGNAL=28;
   static Paint st(int col,float w){Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(w);p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);p.setColor(col);return p;}
   static Paint fl(int col){Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColor(col);return p;}
   static void rays(Canvas c,float x,float y,float r1,float r2,int n,double a0,double a1,Paint p){for(int i=0;i<n;i++){double a=a0+(a1-a0)*i/(n-1.0);c.drawLine(x+(float)Math.cos(a)*r1,y+(float)Math.sin(a)*r1,x+(float)Math.cos(a)*r2,y+(float)Math.sin(a)*r2,p);}}
@@ -45,6 +45,13 @@ public class Icons {
         Paint sp=fl(acc);c.drawCircle(8,18.4f,1.3f,sp);c.drawCircle(12,20.4f,1.3f,sp);c.drawCircle(16,18.4f,1.3f,sp);break;}
       case WX_STORM:{Path cl=new Path();cl.moveTo(5,14);cl.cubicTo(1.5f,14,1.5f,8.5f,6,8.5f);cl.cubicTo(7,4.5f,13.5f,4.5f,14.5f,8.6f);cl.cubicTo(19.5f,8.4f,20.5f,14,16,14);cl.close();c.drawPath(cl,f);
         Path b=new Path();b.moveTo(12.8f,15);b.lineTo(9.4f,20.4f);b.lineTo(11.7f,20.4f);b.lineTo(10.6f,23.4f);b.lineTo(14.6f,18.6f);b.lineTo(12.2f,18.6f);b.close();c.drawPath(b,a);break;}
+      case SIGNAL:{Paint b=st(col,2.2f);
+        c.drawLine(6,19.5f,6,15,b);c.drawLine(12,19.5f,12,11,b);c.drawLine(18,19.5f,18,6.5f,b);break;}
+      case BOOK:{Path bk=new Path();
+        bk.moveTo(12,6.6f);bk.cubicTo(9.2f,4.6f,5.4f,4.6f,3.6f,6.1f);bk.lineTo(3.6f,18.6f);
+        bk.cubicTo(5.4f,17.1f,9.2f,17.1f,12,19.1f);bk.cubicTo(14.8f,17.1f,18.6f,17.1f,20.4f,18.6f);
+        bk.lineTo(20.4f,6.1f);bk.cubicTo(18.6f,4.6f,14.8f,4.6f,12,6.6f);bk.close();
+        c.drawPath(bk,st(col,1.6f));c.drawLine(12,6.6f,12,19.1f,st(col,1.4f));break;}
       case WX_FOG:{Paint fp=st(col,2f);c.drawLine(4,8.5f,20,8.5f,fp);c.drawLine(6,13f,18,13f,fp);c.drawLine(4,17.5f,16,17.5f,fp);break;}
     }
     c.restore();

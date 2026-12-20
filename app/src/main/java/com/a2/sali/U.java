@@ -6,7 +6,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.*;
 import android.widget.*;
 public class U {
-  static class Th{int bg,card,text,sub,accent,accentHome,onAccent,line,h1,h2;boolean dark;float fs;int dlg;boolean flat;}
+  static class Th{int bg,card,text,sub,accent,accentHome,onAccent,line,h1,h2;boolean dark;float fs;int dlg;boolean flat;int gold,card2,edge;}
   // ---- themes. To add one: an id in THEMES, a label in themeLabels(), a token array, and a line in tokens().
   static final String[] THEMES={"auto","light","dark","amoled","sand","slate"};
   static String[] themeLabels(Context c){
@@ -21,9 +21,11 @@ public class U {
     return systemDark(c)?"dark":"light";
   }
   /** {bg, card, text, sub, accent, onAccent, line, dialog} */
-  static final int[] T_LIGHT ={0xFFF2F2F7,0xFFFFFFFF,0xFF0B0B0C,0xFF6B6B70,0xFF0B63D6,0xFFFFFFFF,0xFFE6E6EC,0xFFFFFFFF};
-  static final int[] T_DARK  ={0xFF0B0B0D,0xFF17171B,0xFFF5F5F7,0xFF8A8A93,0xFF1E88FF,0xFFFFFFFF,0xFF26262C,0xFF17171B};
-  static final int[] T_AMOLED={0xFF000000,0xFF0C0C0F,0xFFF5F5F7,0xFF8A8A93,0xFF1E88FF,0xFFFFFFFF,0xFF1C1C22,0xFF0C0C0F};
+  // 1.12.0: the identity he sent in the four screenshots. Deep green and gold in the dark theme, a warm
+  // cream page with the same green and gold in the light one. Every other theme keeps its own colours.
+  static final int[] T_LIGHT ={0xFFF6F1E3,0xFFFFFDF6,0xFF11241C,0xFF5F7268,0xFF0B3D2E,0xFFFFFDF6,0xFFE7DCC2,0xFFFFFDF6};
+  static final int[] T_DARK  ={0xFF07211A,0xFF0B3D2E,0xFFF6F1E3,0xFFA0B6A8,0xFFD4AF37,0xFF07211A,0xFF1B5240,0xFF0E3527};
+  static final int[] T_AMOLED={0xFF000000,0xFF071F18,0xFFF6F1E3,0xFF9FB4A6,0xFFD4AF37,0xFF071F18,0xFF123528,0xFF071F18};
   // 1.10.5: two warmer themes. Sand is a light page with white cards and a deep amber accent; slate is a
   // dark page with lifted slate cards and the same amber, so a toggle reads the same in both.
   static final int[] T_SAND ={0xFFF7F3EA,0xFFFFFFFF,0xFF1C2126,0xFF6E767E,0xFF9A6A12,0xFFFFFFFF,0xFFE8E1D2,0xFFFFFFFF};
@@ -37,14 +39,22 @@ public class U {
       case "teal":return dark?0xFF4FD1E6:0xFF0E7490;
       case "gold":return dark?0xFFF2C14E:0xFF9A6A12;
       case "blue":return dark?0xFF2F8CFF:0xFF1565C0;
-      default:return dark?0xFF3DDC9F:0xFF0F5C45;
+      default:return dark?0xFFD4AF37:0xFF0B3D2E;
     }
   }
+  /** Channel mix, used for the lifted card tone and the hairlines. */
+  static int mixc(int a,int b,float t){
+    return Color.rgb((int)(Color.red(a)*(1-t)+Color.red(b)*t),(int)(Color.green(a)*(1-t)+Color.green(b)*t),(int)(Color.blue(a)*(1-t)+Color.blue(b)*t));
+  }
+  static int alpha(int col,int a){return (col&0x00FFFFFF)|(a<<24);}
   static Th th(Context c){
     String id=theme(c);int[] k=tokens(id);Th t=new Th();
     t.dark=!(id.equals("light")||id.equals("sand"));t.flat=true;
     t.bg=k[0];t.card=k[1];t.text=k[2];t.sub=k[3];t.accent=k[4];t.onAccent=k[5];t.line=k[6];t.dlg=k[7];
     t.accentHome=accentPick(c,t.dark);t.h1=t.accentHome;t.h2=k[4];
+    t.gold=t.dark?0xFFD4AF37:0xFFA9821F;
+    t.card2=t.dark?mixc(t.card,0xFFFFFFFF,0.055f):mixc(t.card,0xFFFFFFFF,0f);
+    t.edge=t.dark?alpha(t.gold,0x66):alpha(t.gold,0x59);
     String f=Prefs.s(c,"font","1");t.fs=f.equals("0.9")?0.9f:f.equals("1.15")?1.15f:f.equals("1.3")?1.3f:1f;
     return t;
   }

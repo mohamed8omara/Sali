@@ -5,161 +5,316 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.*;
 import android.widget.*;
 import java.util.*;
+
+/** The home screen of the 1.12.0 identity: greeting and date over a ghosted mosque, the next prayer in a
+ *  gold-edged card with the countdown dial, the five prayers as a list, then sunrise, the ayah of the day
+ *  and the weather. Every old control is still here — the theme button, the location chip, the prayer rows
+ *  that open each prayer's page, the weather field — only the drawing changed. */
 public class HomeView {
-  Context c;U.Th th;MainActivity act;ScrollView sv;LinearLayout root;TextView tvNext,tvCd,tvRem,tvDate,tvHijri,tvCity;
-  LinearLayout strip;long[] today,tomorrow;String dk;int lastNext=-9;int[] pal;boolean cardDarkText;
-  // 1.11.3: the small weather field under the prayer strip.
-  LinearLayout wxRow;FrameLayout wxIconBox;TextView wxDesc,wxHL,wxTemp;int wxLastType=-99;String wxLastLine="";
+  Context c;U.Th th;MainActivity act;ScrollView sv;LinearLayout root;
+  TextView tvGreet,tvTitle,tvDate,tvCity,tvName,tvWhen,tvTag;
+  Ring ring;LinearLayout rows;LinearLayout wxRow;FrameLayout wxIconBox;TextView wxDesc,wxHL,wxTemp;
+  int wxLastType=-99;String wxLastLine="";
+  long[] today,tomorrow,yesterday;String dk;int lastNext=-9;int[] pal;boolean cardDarkText;boolean ar;
+  int ink,inkSub;
   HomeView(MainActivity a){act=a;c=a;th=U.th(c);}
-  static class Arch extends FrameLayout{
-    int[] col;float crown,rr;int stroke;
-    Arch(Context c,int[] col,int stroke){super(c);this.col=col;this.stroke=stroke;setWillNotDraw(false);crown=U.dp(c,30);rr=U.dp(c,26);setPadding(U.dp(c,14),(int)crown+U.dp(c,10),U.dp(c,14),U.dp(c,14));setElevation(U.dp(c,10));}
-    Path path(int W,int H){Path p=new Path();float cw=crown;
-      p.moveTo(rr,cw);p.lineTo(W*0.30f,cw);p.cubicTo(W*0.38f,cw,W*0.43f,cw*0.35f,W*0.5f,0);p.cubicTo(W*0.57f,cw*0.35f,W*0.62f,cw,W*0.70f,cw);p.lineTo(W-rr,cw);p.quadTo(W,cw,W,cw+rr);p.lineTo(W,H-rr);p.quadTo(W,H,W-rr,H);p.lineTo(rr,H);p.quadTo(0,H,0,H-rr);p.lineTo(0,cw+rr);p.quadTo(0,cw,rr,cw);p.close();return p;}
-    @Override protected void onDraw(Canvas cv){int W=getWidth(),H=getHeight();Path p=path(W,H);
-      Paint f=new Paint(Paint.ANTI_ALIAS_FLAG);f.setShader(new LinearGradient(0,0,0,H,col[0],col[1],Shader.TileMode.CLAMP));cv.drawPath(p,f);
-      Paint hl=new Paint(Paint.ANTI_ALIAS_FLAG);hl.setShader(new RadialGradient(W/2f,crown,W*0.6f,0x22FFFFFF,0x00FFFFFF,Shader.TileMode.CLAMP));cv.drawPath(p,hl);
-      Paint s=new Paint(Paint.ANTI_ALIAS_FLAG);s.setStyle(Paint.Style.STROKE);s.setStrokeWidth(U.dp(getContext(),1.4f));s.setColor(stroke);cv.drawPath(p,s);
-      Paint g=new Paint(Paint.ANTI_ALIAS_FLAG);g.setColor(stroke);float cy=crown*0.62f;Path d=new Path();float r=U.dp(getContext(),5);d.moveTo(W/2f,cy-r);d.lineTo(W/2f+r,cy);d.lineTo(W/2f,cy+r);d.lineTo(W/2f-r,cy);d.close();cv.drawPath(d,g);
-      cv.drawLine(W/2f-U.dp(getContext(),46),cy,W/2f-r*2,cy,s);cv.drawLine(W/2f+r*2,cy,W/2f+U.dp(getContext(),46),cy,s);}
+
+  /** The wordmark: an arch outline, صَلِّ and the Latin name under it. */
+  static class Logo extends View{
+    U.Th th;Logo(Context c,U.Th t){super(c);th=t;}
+    @Override protected void onMeasure(int w,int h){setMeasuredDimension(U.dp(getContext(),104),U.dp(getContext(),54));}
+    @Override protected void onDraw(Canvas cv){
+      Context c=getContext();float W=getWidth(),H=getHeight();
+      Paint s=new Paint(Paint.ANTI_ALIAS_FLAG);s.setStyle(Paint.Style.STROKE);
+      s.setStrokeWidth(U.dp(c,1.2f));s.setColor(U.alpha(th.gold,0xAA));
+      Path a=new Path();
+      a.moveTo(W*0.14f,H*0.92f);a.lineTo(W*0.14f,H*0.44f);
+      a.cubicTo(W*0.14f,H*0.20f,W*0.40f,H*0.16f,W*0.5f,H*0.02f);
+      a.cubicTo(W*0.60f,H*0.16f,W*0.86f,H*0.20f,W*0.86f,H*0.44f);
+      a.lineTo(W*0.86f,H*0.92f);
+      cv.drawPath(a,s);
+      Paint t=new Paint(Paint.ANTI_ALIAS_FLAG);t.setTypeface(U.font(c,true));
+      t.setColor(th.text);t.setTextAlign(Paint.Align.CENTER);t.setTextSize(U.dp(c,24));
+      cv.drawText("صَلِّ",W/2f,H*0.60f,t);
+      t.setTypeface(U.font(c,false));t.setTextSize(U.dp(c,8));t.setColor(U.alpha(th.gold,0xEE));
+      t.setLetterSpacing(0.38f);cv.drawText("SALI",W/2f,H*0.84f,t);
+    }
   }
-  static class Logo extends View{Logo(Context c){super(c);}
-    @Override protected void onMeasure(int w,int h){setMeasuredDimension(U.dp(getContext(),118),U.dp(getContext(),64));}
-    @Override protected void onDraw(Canvas cv){Context c=getContext();float W=getWidth(),H=getHeight();
-      Paint s=new Paint(Paint.ANTI_ALIAS_FLAG);s.setStyle(Paint.Style.STROKE);s.setStrokeWidth(U.dp(c,1.4f));s.setColor(0xFFE8D39A);
-      Path a=new Path();a.moveTo(W*0.12f,H);a.lineTo(W*0.12f,H*0.45f);a.cubicTo(W*0.12f,H*0.2f,W*0.4f,H*0.16f,W*0.5f,0);a.cubicTo(W*0.6f,H*0.16f,W*0.88f,H*0.2f,W*0.88f,H*0.45f);a.lineTo(W*0.88f,H);cv.drawPath(a,s);
-      Paint t=new Paint(Paint.ANTI_ALIAS_FLAG);t.setTypeface(U.font(c,true));t.setColor(0xFFFFFFFF);t.setTextAlign(Paint.Align.CENTER);t.setTextSize(U.dp(c,30));cv.drawText("صَلِّ",W/2f,H*0.64f,t);
-      t.setTypeface(U.font(c,false));t.setTextSize(U.dp(c,10));t.setColor(0xFFE8D39A);t.setLetterSpacing(0.35f);cv.drawText("SALI",W/2f,H*0.93f,t);}
-  }
+
   View build(){
-    sv=new ScrollView(c);sv.setFillViewport(false);sv.setVerticalScrollBarEnabled(false);root=U.col(c);sv.addView(root);
-    int sw=c.getResources().getDisplayMetrics().widthPixels;boolean ar=Prefs.ar(c);
+    ar=Prefs.ar(c);
+    int sw=c.getResources().getDisplayMetrics().widthPixels;
     int idx=Prefs.i(c,"h_pal",6);boolean hd=Prefs.b(c,"h_dark",true);
     pal=Palette.colors(idx,hd);cardDarkText=Palette.darkText(idx,hd);
-    int txt=cardDarkText?0xFF10202B:0xFFFFFFFF,sub=cardDarkText?0xFF3A4852:0xCCFFFFFF;
-    // ---- top (scene)
-    int sceneH=(int)(sw*0.92f)+act.inTop;
-    FrameLayout top=new FrameLayout(c);top.setClipChildren(false);
-    ImageView scene=new ImageView(c);scene.setScaleType(ImageView.ScaleType.FIT_XY);
+    ink=cardDarkText?0xFF0B2A20:0xFFFBF7EA;
+    inkSub=cardDarkText?0xCC0B2A20:0xB3FBF7EA;
+
+    sv=new ScrollView(c);sv.setFillViewport(true);sv.setVerticalScrollBarEnabled(false);
+    sv.setBackground(Ornament.page(c,th));
+    root=U.col(c);int p=U.dp(c,18);root.setPadding(p,0,p,U.dp(c,20));
+    sv.addView(root);
+
+    // ---- the top band: the mosque scene ghosted into the page, with the header over it
     String sm=Prefs.s(c,"scene","auto");
-    if(sm.equals("off")){GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{pal[0],pal[1]});scene.setImageDrawable(g);}
-    else scene.setImageBitmap(Scene.get(sw,sceneH,Scene.phaseNow(c)));
-    top.addView(scene,new FrameLayout.LayoutParams(-1,sceneH));
-    View fade=new View(c);fade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{th.bg&0x00FFFFFF,th.bg}));
-    top.addView(fade,new FrameLayout.LayoutParams(-1,U.dp(c,70),Gravity.BOTTOM));
-    // header row
+    int bandH=(int)(sw*0.46f)+act.inTop;
+    FrameLayout hero=new FrameLayout(c);
+    if(!sm.equals("off")){
+      ImageView scene=new ImageView(c);scene.setScaleType(ImageView.ScaleType.FIT_XY);
+      scene.setImageBitmap(Scene.get(sw,bandH,Scene.phaseNow(c)));
+      hero.addView(scene,new FrameLayout.LayoutParams(-1,bandH));
+      View wash=new View(c);wash.setBackgroundColor(U.alpha(th.bg,th.dark?0xDC:0xEE));
+      hero.addView(wash,new FrameLayout.LayoutParams(-1,bandH));
+      View fade=new View(c);
+      fade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{U.alpha(th.bg,0),th.bg}));
+      hero.addView(fade,new FrameLayout.LayoutParams(-1,U.dp(c,140),Gravity.BOTTOM));
+    }
+    LinearLayout content=U.col(c);content.setPadding(U.dp(c,18),act.inTop+U.dp(c,10),U.dp(c,18),U.dp(c,4));
+    // header: location chip, wordmark, mode and alerts
     FrameLayout hdr=new FrameLayout(c);
-    int gp=U.dp(c,40);
-    FrameLayout gb=new FrameLayout(c);gb.setBackground(U.round(0x66000000,20,c));gb.addView(new Icons.V(c,Icons.THEME,22,0xFFFFFFFF,0xFFFFFFFF),new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));
-    gb.setTag("theme_btn");gb.setContentDescription(Prefs.t(c,"الوضع","Mode"));
-    gb.setOnClickListener(v->themeSheet());
-    FrameLayout.LayoutParams gl=new FrameLayout.LayoutParams(gp,gp,Gravity.CENTER_VERTICAL|Gravity.START);hdr.addView(gb,gl);
-    hdr.addView(new Logo(c),new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));
-    LinearLayout chip=U.row(c);chip.setBackground(U.round(0x66000000,20,c));chip.setPadding(U.dp(c,10),U.dp(c,8),U.dp(c,12),U.dp(c,8));
-    chip.addView(new Icons.V(c,Icons.PIN,16,0xFFFFFFFF,0xFF000000));tvCity=U.tv(c,th,"",13,0xFFFFFFFF,true);tvCity.setPadding(U.dp(c,5),0,0,0);tvCity.setMaxWidth(U.dp(c,110));tvCity.setSingleLine(true);chip.addView(tvCity);
+    LinearLayout chip=U.row(c);
+    GradientDrawable cg=new GradientDrawable();cg.setCornerRadius(U.dp(c,30));
+    cg.setColor(th.dark?0x1FFFFFFF:0x0D000000);cg.setStroke(Math.max(1,U.dp(c,1)),U.alpha(th.gold,th.dark?0x66:0x55));
+    chip.setBackground(cg);chip.setPadding(U.dp(c,10),U.dp(c,7),U.dp(c,12),U.dp(c,7));
+    chip.addView(new Icons.V(c,Icons.PIN,14,th.gold,th.gold));
+    tvCity=U.tv(c,th,"",12,th.text,true);tvCity.setPadding(U.dp(c,5),0,0,0);tvCity.setMaxWidth(U.dp(c,96));tvCity.setSingleLine(true);tvCity.setEllipsize(android.text.TextUtils.TruncateAt.END);
+    chip.addView(tvCity);
     chip.setOnClickListener(v->act.openSettings());
-    hdr.addView(chip,new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER_VERTICAL|Gravity.END));
-    FrameLayout.LayoutParams hp=new FrameLayout.LayoutParams(-1,U.dp(c,66),Gravity.TOP);hp.setMargins(U.dp(c,14),U.dp(c,10)+act.inTop,U.dp(c,14),0);top.addView(hdr,hp);
-    LinearLayout dt=U.col(c);dt.setGravity(Gravity.CENTER_HORIZONTAL);
-    tvDate=U.tv(c,th,"",17,0xFFFFFFFF,true);tvDate.setGravity(Gravity.CENTER);tvDate.setShadowLayer(8,0,2,0xAA000000);tvHijri=U.tv(c,th,"",13,0xEEFFFFFF,false);tvHijri.setGravity(Gravity.CENTER);tvHijri.setShadowLayer(8,0,2,0xAA000000);
-    dt.addView(tvDate);dt.addView(tvHijri);
-    FrameLayout.LayoutParams dp2=new FrameLayout.LayoutParams(-1,-2,Gravity.TOP);dp2.topMargin=U.dp(c,80)+act.inTop;top.addView(dt,dp2);
-    root.addView(top,new LinearLayout.LayoutParams(-1,sceneH));
-    // ---- arched card (overlaps scene bottom)
-    Arch card=new Arch(c,pal,0xFFE8D39A);
-    LinearLayout in=U.col(c);in.setGravity(Gravity.CENTER_HORIZONTAL);
-    TextView l1=U.tv(c,th,Prefs.t(c,"الصلاة القادمة","Next prayer"),14,sub,false);l1.setGravity(Gravity.CENTER);in.addView(l1);
-    tvNext=U.tv(c,th,"",32,txt,true);tvNext.setGravity(Gravity.CENTER);in.addView(tvNext);
-    tvCd=U.tv(c,th,"",44,txt,true);tvCd.setTextDirection(View.TEXT_DIRECTION_LTR);tvCd.setGravity(Gravity.CENTER);in.addView(tvCd);
-    LinearLayout rr=U.row(c);rr.setGravity(Gravity.CENTER);rr.addView(new Icons.V(c,Icons.CLOCK,16,sub,sub));tvRem=U.tv(c,th,Prefs.t(c,"متبقي على الأذان","until adhan"),14,sub,false);tvRem.setPadding(U.dp(c,6),0,0,0);rr.addView(tvRem);in.addView(rr);
+    hdr.addView(chip,new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER_VERTICAL|Gravity.START));
+    hdr.addView(new Logo(c,th),new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));
+    LinearLayout btns=U.row(c);
+    FrameLayout mode=roundBtn(Icons.THEME);mode.setTag("theme_btn");mode.setContentDescription(Prefs.t(c,"الوضع","Mode"));
+    mode.setOnClickListener(v->themeSheet());
+    FrameLayout bell=roundBtn(Icons.BELL);
+    bell.setOnClickListener(v->{SettingsView.page=7;SettingsView.prayerPage=-1;SettingsView.adhanPage=-1;SettingsView.scrollY=0;act.showTab(2);});
+    LinearLayout.LayoutParams blp=new LinearLayout.LayoutParams(-2,-2);blp.setMarginStart(U.dp(c,8));
+    btns.addView(mode);btns.addView(bell,blp);
+    hdr.addView(btns,new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER_VERTICAL|Gravity.END));
+    content.addView(hdr,new LinearLayout.LayoutParams(-1,U.dp(c,58)));
+    tvTag=U.tv(c,th,Prefs.t(c,"رفيقك لصلاتك في وقتها","Your companion for prayer on time"),10,U.alpha(th.gold,0xCC),false);
+    tvTag.setGravity(Gravity.CENTER);content.addView(tvTag,new LinearLayout.LayoutParams(-1,-2));
+    // greeting, the big line and the date
+    tvGreet=U.tv(c,th,Prefs.t(c,"السلام عليكم ورحمة الله","Peace and mercy be upon you"),13,th.gold,false);
+    LinearLayout.LayoutParams gl=new LinearLayout.LayoutParams(-1,-2);gl.topMargin=U.dp(c,18);content.addView(tvGreet,gl);
+    tvTitle=U.tv(c,th,Prefs.t(c,"حان وقت الصلاة القادمة","It is time for the next prayer"),25,th.text,true);
+    tvTitle.setPadding(0,U.dp(c,3),0,0);content.addView(tvTitle);
+    // 1.12.0: the date sits on the ghosted band, so it takes a colour that reads there in both themes
+    tvDate=U.tv(c,th,"",13,th.dark?0xFFEDE7D4:0xFF3D4E44,false);
+    tvDate.setPadding(0,U.dp(c,9),0,U.dp(c,3));tvDate.setLineSpacing(0,U.dp(c,1.6f));tvDate.setSingleLine(false);
+    content.addView(tvDate,new LinearLayout.LayoutParams(-1,-2));
+    content.addView(new Ornament.Rule(c,th),new LinearLayout.LayoutParams(-1,-2));
+    hero.addView(content,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));
+    root.addView(hero,new LinearLayout.LayoutParams(-1,-2));
+
+    // ---- the next prayer card
+    Ornament.Plate card=new Ornament.Plate(c,th,true);
+    card.setColors(pal[0],pal[1]);
+    LinearLayout in=U.col(c);in.setGravity(Gravity.CENTER_HORIZONTAL);in.setPadding(U.dp(c,16),U.dp(c,14),U.dp(c,16),U.dp(c,15));
+    TextView lbl=U.tv(c,th,Prefs.t(c,"الصلاة القادمة","Next prayer"),12,U.alpha(th.gold,0xEE),false);lbl.setGravity(Gravity.CENTER);in.addView(lbl);
+    LinearLayout nameRow=U.row(c);nameRow.setGravity(Gravity.CENTER);
+    tvName=U.tv(c,th,"",25,ink,true);nameRow.addView(tvName);
+    Icons.V mo=new Icons.V(c,Icons.ISHA,17,th.gold,th.gold);LinearLayout.LayoutParams mlp=new LinearLayout.LayoutParams(-2,-2);mlp.setMarginStart(U.dp(c,8));nameRow.addView(mo,mlp);
+    LinearLayout.LayoutParams nlp=new LinearLayout.LayoutParams(-2,-2);nlp.topMargin=U.dp(c,4);in.addView(nameRow,nlp);
+    int ringSize=Math.min(sw-2*p-U.dp(c,96),U.dp(c,184));
+    ring=new Ring(c,th);ring.setInk(ink,inkSub);ring.setCaption(Prefs.t(c,"ساعة   دقيقة   ثانية","hr   min   sec"));
+    LinearLayout.LayoutParams rlp=new LinearLayout.LayoutParams(ringSize,ringSize);rlp.topMargin=U.dp(c,6);
+    in.addView(ring,rlp);
+    LinearLayout pills=U.row(c);pills.setGravity(Gravity.CENTER);
+    LinearLayout remind=Ornament.pill(c,th,Prefs.t(c,"تنبيهي","Remind me"),false,Icons.BELL);
+    remind.setTag("remind_btn");
+    remind.setOnClickListener(v->{SettingsView.page=-1;SettingsView.prayerPage=lastNext<0?0:lastNext;SettingsView.adhanPage=-1;SettingsView.scrollY=0;act.showTab(2);});
+    LinearLayout left=Ornament.pill(c,th,Prefs.t(c,"متبقي على الأذان","until the adhan"),true,-1);
+    LinearLayout.LayoutParams plp=new LinearLayout.LayoutParams(-2,-2);plp.setMarginStart(U.dp(c,8));
+    pills.addView(remind);pills.addView(left,plp);
+    in.addView(pills,new LinearLayout.LayoutParams(-2,-2));
+    tvWhen=U.tv(c,th,"",12,inkSub,false);tvWhen.setGravity(Gravity.CENTER);
+    LinearLayout.LayoutParams wlp=new LinearLayout.LayoutParams(-1,-2);wlp.topMargin=U.dp(c,10);in.addView(tvWhen,wlp);
     card.addView(in,new FrameLayout.LayoutParams(-1,-2));
-    LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(-1,-2);cl.setMargins(U.dp(c,42),-U.dp(c,92),U.dp(c,42),0);root.addView(card,cl);
-    // ---- sheet
-    LinearLayout sheet=U.col(c);int sp=U.dp(c,14);sheet.setPadding(sp,U.dp(c,16),sp,U.dp(c,20));
-    TextView ti=U.tv(c,th,Prefs.t(c,"مواقيت الصلاة اليوم","Today's prayer times"),15,th.text,true);
-    LinearLayout trow=U.row(c);trow.addView(ti,new LinearLayout.LayoutParams(0,-2,1));trow.addView(new Icons.V(c,Icons.CAL,22,th.text,th.accentHome));sheet.addView(trow);
-    strip=U.row(c);strip.setPadding(0,U.dp(c,8),0,0);sheet.addView(strip);
-    // weather field: glyph, condition, temperature and today's high/low; hidden until there is a reading
-    wxRow=U.row(c);wxRow.setBackground(U.round(th.card,18,c));wxRow.setElevation(U.dp(c,2));
-    int wp=U.dp(c,14);wxRow.setPadding(wp,U.dp(c,12),wp,U.dp(c,12));
+    LinearLayout.LayoutParams clp=new LinearLayout.LayoutParams(-1,-2);clp.topMargin=U.dp(c,16);root.addView(card,clp);
+
+    // ---- the five prayers
+    Ornament.Plate list=new Ornament.Plate(c,th,false);
+    rows=U.col(c);rows.setPadding(U.dp(c,7),U.dp(c,7),U.dp(c,7),U.dp(c,7));
+    list.addView(rows,new FrameLayout.LayoutParams(-1,-2));
+    LinearLayout.LayoutParams llp=new LinearLayout.LayoutParams(-1,-2);llp.topMargin=U.dp(c,14);root.addView(list,llp);
+
+    // ---- sunrise and the ayah of the day
+    LinearLayout duo=U.row(c);
+    Ornament.Plate sun=new Ornament.Plate(c,th,false);
+    LinearLayout sunIn=U.col(c);sunIn.setPadding(U.dp(c,13),U.dp(c,12),U.dp(c,13),U.dp(c,13));
+    LinearLayout sunTop=U.row(c);
+    sunTop.addView(new Ornament.Badge(c,th,Icons.SUNRISE,30,false));
+    TextView sl=U.tv(c,th,Prefs.t(c,"موعد الشروق","Sunrise"),11,th.sub,false);
+    LinearLayout.LayoutParams slp=new LinearLayout.LayoutParams(-1,-2);slp.setMarginStart(U.dp(c,8));sunTop.addView(sl,slp);
+    sunIn.addView(sunTop);
+    TextView st=U.tv(c,th,"",19,th.text,true);st.setPadding(0,U.dp(c,9),0,0);sunIn.addView(st);tvSun=st;
+    sun.addView(sunIn);
+    Ornament.Plate ay=new Ornament.Plate(c,th,false);
+    LinearLayout ayIn=U.col(c);ayIn.setPadding(U.dp(c,13),U.dp(c,12),U.dp(c,13),U.dp(c,13));
+    LinearLayout ayTop=U.row(c);
+    ayTop.addView(new Ornament.Badge(c,th,Icons.BOOK,30,false));
+    TextView al=U.tv(c,th,Prefs.t(c,"آية اليوم","Ayah of the day"),11,th.sub,false);
+    LinearLayout.LayoutParams alp=new LinearLayout.LayoutParams(-1,-2);alp.setMarginStart(U.dp(c,8));ayTop.addView(al,alp);
+    ayIn.addView(ayTop);
+    TextView at=U.tv(c,th,Ayah.text(c),12,th.text,false);at.setPadding(0,U.dp(c,9),0,0);at.setMaxLines(3);ayIn.addView(at);
+    TextView ar2=U.tv(c,th,Ayah.ref(c),10,U.alpha(th.gold,0xDD),false);ar2.setPadding(0,U.dp(c,6),0,0);ayIn.addView(ar2);
+    ay.addView(ayIn);
+    LinearLayout.LayoutParams s1=new LinearLayout.LayoutParams(0,-2,1f);LinearLayout.LayoutParams s2=new LinearLayout.LayoutParams(0,-2,1.35f);
+    s2.setMarginStart(U.dp(c,12));
+    duo.addView(sun,s1);duo.addView(ay,s2);
+    LinearLayout.LayoutParams dup=new LinearLayout.LayoutParams(-1,-2);dup.topMargin=U.dp(c,14);root.addView(duo,dup);
+
+    // ---- the weather reading (unchanged behaviour, new surface)
+    Ornament.Plate wxPlate=new Ornament.Plate(c,th,false);
+    wxRow=U.row(c);int wp=U.dp(c,13);wxRow.setPadding(wp,U.dp(c,12),wp,U.dp(c,12));
     wxIconBox=new FrameLayout(c);LinearLayout.LayoutParams wil=new LinearLayout.LayoutParams(-2,-2);wil.setMarginEnd(U.dp(c,12));wxRow.addView(wxIconBox,wil);
     LinearLayout wxTxt=U.col(c);
-    wxDesc=U.tv(c,th,"",15,th.text,true);wxTxt.addView(wxDesc);
-    wxHL=U.tv(c,th,"",12,th.sub,false);wxHL.setPadding(0,U.dp(c,3),0,0);wxTxt.addView(wxHL);
+    wxDesc=U.tv(c,th,"",14,th.text,true);wxTxt.addView(wxDesc);
+    wxHL=U.tv(c,th,"",11,th.sub,false);wxHL.setPadding(0,U.dp(c,3),0,0);wxTxt.addView(wxHL);
     wxRow.addView(wxTxt,new LinearLayout.LayoutParams(0,-2,1));
-    wxTemp=U.tv(c,th,"",22,th.text,true);wxTemp.setPadding(U.dp(c,8),0,0,0);wxRow.addView(wxTemp);
-    wxRow.setVisibility(View.GONE);
-    LinearLayout.LayoutParams wxl=new LinearLayout.LayoutParams(-1,-2);wxl.topMargin=U.dp(c,10);sheet.addView(wxRow,wxl);
-    // qibla button
-    LinearLayout qb=U.row(c);qb.setBackground(U.round(th.card,18,c));qb.setPadding(U.dp(c,16),U.dp(c,16),U.dp(c,16),U.dp(c,16));qb.setElevation(U.dp(c,2));
-    qb.addView(new Icons.V(c,Icons.COMPASS,30,th.accentHome,th.accentHome));
-    TextView qt=U.tv(c,th,"",16,th.text,true);qt.setPadding(U.dp(c,12),0,0,0);qb.addView(qt,new LinearLayout.LayoutParams(0,-2,1));
-    Icons.V ch=new Icons.V(c,Icons.CHEV,20,th.sub,th.sub);if(!ar)ch.setRotation(180);qb.addView(ch);
-    double q=Engine.qibla(Engine.lat(c),Engine.lng(c));qt.setText(Prefs.t(c,"اتجاه القبلة ","Qibla direction ")+Engine.digits(c,Math.round(q)+"°"));
-    qb.setOnClickListener(v->act.showTab(1));
-    LinearLayout.LayoutParams ql=new LinearLayout.LayoutParams(-1,-2);ql.topMargin=U.dp(c,16);sheet.addView(qb,ql);
-    GradientDrawable sbg=new GradientDrawable();sbg.setColor(th.bg);float r=U.dp(c,26);sbg.setCornerRadii(new float[]{r,r,r,r,0,0,0,0});
-    LinearLayout.LayoutParams sl=new LinearLayout.LayoutParams(-1,-2);sl.topMargin=U.dp(c,6);
-    // sheet sits behind the card (card has elevation), starts under card top half
-    root.addView(sheet,sl);
+    wxTemp=U.tv(c,th,"",20,th.gold,true);wxTemp.setPadding(U.dp(c,8),0,0,0);wxRow.addView(wxTemp);
+    wxPlate.addView(wxRow,new FrameLayout.LayoutParams(-1,-2));
+    wxPlate.setVisibility(View.GONE);tvWxPlate=wxPlate;
+    LinearLayout.LayoutParams wxp=new LinearLayout.LayoutParams(-1,-2);wxp.topMargin=U.dp(c,14);root.addView(wxPlate,wxp);
+
     recompute();tick();
     return sv;
   }
+  TextView tvSun;View tvWxPlate;
+
+  FrameLayout roundBtn(int icon){
+    FrameLayout f=new FrameLayout(c);
+    GradientDrawable g=new GradientDrawable();g.setShape(GradientDrawable.OVAL);
+    g.setColor(th.dark?0x1FFFFFFF:0x0D000000);g.setStroke(Math.max(1,U.dp(c,1)),U.alpha(th.gold,th.dark?0x66:0x55));
+    f.setBackground(g);
+    f.addView(new Icons.V(c,icon,18,th.gold,th.gold),new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));
+    f.setLayoutParams(new LinearLayout.LayoutParams(U.dp(c,38),U.dp(c,38)));
+    return f;
+  }
+
   void recompute(){
-    today=Engine.day(c,0);tomorrow=Engine.day(c,1);dk=Engine.dayKey(c);lastNext=-9;
-    tvDate.setText(Engine.greg(c));tvHijri.setText(Engine.hijri(c));tvCity.setText(Engine.city(c));
+    today=Engine.day(c,0);tomorrow=Engine.day(c,1);yesterday=Engine.day(c,-1);dk=Engine.dayKey(c);lastNext=-9;
+    tvDate.setText(Engine.dateLine(c).replace("  •  ","  |  "));
+    tvCity.setText(Engine.city(c));
+    tvSun.setText(Engine.fmt(c,today[1]));
     paintWeather();
   }
-  /** Fills the weather field from the last reading; stays hidden when the weather is off or the reading is old. */
   void paintWeather(){
     if(wxRow==null)return;
     String d=Weather.desc(c);
-    if(d==null){if(wxRow.getVisibility()!=View.GONE)wxRow.setVisibility(View.GONE);return;}
+    if(d==null){if(tvWxPlate!=null&&tvWxPlate.getVisibility()!=View.GONE)tvWxPlate.setVisibility(View.GONE);return;}
     String temp=Weather.text(c),hl=Weather.highLow(c);
     String line=d+"|"+temp+"|"+hl;
-    if(line.equals(wxLastLine)&&wxRow.getVisibility()==View.VISIBLE)return;
+    if(line.equals(wxLastLine)&&tvWxPlate.getVisibility()==View.VISIBLE)return;
     wxLastLine=line;
     int type=Weather.icon(Weather.code(c));
-    if(type!=wxLastType){
-      wxLastType=type;wxIconBox.removeAllViews();
-      wxIconBox.addView(new Icons.V(c,type,28,th.accentHome,0xFFE0A93B),new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));
-    }
-    wxDesc.setText(d);
-    wxTemp.setText(temp==null?"":temp);
+    if(type!=wxLastType){wxLastType=type;wxIconBox.removeAllViews();
+      wxIconBox.addView(new Icons.V(c,type,26,th.gold,th.gold),new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));}
+    wxDesc.setText(d);wxTemp.setText(temp==null?"":temp);
     wxHL.setText(hl==null?"":hl);wxHL.setVisibility(hl==null?View.GONE:View.VISIBLE);
-    wxRow.setVisibility(View.VISIBLE);
+    tvWxPlate.setVisibility(View.VISIBLE);
   }
   void tick(){
     if(!Engine.dayKey(c).equals(dk))recompute();
-    long now=System.currentTimeMillis();int nx=Engine.nextIdx(today,now);long target;
-    if(nx<0){nx=0;target=tomorrow[0];}else target=today[nx];
-    tvNext.setText(Engine.name(c,nx));tvCd.setText(Engine.fmtCountdown(c,target-now));
+    long now=System.currentTimeMillis();int nx=Engine.nextIdx(today,now);long target,prev;
+    if(nx<0){nx=0;target=tomorrow[0];prev=today[5];}
+    else{target=today[nx];prev=nx==0?(yesterday!=null?yesterday[5]:today[0]-6*3600000L):today[nx-1];}
+    long span=Math.max(60000L,target-prev);
+    float frac=(float)((now-prev)/(double)span);
+    tvName.setText(Prefs.t(c,"صلاة ","The ")+Engine.name(c,nx));
+    // 1.12.0: the dial counts in Western digits, as his reference shows. The app font's Arabic-Indic
+    // glyphs are display shapes (its ٥ reads as a 0 and its ٠ as a diamond), which is unreadable at this size.
+    long rem=Math.max(0,target-now)/1000;
+    ring.set(String.format(Locale.US,"%02d:%02d:%02d",rem/3600,(rem%3600)/60,rem%60),frac);
+    tvWhen.setText(Engine.name(c,nx)+"  ·  "+Engine.fmt(c,target));
     paintWeather();
-    if(nx!=lastNext){lastNext=nx;buildStrip(nx);}
+    if(nx!=lastNext){lastNext=nx;buildRows(nx);}
   }
-  void buildStrip(int nx){
-    strip.removeAllViews();boolean ar=Prefs.ar(c);
-    int[] ic={Icons.FAJR,Icons.SUNRISE,Icons.DHUHR,Icons.ASR,Icons.MAGHRIB,Icons.ISHA};
-    for(int i=0;i<6;i++){
-      boolean nxt=i==nx;LinearLayout col=U.col(c);col.setGravity(Gravity.CENTER_HORIZONTAL);
-      TextView badge=U.tv(c,th,nxt?Prefs.t(c,"التالية","Next"):" ",10,0xFF0E3B2C,true);badge.setGravity(Gravity.CENTER);
-      if(nxt){badge.setBackground(U.round(0xFF8EE0B0,9,c));badge.setPadding(U.dp(c,7),U.dp(c,1),U.dp(c,7),U.dp(c,1));}
-      LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(-2,U.dp(c,18));bl.bottomMargin=U.dp(c,3);col.addView(badge,bl);
-      LinearLayout cell=U.col(c);cell.setGravity(Gravity.CENTER_HORIZONTAL);cell.setPadding(U.dp(c,2),U.dp(c,10),U.dp(c,2),U.dp(c,10));
-      cell.setBackground(U.round(nxt?pal[0]:th.card,16,c));cell.setElevation(U.dp(c,nxt?4:1));
-      int fg=nxt?(cardDarkText?0xFF10202B:0xFFFFFFFF):th.text;
-      // 1.11.2: tapping a prayer opens that prayer's own page (its alerts and sounds), not always the next one.
-      // Sunrise has no alert page, so its cell stays a plain readout.
-      if(i!=1){final int pi=i;cell.setClickable(true);cell.setFocusable(true);
-        cell.setOnClickListener(v->{SettingsView.page=-1;SettingsView.prayerPage=pi;SettingsView.scrollY=0;act.showTab(2);});}
-      cell.addView(new Icons.V(c,ic[i],26,nxt?fg:th.accentHome,nxt?0xFFFFC857:0xFFE0A93B));
-      TextView nm=U.tv(c,th,Engine.name(c,i),11,nxt?fg:th.sub,true);nm.setGravity(Gravity.CENTER);nm.setPadding(0,U.dp(c,6),0,U.dp(c,2));nm.setSingleLine(true);cell.addView(nm);
-      String ft=Engine.fmt(c,today[i]);TextView tt=U.tv(c,th,ft,12,fg,true);tt.setGravity(Gravity.CENTER);tt.setSingleLine(true);cell.addView(tt);
-      col.addView(cell,new LinearLayout.LayoutParams(-1,-2));
-      LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.setMargins(U.dp(c,2),0,U.dp(c,2),0);strip.addView(col,lp);
+  void buildRows(int nx){
+    rows.removeAllViews();boolean ar=Prefs.ar(c);
+    // 1.12.0: the "Prayer list style" setting (list / cards) drives the home list again.
+    if("grid".equals(Prefs.s(c,"style","list"))){buildCards(nx);return;}
+    int[] ic={Icons.FAJR,Icons.DHUHR,Icons.ASR,Icons.MAGHRIB,Icons.ISHA};
+    int[] idxs={0,2,3,4,5};
+    for(int k=0;k<idxs.length;k++){
+      final int i=idxs[k];boolean nxt=i==nx;boolean past=today[i]<System.currentTimeMillis();
+      LinearLayout row=U.row(c);
+      row.setPadding(U.dp(c,10),U.dp(c,9),U.dp(c,10),U.dp(c,9));
+      int fg=nxt?0xFF0B2A20:th.text,fgSub=nxt?0xBB0B2A20:th.sub;
+      if(nxt){
+        GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xFFE0BF57,th.gold});
+        g.setCornerRadius(U.dp(c,18));row.setBackground(g);
+      }
+      row.addView(new Ornament.Badge(c,th,ic[k],34,nxt),new LinearLayout.LayoutParams(-2,-2));
+      LinearLayout tx=U.col(c);tx.setPadding(U.dp(c,12),0,U.dp(c,8),0);
+      TextView nm=U.tv(c,th,Engine.name(c,i),16,fg,true);tx.addView(nm);
+      TextView en=U.tv(c,th,Engine.EN[i],11,fgSub,false);
+      en.setGravity(ar?Gravity.RIGHT:Gravity.LEFT);tx.addView(en);
+      row.addView(tx,new LinearLayout.LayoutParams(0,-2,1));
+      TextView tm=U.tv(c,th,Engine.fmt(c,today[i]),14,fg,true);tm.setTextDirection(View.TEXT_DIRECTION_LTR);row.addView(tm);
+      if(nxt){
+        TextView chip=U.tv(c,th,Prefs.t(c,"القادمة","Next"),10,0xFF0B3D2E,true);
+        chip.setBackground(U.round(0xFFFFF8E2,20,c));chip.setPadding(U.dp(c,7),U.dp(c,2),U.dp(c,7),U.dp(c,2));
+        LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(-2,-2);cl.setMarginStart(U.dp(c,8));row.addView(chip,cl);
+      }else if(past){
+        LinearLayout.LayoutParams ck=new LinearLayout.LayoutParams(-2,-2);ck.setMarginStart(U.dp(c,8));
+        row.addView(new Icons.V(c,Icons.CHECK,15,U.alpha(th.gold,0xCC),U.alpha(th.gold,0xCC)),ck);
+      }else{
+        LinearLayout.LayoutParams ck=new LinearLayout.LayoutParams(U.dp(c,23),-2);ck.setMarginStart(U.dp(c,8));row.addView(new View(c),ck);
+      }
+      // 1.11.2 kept: a prayer row opens that prayer's own page (its alerts and sounds).
+      View.OnClickListener open=v->{SettingsView.page=-1;SettingsView.prayerPage=i;SettingsView.adhanPage=-1;SettingsView.scrollY=0;act.showTab(2);};
+      row.setOnClickListener(open);row.setClickable(true);tx.setOnClickListener(open);tx.setClickable(true);
+      rows.addView(row,new LinearLayout.LayoutParams(-1,-2));
+      if(k<idxs.length-1){
+        View ln=new View(c);ln.setBackgroundColor(th.line);
+        LinearLayout.LayoutParams ll=new LinearLayout.LayoutParams(-1,1);ll.setMargins(U.dp(c,56),0,U.dp(c,12),0);
+        rows.addView(ln,ll);
+      }
     }
   }
-  /** Theme picker opened from the button at the top of the home screen. Picking rebuilds the app on the same path the Settings row uses. */
+
+  /** The "cards" style: the same five prayers as compact tiles, two per row, next one in gold. */
+  void buildCards(int nx){
+    int[] ic={Icons.FAJR,Icons.DHUHR,Icons.ASR,Icons.MAGHRIB,Icons.ISHA};
+    int[] idxs={0,2,3,4,5};
+    for(int k=0;k<idxs.length;k+=2){
+      LinearLayout row=U.row(c);
+      for(int q=0;q<2;q++){
+        int kk=k+q;
+        LinearLayout.LayoutParams cell=new LinearLayout.LayoutParams(0,-2,1f);
+        if(q==1)cell.setMarginStart(U.dp(c,10));
+        if(kk>=idxs.length){row.addView(new View(c),cell);continue;}
+        final int i=idxs[kk];boolean nxt=i==nx;boolean past=today[i]<System.currentTimeMillis();
+        FrameLayout tile=new FrameLayout(c);
+        GradientDrawable g=new GradientDrawable();
+        if(nxt)g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xFFE0BF57,th.gold});
+        else{g.setColor(th.card2);}
+        g.setCornerRadius(U.dp(c,16));g.setStroke(Math.max(1,U.dp(c,1)),nxt?0x00000000:U.alpha(th.gold,th.dark?0x33:0x2E));
+        tile.setBackground(g);
+        LinearLayout in=U.col(c);in.setPadding(U.dp(c,11),U.dp(c,10),U.dp(c,11),U.dp(c,10));
+        int fg=nxt?0xFF0B2A20:th.text,fgSub=nxt?0xBB0B2A20:th.sub;
+        LinearLayout top=U.row(c);
+        top.addView(new Ornament.Badge(c,th,ic[kk],26,nxt),new LinearLayout.LayoutParams(-2,-2));
+        TextView nm=U.tv(c,th,Engine.name(c,i),13,fg,true);nm.setGravity(ar?Gravity.RIGHT:Gravity.LEFT);
+        LinearLayout.LayoutParams nlp=new LinearLayout.LayoutParams(0,-2,1);nlp.setMarginStart(U.dp(c,7));top.addView(nm,nlp);
+        if(past)top.addView(new Icons.V(c,Icons.CHECK,13,U.alpha(nxt?0xFF0B2A20:th.gold,0xCC),U.alpha(nxt?0xFF0B2A20:th.gold,0xCC)),new LinearLayout.LayoutParams(-2,-2));
+        in.addView(top);
+        TextView en=U.tv(c,th,Engine.EN[i],9,fgSub,false);
+        en.setGravity(ar?Gravity.RIGHT:Gravity.LEFT);en.setPadding(0,U.dp(c,1),0,0);in.addView(en);
+        TextView tm=U.tv(c,th,Engine.fmt(c,today[i]),15,fg,true);tm.setTextDirection(View.TEXT_DIRECTION_LTR);
+        tm.setGravity(ar?Gravity.RIGHT:Gravity.LEFT);tm.setPadding(0,U.dp(c,4),0,0);in.addView(tm);
+        tile.addView(in,new FrameLayout.LayoutParams(-1,-2));
+        View.OnClickListener open=v->{SettingsView.page=-1;SettingsView.prayerPage=i;SettingsView.adhanPage=-1;SettingsView.scrollY=0;act.showTab(2);};
+        tile.setOnClickListener(open);tile.setClickable(true);
+        row.addView(tile,cell);
+      }
+      LinearLayout.LayoutParams rlp=new LinearLayout.LayoutParams(-1,-2);
+      if(k>0)rlp.topMargin=U.dp(c,10);
+      rows.addView(row,rlp);
+    }
+  }
+
+  /** Theme picker opened from the button at the top of the home screen. */
   void themeSheet(){
     final android.app.Dialog d=new android.app.Dialog(act);d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
     String cur=U.theme(c);
@@ -168,10 +323,10 @@ public class HomeView {
     for(int i=0;i<U.THEMES.length;i++){
       final String id=U.THEMES[i];boolean on=id.equals(cur);
       LinearLayout r=U.row(c);r.setPadding(0,U.dp(c,14),0,U.dp(c,14));r.setTag("theme_row_"+id);
-      r.addView(U.tv(c,th,Engine.digits(c,U.themeLabels(c)[i]),16,on?th.accent:th.text,on),new LinearLayout.LayoutParams(0,-2,1));
+      r.addView(U.tv(c,th,Engine.digits(c,U.themeLabels(c)[i]),16,on?th.gold:th.text,on),new LinearLayout.LayoutParams(0,-2,1));
       LinearLayout.LayoutParams sl=new LinearLayout.LayoutParams(U.dp(c,22),U.dp(c,22));sl.setMargins(U.dp(c,10),0,U.dp(c,2),0);
       r.addView(new U.Swatch(c,id),sl);
-      TextView ck=U.tv(c,th,on?"\u2713":"",17,th.accent,true);ck.setGravity(Gravity.CENTER);
+      TextView ck=U.tv(c,th,on?"\u2713":"",17,th.gold,true);ck.setGravity(Gravity.CENTER);
       r.addView(ck,new LinearLayout.LayoutParams(U.dp(c,26),-2));
       r.setOnClickListener(v->{Prefs.put(c,"theme",id);d.dismiss();W.updateAll(c);act.recreate();});
       list.addView(r);

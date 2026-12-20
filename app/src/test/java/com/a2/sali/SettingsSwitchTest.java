@@ -28,10 +28,13 @@ public class SettingsSwitchTest {
     sw.draw(new Canvas(b));
     return b.getPixel(U.dp(c,xDp),U.dp(c,yDp));
   }
-  @Test public void settingsAccentIsTheReferenceBlue(){
+  /** 1.12.0: the identity he sent replaces the reference blue — the dark theme accents in gold, the light one in green. */
+  @Test public void settingsAccentFollowsTheNewIdentity(){
     Context c=RuntimeEnvironment.getApplication();
     c.getSharedPreferences("sali",0).edit().clear().putString("theme","dark").putString("accent","green").commit();
-    assertEquals(0xFF1E88FF,U.th(c).accent);
+    assertEquals("dark accents in gold",0xFFD4AF37,U.th(c).accent);
+    c.getSharedPreferences("sali",0).edit().clear().putString("theme","light").putString("accent","green").commit();
+    assertEquals("light accents in the deep green",0xFF0B3D2E,U.th(c).accent);
   }
   @Test public void onTrackPaintsTheExactAccent(){
     Context c=RuntimeEnvironment.getApplication();

@@ -5,6 +5,7 @@ import android.content.*;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.location.*;
 import android.net.Uri;
 import android.os.*;
@@ -90,7 +91,8 @@ public class MainActivity extends Activity {
     root.setLayoutDirection(ar?View.LAYOUT_DIRECTION_RTL:View.LAYOUT_DIRECTION_LTR);
     root.setPadding(inL,0,inR,0);
     content=new FrameLayout(this);root.addView(content,new LinearLayout.LayoutParams(-1,0,1));
-    nav=new LinearLayout(this);nav.setOrientation(LinearLayout.HORIZONTAL);nav.setBackgroundColor(th.card);nav.setPadding(0,U.dp(this,6),0,U.dp(this,6));
+    nav=new LinearLayout(this);nav.setOrientation(LinearLayout.HORIZONTAL);nav.setPadding(0,U.dp(this,6),0,U.dp(this,6));
+    nav.setBackground(navBg());
     int[] ic={Icons.HOME,Icons.COMPASS,Icons.GEAR};String[] lb={Prefs.t(this,"الرئيسية","Home"),Prefs.t(this,"القبلة","Qibla"),Prefs.t(this,"الإعدادات","Settings")};
     for(int i=0;i<3;i++){final int k=i;LinearLayout b=U.col(this);b.setGravity(Gravity.CENTER);b.setPadding(0,U.dp(this,4),0,U.dp(this,4));
       View a=new Icons.V(this,ic[i],26,i==tab?th.accent:th.sub,i==tab?th.accent:th.sub);TextView t=U.tv(this,th,lb[i],12,tab==i?th.accent:th.sub,tab==i);t.setGravity(Gravity.CENTER);
@@ -112,7 +114,7 @@ public class MainActivity extends Activity {
   }
   int barFlags(){
     int fl=View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
-    boolean lightStatus=tab==0?(Scene.phaseNow(this)==1&&!Prefs.s(this,"scene","auto").equals("off")):!th.dark;
+    boolean lightStatus=!th.dark; // 1.12.0: the page colour decides the bar icons, not the scene phase
     if(lightStatus)fl|=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
     if(!th.dark&&Build.VERSION.SDK_INT>=26)fl|=View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
     return fl;
@@ -121,13 +123,19 @@ public class MainActivity extends Activity {
     if(tab!=t)SettingsView.stopPreview(); // a preview belongs to the page it was started on
     if(qibla!=null)qibla.stop();tab=t;content.removeAllViews();
     int acc=t==0?th.accentHome:th.accent,dim=th.sub;
-    nav.setBackgroundColor(th.card);
+    nav.setBackground(navBg());
     for(int i=0;i<nav.getChildCount();i++){LinearLayout b=(LinearLayout)nav.getChildAt(i);TextView l=(TextView)b.getChildAt(1);l.setTextColor(i==t?acc:dim);((Icons.V)b.getChildAt(0)).col=i==t?acc:dim;((Icons.V)b.getChildAt(0)).acc=i==t?acc:dim;b.getChildAt(0).invalidate();l.setTypeface(i==t?android.graphics.Typeface.DEFAULT_BOLD:android.graphics.Typeface.DEFAULT);}
     getWindow().getDecorView().setSystemUiVisibility(barFlags());
     int cw=Math.min(getResources().getDisplayMetrics().widthPixels,U.dp(this,640));FrameLayout.LayoutParams wide=new FrameLayout.LayoutParams(cw,-1,Gravity.CENTER_HORIZONTAL);
     if(t==0){home=new HomeView(this);content.addView(home.build());}
     else if(t==1){qibla=new QiblaView(this);content.addView(qibla.build(),wide);qibla.start();}
     else{settings=new SettingsView(this);content.addView(settings.build(),wide);}
+  }
+  /** The bar's surface: the card colour with a hairline of gold along the top edge. */
+  GradientDrawable navBg(){
+    GradientDrawable g=new GradientDrawable();g.setColor(th.card);
+    g.setStroke(Math.max(1,U.dp(this,1)),U.alpha(th.gold,th.dark?0x33:0x26));
+    return g;
   }
   void openSettings(){showTab(2);}
   void rebuildAll(){recreate();}
