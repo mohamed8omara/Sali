@@ -4,6 +4,12 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: the patch number runs from 0 to 10, then the minor goes up (1.9.10 → 1.10.0, 1.10.10 → 1.11.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 2.2.0 — 2026-12-21
+
+- New app icon: the crescent, «صَلِّ», SALI and the mosque in the gold arch on the green gradient, in every density from mdpi to xxxhdpi, plus the round icon and both adaptive layers. The README logo uses the same artwork.
+- Nothing else changed: the same screens, times, alerts, widgets and settings. The notification small icon and the widget artwork are untouched, because they are separate files drawn for those surfaces.
+- The adaptive icon no longer carries a monochrome layer: the layers are the artwork itself now, so a themed monochrome tint would have flattened it.
+
 ## 2.1.9 — 2026-12-21
 
 - The version numbering is corrected to the rule it was meant to follow: each field counts 0 to 9, then rolls over and adds one to the field before it. The app had been counting the patch past 9 and sat at 1.12.2. Counting from 1.9.9 with the rule applied, the releases published since then land on 2.1.9, and the rule holds from here.

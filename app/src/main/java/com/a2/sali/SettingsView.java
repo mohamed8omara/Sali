@@ -19,9 +19,9 @@ public class SettingsView {
   static final int[] PIC={Icons.PIN,Icons.BELL,Icons.ISHA,Icons.MAGHRIB,Icons.CLOCK,Icons.DHUHR,Icons.GEAR,Icons.BELL};
   /** Shown behind «ما الجديد». Keep it to the current version's lines, updated with each release. */
   static String WHATS_NEW(){
-    return "• الترقيم اتصحح على قاعدته: كل خانة بتعد لحد ٩ وبعدها بتلف وتزوّد اللي قبلها واحد. من 1.9.9 نزل ١٩ نسخة، فالرقم الصح النهارده 2.1.9.\n"
-      +"• رقم الإصدار في «حول التطبيق» بيتقرأ من التطبيق نفسه، فمش هيتأخر عن النسخة اللي معاك.\n"
-      +"• إصلاحات استقرار: تنبيه وصل برقم صلاة مش معروف مبقاش يوقّع التطبيق، وويدجت بإعداد تالف بيرجع للافتراضي بدل ما يقفل.\n"
+    return "• أيقونة جديدة للتطبيق بالشكل اللي بعته: الهلال و«صَلِّ» وSALI والمسجد، بإطار ذهبي وتدرّج أخضر.\n"
+      +"• نفس الرسم في الأيقونة الدائرية وفي أيقونة أندرويد الحديثة (adaptive)، وفي شعار المستودع كمان.\n"
+      +"• مفيش أي تغيير تاني في التطبيق: نفس الشاشات والمواقيت والتنبيهات.\n"
       +"• صف «ما الجديد» ده نفسه.";
   }
   String[] pageTitles(){return new String[]{T("المواقيت","Prayer times"),T("التنبيهات والأذان","Alerts & adhan"),T("الصلاة على النبي ﷺ","Salawat on the Prophet \uFDFA"),T("المظهر والأرقام","Appearance & numerals"),T("الويدجت","Widgets"),T("الطقس والإشعار","Weather & notification"),T("الهاتف والنسخ الاحتياطي والمزيد","Phone, backup & about"),T("الإشعارات","Notifications")};}
