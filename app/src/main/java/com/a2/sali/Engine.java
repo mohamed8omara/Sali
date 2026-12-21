@@ -13,7 +13,11 @@ public class Engine {
   static final String[] METHODS={"egypt","mwl","ummqura","karachi","isna","kuwait","turkey","dubai","qatar","singapore","france","tehran"};
   static final String[] METHOD_AR={"الهيئة المصرية العامة للمساحة","رابطة العالم الإسلامي","أم القرى (مكة)","جامعة العلوم الإسلامية بكراتشي","أمريكا الشمالية (ISNA)","الكويت","ديانت تركيا","دبي","قطر","سنغافورة (MUIS)","فرنسا (UOIF)","طهران"};
   static final String[] METHOD_EN={"Egyptian General Authority of Survey","Muslim World League","Umm al-Qura (Makkah)","Univ. of Islamic Sciences, Karachi","North America (ISNA)","Kuwait","Diyanet, Turkey","Dubai (UAE)","Qatar","Singapore (MUIS)","France (UOIF)","Tehran (Geophysics)"};
-  static String name(Context c,int i){return Prefs.ar(c)?AR[i]:EN[i];}
+  /** 2.0.0: a prayer index that arrives from an alarm or a restored backup is not trusted. An alarm set by
+   *  an older version, or a backup written by a different build, can carry an index outside 0..5, and the
+   *  alert used to throw ArrayIndexOutOfBounds in a broadcast receiver, which crashes with no message. */
+  static int clamp(int i){return i<0?0:(i>5?5:i);}
+  static String name(Context c,int i){return Prefs.ar(c)?AR[clamp(i)]:EN[clamp(i)];}
   static double fajrAngle(String m){switch(m){
     case "mwl":return 18;case "ummqura":return 18.5;case "karachi":return 18;case "isna":return 15;case "kuwait":return 18;
     case "turkey":return 18;case "dubai":return 18.2;case "qatar":return 18;case "singapore":return 20;case "france":return 12;case "tehran":return 17.7;

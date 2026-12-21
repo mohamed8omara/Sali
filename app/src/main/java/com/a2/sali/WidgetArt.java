@@ -236,8 +236,10 @@ public class WidgetArt {
     Paint q=p(c,size,c1,true);float w=q.measureText(s);if(w>maxW){size=size*maxW/w;q.setTextSize(size);}
     q.setTextAlign(Paint.Align.CENTER);q.setShader(new LinearGradient(0,base-size*0.85f,0,base,c1,c2,Shader.TileMode.CLAMP));cv.drawText(s,cx,base,q);
   }
+  /** 2.0.0: a pref that came back from a restored backup can hold anything; reading it must never throw. */
+  static int num(String s,int def){try{return Integer.parseInt(s.trim());}catch(Exception e){return def;}}
   static void vert(Context c,Canvas cv,long[] t,long now,float dw,float dh,float fs,boolean ar,String[] gr,String[] hj){
-    int[][] g=TG[Math.max(0,Math.min(4,Integer.parseInt(Prefs.s(c,pk(4,"tg"),"0"))))];
+    int[][] g=TG[Math.max(0,Math.min(4,num(Prefs.s(c,pk(4,"tg"),"0"),0)))];
     String hf=Prefs.s(c,pk(4,"hf"),"auto");
     Calendar cal=Calendar.getInstance(Engine.tz(c));cal.setTimeInMillis(now);int h=cal.get(Calendar.HOUR_OF_DAY),mi=cal.get(Calendar.MINUTE);
     boolean h24=hf.equals("24")||(hf.equals("auto")&&Prefs.b(c,"h24",false));

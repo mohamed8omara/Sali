@@ -14,6 +14,7 @@ public class AlertService extends Service {
   boolean salNotif;
   /** Title and text for an alert type. Shared with AlarmReceiver's fallback notification. */
   static String[] content(Context c,int type,int idx){
+    idx=Engine.clamp(idx);
     String pn=Engine.name(c,idx);
     String title,text;
     if(type==Scheduler.PRE){title=Prefs.t(c,"اقترب موعد صلاة ","Upcoming prayer: ")+pn;text=Engine.digits(c,Prefs.t(c,"باقي "+Prefs.i(c,"pre_"+idx,15)+" دقيقة","In "+Prefs.i(c,"pre_"+idx,15)+" minutes"));}
@@ -39,7 +40,7 @@ public class AlertService extends Service {
   @Override public IBinder onBind(Intent i){return null;}
   @Override public int onStartCommand(Intent in,int flags,int startId){
     if(in!=null&&"stop".equals(in.getAction())){onStop(in);return START_NOT_STICKY;}
-    int type=in==null?1:in.getIntExtra("type",1),idx=in==null?0:in.getIntExtra("idx",0);
+    int type=in==null?1:in.getIntExtra("type",1),idx=Engine.clamp(in==null?0:in.getIntExtra("idx",0));
     long adhanAt=in==null?0:in.getLongExtra("t",0);
     // 1.10.6: the stop button and a swipe both carry the instant this prayer's du'a is due.
     long duaAt=(type==Scheduler.ADHAN||type==-99)?duaAtFor(this,idx,adhanAt):-1;

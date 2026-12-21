@@ -19,11 +19,10 @@ public class SettingsView {
   static final int[] PIC={Icons.PIN,Icons.BELL,Icons.ISHA,Icons.MAGHRIB,Icons.CLOCK,Icons.DHUHR,Icons.GEAR,Icons.BELL};
   /** Shown behind «ما الجديد». Keep it to the current version's lines, updated with each release. */
   static String WHATS_NEW(){
-    return "• الشكل الجديد اللي بعتّه: أخضر غامق وذهبي في الوضع الداكن، وكريمي وبيج في الفاتح، كروت مدوّرة بحواف ذهبية رقيقة، زخارف إسلامية خفيفة في الخلفية، وأيقونات دائرية في كل صف.\n"
-      +"• الرئيسية: العدّاد التنازلي جوه دايرة تقدّم ذهبية بالساعات:الدقايق:الثواني، والأرقام بخط ثابت العرض عشان مفيش نص بيترعشش، والصلاة القادمة مميزة بالذهبي في قائمة الخمس صلوات، وكارت الشروق وكارت آية اليوم.\n"
-      +"• القبلة: بوصلة كبيرة بأرقام الاتجاهات والكعبة في النص وسهم ذهبي للقبلة، وتحت البوصلة المسافة لمكة والزاوية ودقة الإشارة.\n"
-      +"• الإعدادات: صفوف بأيقونات دائرية وشعار التطبيق في آخر الصفحة.\n"
-      +"• كل الوظائف زي ما هي: المواقيت والحساب والأذان والتنبيهات والويدجتات والإشعار الدايم والطقس واللغتين والأرقام.";
+    return "• الترقيم اتصحح على قاعدته: كل خانة بتعد لحد ٩ وبعدها بتلف وتزوّد اللي قبلها واحد. من 1.9.9 نزل ١٩ نسخة، فالرقم الصح النهارده 2.1.9.\n"
+      +"• رقم الإصدار في «حول التطبيق» بيتقرأ من التطبيق نفسه، فمش هيتأخر عن النسخة اللي معاك.\n"
+      +"• إصلاحات استقرار: تنبيه وصل برقم صلاة مش معروف مبقاش يوقّع التطبيق، وويدجت بإعداد تالف بيرجع للافتراضي بدل ما يقفل.\n"
+      +"• صف «ما الجديد» ده نفسه.";
   }
   String[] pageTitles(){return new String[]{T("المواقيت","Prayer times"),T("التنبيهات والأذان","Alerts & adhan"),T("الصلاة على النبي ﷺ","Salawat on the Prophet \uFDFA"),T("المظهر والأرقام","Appearance & numerals"),T("الويدجت","Widgets"),T("الطقس والإشعار","Weather & notification"),T("الهاتف والنسخ الاحتياطي والمزيد","Phone, backup & about"),T("الإشعارات","Notifications")};}
   String[] pageSubs(){return new String[]{T("الموقع وطريقة الحساب والتعديلات","Location, calculation and adjustments"),T("تنبيه كل صلاة وأصوات الأذان والصامت","Per-prayer alerts, adhan sounds, silent mode"),T("تذكيرات وأصوات وساعات هدوء","Reminders, sounds and quiet hours"),T("الوضع والألوان واللغة والأرقام ومشهد المسجد","Theme, colors, language, numerals, mosque scene"),T("تخصيص الويدجت الخمسة","Customize the five widgets"),T("درجة الحرارة والإشعار الدائم","Temperature and ongoing notification"),T("الصلاحيات والنسخ الاحتياطي وحول التطبيق","Permissions, backup and about"),T("قنوات الإشعارات وتفعيل كل واحدة","Notification channels and their switches")};}

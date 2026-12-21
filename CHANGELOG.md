@@ -4,6 +4,13 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: the patch number runs from 0 to 10, then the minor goes up (1.9.10 → 1.10.0, 1.10.10 → 1.11.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 2.1.9 — 2026-12-21
+
+- The version numbering is corrected to the rule it was meant to follow: each field counts 0 to 9, then rolls over and adds one to the field before it. The app had been counting the patch past 9 and sat at 1.12.2. Counting from 1.9.9 with the rule applied, the releases published since then land on 2.1.9, and the rule holds from here.
+- Review fix: a prayer index that arrives from a stale alarm, or from a backup written by another build, used to reach an array unchecked and throw inside a broadcast receiver, which is a crash with no message. Every prayer index is clamped now, so an unknown index opens the nearest prayer instead of killing the alert.
+- Review fix: a widget preference restored from a backup as something other than a number used to throw while the widget was being drawn. It falls back to the default now.
+- Everything else is the 1.12.2 app: the same screens, alerts, widgets and settings.
+
 ## 1.12.2 — 2026-12-20
 
 - The update download is a card now. Instead of a wide strip along the bottom of the screen, a rounded card sits in the middle: the download icon, «تحديث صَلِّ» with the new version number, a ring that fills as the file arrives, the percentage written inside it, and a line under the ring that says what is happening. The ring closes and the line turns gold at 100%, then the installer opens as before.
