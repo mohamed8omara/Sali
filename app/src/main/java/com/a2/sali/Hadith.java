@@ -12,7 +12,7 @@ package com.a2.sali;
  *  same wording, so an English interface never shows an Arabic sentence in the alert. */
 public class Hadith{
   static final String[] AR={
-    // صحيح مسلم 657 (رواية «من صلى صلاة الصبح فهو في ذمة الله»)، بلا لفظ «في جماعة»
+    // صحيح مسلم 657ب (رواية «من صلى صلاة الصبح فهو في ذمة الله»)، بلا لفظ «في جماعة»؛ 657أ بدون «صلاة»
     "مَن صلَّى صلاةَ الصُّبحِ فهو في ذِمَّةِ الله",
     "",
     // سورة النساء 103
@@ -25,7 +25,7 @@ public class Hadith{
     "مَن صلَّى العِشاءَ في جماعةٍ فكأنَّما قامَ نِصفَ الليل"
   };
   static final String[] EN={
-    // Sahih Muslim 657
+    // Sahih Muslim 657b
     "Whoever prays the dawn prayer is under Allah's protection.",
     "",
     // An-Nisa 103

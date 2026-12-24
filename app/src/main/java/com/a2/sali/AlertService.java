@@ -20,7 +20,7 @@ public class AlertService extends Service {
     if(type==Scheduler.PRE){title=Prefs.t(c,"اقترب موعد صلاة ","Upcoming prayer: ")+pn;text=Engine.digits(c,Prefs.t(c,"باقي "+Prefs.i(c,"pre_"+idx,15)+" دقيقة","In "+Prefs.i(c,"pre_"+idx,15)+" minutes"));}
     // 1.11.1: the alert reads like the reference app he sent: the prayer and its time on top, then
     // «حان الآن وقت صلاة …», then one short hadith line (Hadith.java, with its reference).
-    else if(type==Scheduler.ADHAN){title=pn+" "+Engine.fmt(c,Engine.day(c,0)[idx]);text=Prefs.t(c,"حان الآن وقت صلاة ","It is time for ")+pn;}
+    else if(type==Scheduler.ADHAN){title=pn+" "+Engine.fmt(c,Engine.day(c,0)[idx]);text=Prefs.t(c,"حان الآن وقت صلاة "+pn,"It is time for prayer");}
     else if(type==Scheduler.POST_ADHAN){title=Prefs.t(c,"تذكير: صلاة ","Reminder: ")+pn;text=Engine.digits(c,Prefs.t(c,"مرّ "+Prefs.i(c,"pa_"+idx,0)+" دقيقة على الأذان","Adhan was "+Prefs.i(c,"pa_"+idx,0)+" minutes ago"));}
     else if(type>=Salawat.SALAWAT&&type<=Salawat.DAILY){
       title=Prefs.t(c,"اللهم صلِّ وسلِّم على نبينا محمد ﷺ","O Allah, send blessings and peace upon our Prophet Muhammad \uFDFA");

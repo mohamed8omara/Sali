@@ -124,7 +124,7 @@ public class HomeView {
     LinearLayout remind=Ornament.pill(c,th,Prefs.t(c,"تنبيهي","Remind me"),false,Icons.BELL);
     remind.setTag("remind_btn");
     remind.setOnClickListener(v->{SettingsView.page=-1;SettingsView.prayerPage=lastNext<0?0:lastNext;SettingsView.adhanPage=-1;SettingsView.scrollY=0;act.showTab(2);});
-    LinearLayout left=Ornament.pill(c,th,Prefs.t(c,"متبقي على الأذان","until the adhan"),true,-1);
+    LinearLayout left=Ornament.pill(c,th,Prefs.t(c,"متبقٍّ على الأذان","until the adhan"),true,-1);
     LinearLayout.LayoutParams plp=new LinearLayout.LayoutParams(-2,-2);plp.setMarginStart(U.dp(c,8));
     pills.addView(remind);pills.addView(left,plp);
     in.addView(pills,new LinearLayout.LayoutParams(-2,-2));
