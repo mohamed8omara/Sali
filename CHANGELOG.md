@@ -4,6 +4,16 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: each field counts 0 to 9, then rolls over and adds one to the field before it (1.9.9 → 2.0.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 2.2.2 — 2026-12-24
+
+- Text audit corrections. An-Nisa 103 now carries the shadda in «كِتَابًا مَّوْقُوتًا», and Al-Ankabut 45 keeps the dagger alef in «تَنْهَىٰ», both as the mushaf prints them. The other ten verses on the «آية اليوم» card were checked character by character and are unchanged.
+- The home card's pill reads «متبقٍّ على الأذان».
+- The Fajr alert's hadith line is the wording of Sahih Muslim 657b (the code comment said 657; the text itself already matched 657b and is unchanged).
+- The English adhan alert reads «It is time for prayer» instead of repeating the prayer name the title already shows. Arabic keeps its own sentence.
+- The widget settings section is «تخصيص الويدجت», without a count the app does not have.
+- Nothing else touched: no other verse, no other hadith, no layout, no behaviour.
+- 226 tests.
+
 ## 2.2.1 — 2026-12-24
 
 - «تطبيق هذه الإعدادات على كل الصلوات» now copies only what is actually set on that prayer. Every key he never touched stays unset on the others, so they keep their own defaults: volume 80, the default adhan, the «جديد» pre-alert sound, no silent mode. Before this, applying from a prayer he had not customised wrote a blank sound, volume 0 and repetition 0 to the rest.
