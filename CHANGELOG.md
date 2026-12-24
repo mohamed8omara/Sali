@@ -4,6 +4,15 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: each field counts 0 to 9, then rolls over and adds one to the field before it (1.9.9 → 2.0.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 2.2.5 — 2026-12-24
+
+- The countdown is set in the app's own face again, the one the date above it uses, so the dial and the date read as one family. Its Arabic zero is drawn as a round dot, because that face draws a diamond.
+- On a light page the card is lighter and cleaner: lifted most of the way to white, with only a trace of the hour's tone in it instead of the grey-green wash.
+- The dial's track is the gold of the theme in both modes, so the ring reads as a ring instead of a grey circle on a light card.
+- The «ساعة دقيقة ثانية» caption under the countdown is a size larger and takes the text colour, so it reads in both themes.
+- The outlined pill on the card («تنبيهي») takes the deeper gold on a light page, so its label reads.
+- 244 tests.
+
 ## 2.2.4 — 2026-12-24
 
 - The next-prayer card takes the hour too. Its palette colours are blended with the scene's own tone, so the card itself reads differently at dawn, noon, sunset and night instead of staying the same green all day.

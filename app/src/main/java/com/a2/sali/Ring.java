@@ -27,7 +27,7 @@ public class Ring extends View{
     float cx=w/2f,cy=h/2f;
     // the ring the arc runs on
     p.setStyle(Paint.Style.STROKE);p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeWidth(stroke);
-    p.setColor(U.alpha(ink,0x1F));
+    p.setColor(U.alpha(th.dark?th.gold:th.goldText,0x38));
     cv.drawCircle(cx,cy,r,p);
     p.setStyle(Paint.Style.FILL);
     // 2.2.4: the dial sits on a light card in the light themes, so its inner wash is white there
@@ -55,9 +55,9 @@ public class Ring extends View{
     // digits, one fixed slot each so nothing shifts as the seconds change
     p.setStyle(Paint.Style.FILL);p.setShader(null);
     float ts=U.dp(getContext(),digitsDp);
-    // 2.2.4: Arabic-Indic digits come from the system face; the app font draws them as display shapes.
-    boolean arIndic=text.length()>0&&text.charAt(0)>=0x0660&&text.charAt(0)<=0x0669;
-    p.setTextSize(ts);p.setTypeface(arIndic?Typeface.DEFAULT:U.font(getContext(),false));p.setTextAlign(Paint.Align.CENTER);
+    // 2.2.5: the digits stay in the app's own face, the one the date above the dial is set in. Its Arabic
+    // zero is a diamond, so a round dot is drawn in its place below.
+    p.setTextSize(ts);p.setTypeface(U.font(getContext(),false));p.setTextAlign(Paint.Align.CENTER);
     float slot=0;
     for(int i=0;i<text.length();i++){char ch=text.charAt(i);if(ch==':')continue;slot=Math.max(slot,p.measureText(String.valueOf(ch)));}
     float sep=slot*0.34f,total=0;
@@ -82,8 +82,8 @@ public class Ring extends View{
     }
     if(caption.length()>0){
       Paint c2=new Paint(Paint.ANTI_ALIAS_FLAG);c2.setTypeface(U.font(getContext(),false));
-      c2.setTextSize(U.dp(getContext(),captionDp));c2.setTextAlign(Paint.Align.CENTER);
-      c2.setColor(inkSub);
+      c2.setTextSize(U.dp(getContext(),captionDp+1.2f));c2.setTextAlign(Paint.Align.CENTER);
+      c2.setColor(U.alpha(ink,0xCC));
       cv.drawText(caption,cx,baseline+U.dp(getContext(),captionDp)*1.9f,c2);
     }
   }

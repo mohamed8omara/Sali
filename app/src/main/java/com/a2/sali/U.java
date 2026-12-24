@@ -61,9 +61,9 @@ public class U {
     // on a light page the card is lifted toward white first, so it reads as a light surface in the same
     // family as its palette, and then takes the hour. It follows the ground rather than the sky there,
     // which keeps it green through the day instead of turning the noon blue.
-    int src=mixc(sky[2],0xFFFFFFFF,0.78f);
-    int b0=mixc(pal[0],0xFFFFFFFF,0.60f),b1=mixc(pal[1],0xFFFFFFFF,0.60f);
-    return new int[]{mixc(b0,src,0.55f),mixc(b1,src,0.55f)};
+    int src=mixc(sky[2],0xFFFFFFFF,0.90f);
+    int b0=mixc(pal[0],0xFFFFFFFF,0.86f),b1=mixc(pal[1],0xFFFFFFFF,0.86f);
+    return new int[]{mixc(b0,src,0.34f),mixc(b1,src,0.34f)};
   }
   /** True when a surface is light enough that its text has to be dark. */
   static boolean inkIsDark(int col){

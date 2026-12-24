@@ -186,10 +186,12 @@ public class Ornament {
     LinearLayout l=new LinearLayout(c);l.setOrientation(LinearLayout.HORIZONTAL);l.setGravity(Gravity.CENTER);
     int ph=U.dp(c,14),pv=U.dp(c,9);l.setPadding(ph,pv,ph,pv);
     GradientDrawable g=new GradientDrawable();g.setCornerRadius(U.dp(c,40));
+    // 2.2.5: on the light page the outline pill takes the deeper gold, so its label reads
+    int goldPill=th.dark?th.gold:th.goldText;
     if(filled){g.setColor(th.gold);}
-    else{g.setColor(th.dark?U.alpha(0xFFFFFF,0x0D):0x00000000);g.setStroke(Math.max(1,U.dp(c,1)),U.alpha(th.gold,th.dark?0x77:0x66));}
+    else{g.setColor(th.dark?U.alpha(0xFFFFFF,0x0D):0x00000000);g.setStroke(Math.max(1,U.dp(c,1)),U.alpha(goldPill,th.dark?0x77:0x88));}
     l.setBackground(g);
-    int fg=filled?th.onAccent:th.gold;
+    int fg=filled?th.onAccent:goldPill;
     if(icon>=0){Icons.V v=new Icons.V(c,icon,15,fg,fg);l.addView(v);
       TextView t=U.tv(c,th,label,13,fg,true);t.setPadding(U.dp(c,6),0,0,0);t.setSingleLine(true);l.addView(t);}
     else{TextView t=U.tv(c,th,label,13,fg,true);t.setSingleLine(true);l.addView(t);}
