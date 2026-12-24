@@ -6,7 +6,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.*;
 import android.widget.*;
 public class U {
-  static class Th{int bg,card,text,sub,accent,accentHome,onAccent,line,h1,h2;boolean dark;float fs;int dlg;boolean flat;int gold,card2,edge;int[] base;}
+  static class Th{int bg,card,text,sub,accent,accentHome,onAccent,line,h1,h2;boolean dark;float fs;int dlg;boolean flat;int gold,card2,edge,goldText;int[] base;}
   // ---- themes. To add one: an id in THEMES, a label in themeLabels(), a token array, and a line in tokens().
   static final String[] THEMES={"auto","light","dark","amoled","sand","slate"};
   static String[] themeLabels(Context c){
@@ -48,6 +48,31 @@ public class U {
     return Color.rgb((int)(Color.red(a)*(1-t)+Color.red(b)*t),(int)(Color.green(a)*(1-t)+Color.green(b)*t),(int)(Color.blue(a)*(1-t)+Color.blue(b)*t));
   }
   static int alpha(int col,int a){return (col&0x00FFFFFF)|(a<<24);}
+  /** 2.2.4: the next-prayer card takes the hour too. Its palette colours are blended toward the scene's
+   *  sky (deepened on a dark page, softened on a light one) so dawn, noon, sunset and night read differently
+   *  on the card itself, not only in the picture above it. */
+  static int[] cardTint(Context c,int[] pal){
+    int[] sky=Scene.tintNow(c);
+    boolean dk=isDark(c);
+    if(dk){
+      int src=mixc(sky[0],0xFF000000,0.30f);
+      return new int[]{mixc(pal[0],src,0.60f),mixc(pal[1],src,0.60f)};
+    }
+    // on a light page the card is lifted toward white first, so it reads as a light surface in the same
+    // family as its palette, and then takes the hour. It follows the ground rather than the sky there,
+    // which keeps it green through the day instead of turning the noon blue.
+    int src=mixc(sky[2],0xFFFFFFFF,0.78f);
+    int b0=mixc(pal[0],0xFFFFFFFF,0.60f),b1=mixc(pal[1],0xFFFFFFFF,0.60f);
+    return new int[]{mixc(b0,src,0.55f),mixc(b1,src,0.55f)};
+  }
+  /** True when a surface is light enough that its text has to be dark. */
+  static boolean inkIsDark(int col){
+    double r=Color.red(col)/255.0,g=Color.green(col)/255.0,b=Color.blue(col)/255.0;
+    double l=0.2126*(r<=0.03928?r/12.92:Math.pow((r+0.055)/1.055,2.4))
+            +0.7152*(g<=0.03928?g/12.92:Math.pow((g+0.055)/1.055,2.4))
+            +0.0722*(b<=0.03928?b/12.92:Math.pow((b+0.055)/1.055,2.4));
+    return l>0.30;
+  }
   /** 2.2.3: recomputes the page colours for the hour into an existing token set, so a screen that is
    *  already built can follow the clock without being rebuilt. */
   static void retint(Context c,Th t){
@@ -65,6 +90,7 @@ public class U {
       t.line=mixc(k[6],pastel,0.40f);t.dlg=mixc(k[7],pastel,0.45f);
       t.gold=mixc(gold0,sky[1],0.12f);
     }
+    t.goldText=t.dark?t.gold:0xFF7A5C10;
     t.card2=t.dark?mixc(t.card,0xFFFFFFFF,0.055f):t.card;
     t.edge=t.dark?alpha(t.gold,0x66):alpha(t.gold,0x59);
   }
@@ -95,6 +121,9 @@ public class U {
       t.dlg=mixc(k[7],pastel,0.45f);
       t.gold=mixc(t.gold,sky[1],0.12f);
     }
+    // 2.2.4: gold that reads on the page itself. On the light page the accent gold is too pale for a line
+    // of text, so the page keeps a deeper gold; the cards keep the bright one on their own surface.
+    t.goldText=t.dark?t.gold:0xFF7A5C10;
     t.card2=t.dark?mixc(t.card,0xFFFFFFFF,0.055f):mixc(t.card,0xFFFFFFFF,0f);
     t.edge=t.dark?alpha(t.gold,0x66):alpha(t.gold,0x59);
     String f=Prefs.s(c,"font","1");t.fs=f.equals("0.9")?0.9f:f.equals("1.15")?1.15f:f.equals("1.3")?1.3f:1f;

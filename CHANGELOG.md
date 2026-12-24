@@ -4,6 +4,15 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: each field counts 0 to 9, then rolls over and adds one to the field before it (1.9.9 → 2.0.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 2.2.4 — 2026-12-24
+
+- The next-prayer card takes the hour too. Its palette colours are blended with the scene's own tone, so the card itself reads differently at dawn, noon, sunset and night instead of staying the same green all day.
+- On a light page the card is lifted toward white first: it is a light surface in its palette's family now, with dark text on it, instead of a dark green card on a cream page. With no tone chosen of its own it follows the theme; a tone he picked is still respected.
+- The gold that sits on the page is deeper in the light theme, so «السلام عليكم ورحمة الله» and the tag under the wordmark read clearly on a light background. The cards keep the bright gold on their own surface.
+- The countdown is written in the same numerals as the date beside it: Arabic-Indic in Arabic, Western in English, following the numerals setting. The hours lose their leading zero (٩:٢٤:٠٧), and the dial's digits come from the system face because the app font draws Arabic-Indic as display shapes.
+- The dial's inner wash is white on a light card, so the digits keep their contrast there.
+- 244 tests, including the page gold in the 24-hour contrast walk.
+
 ## 2.2.3 — 2026-12-24
 
 - The page follows the hour. The sky's own tone, taken from the mosque scene, is blended into the page, the cards, the hairlines, the dialogs and the gold: dawn leans rose, noon leans cool, sunset leans warm, night settles back to the deep green. The shift is continuous through the day, never a switch at dawn or sunset, and the home screen refreshes it in place a few times an hour without being rebuilt.

@@ -30,7 +30,9 @@ public class Ring extends View{
     p.setColor(U.alpha(ink,0x1F));
     cv.drawCircle(cx,cy,r,p);
     p.setStyle(Paint.Style.FILL);
-    p.setColor(U.alpha(0x000000,0x26));
+    // 2.2.4: the dial sits on a light card in the light themes, so its inner wash is white there
+    int inkSum=Color.red(ink)+Color.green(ink)+Color.blue(ink);
+    p.setColor(U.alpha(inkSum<384?0xFFFFFF:0x000000,inkSum<384?0x3D:0x26));
     cv.drawCircle(cx,cy,r-stroke*0.9f,p);
     // progress: from the top, clockwise
     RectF box=new RectF(cx-r,cy-r,cx+r,cy+r);
@@ -53,7 +55,9 @@ public class Ring extends View{
     // digits, one fixed slot each so nothing shifts as the seconds change
     p.setStyle(Paint.Style.FILL);p.setShader(null);
     float ts=U.dp(getContext(),digitsDp);
-    p.setTextSize(ts);p.setTypeface(U.font(getContext(),false));p.setTextAlign(Paint.Align.CENTER);
+    // 2.2.4: Arabic-Indic digits come from the system face; the app font draws them as display shapes.
+    boolean arIndic=text.length()>0&&text.charAt(0)>=0x0660&&text.charAt(0)<=0x0669;
+    p.setTextSize(ts);p.setTypeface(arIndic?Typeface.DEFAULT:U.font(getContext(),false));p.setTextAlign(Paint.Align.CENTER);
     float slot=0;
     for(int i=0;i<text.length();i++){char ch=text.charAt(i);if(ch==':')continue;slot=Math.max(slot,p.measureText(String.valueOf(ch)));}
     float sep=slot*0.34f,total=0;

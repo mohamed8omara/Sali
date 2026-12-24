@@ -44,8 +44,12 @@ public class HomeView {
   View build(){
     ar=Prefs.ar(c);
     int sw=c.getResources().getDisplayMetrics().widthPixels;
-    int idx=Prefs.i(c,"h_pal",6);boolean hd=Prefs.b(c,"h_dark",true);
-    pal=Palette.colors(idx,hd);cardDarkText=Palette.darkText(idx,hd);
+    int idx=Prefs.i(c,"h_pal",6);
+    // 2.2.4: with no tone of its own chosen, the card follows the theme (a dark card on a light page was
+    // the one surface that never matched), and on top of that it takes the hour like the page does.
+    boolean hd=Prefs.sp(c).contains("h_dark")?Prefs.b(c,"h_dark",true):!U.isDark(c);
+    pal=U.cardTint(c,Palette.colors(idx,hd));
+    cardDarkText=U.inkIsDark(pal[0])||U.inkIsDark(pal[1]);
     ink=cardDarkText?0xFF0B2A20:0xFFFBF7EA;
     inkSub=cardDarkText?0xCC0B2A20:0xB3FBF7EA;
 
@@ -92,10 +96,10 @@ public class HomeView {
     btns.addView(mode);btns.addView(bell,blp);
     hdr.addView(btns,new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER_VERTICAL|Gravity.END));
     content.addView(hdr,new LinearLayout.LayoutParams(-1,U.dp(c,58)));
-    tvTag=U.tv(c,th,Prefs.t(c,"رفيقك لصلاتك في وقتها","Your companion for prayer on time"),10,U.alpha(th.gold,0xCC),false);
+    tvTag=U.tv(c,th,Prefs.t(c,"رفيقك لصلاتك في وقتها","Your companion for prayer on time"),10,U.alpha(th.goldText,0xEE),false);
     tvTag.setGravity(Gravity.CENTER);content.addView(tvTag,new LinearLayout.LayoutParams(-1,-2));
     // greeting, the big line and the date
-    tvGreet=U.tv(c,th,Prefs.t(c,"السلام عليكم ورحمة الله","Peace and mercy be upon you"),13,th.gold,false);
+    tvGreet=U.tv(c,th,Prefs.t(c,"السلام عليكم ورحمة الله","Peace and mercy be upon you"),13,th.goldText,false);
     LinearLayout.LayoutParams gl=new LinearLayout.LayoutParams(-1,-2);gl.topMargin=U.dp(c,18);content.addView(tvGreet,gl);
     tvTitle=U.tv(c,th,Prefs.t(c,"حان وقت الصلاة القادمة","It is time for the next prayer"),25,th.text,true);
     tvTitle.setPadding(0,U.dp(c,3),0,0);content.addView(tvTitle);
@@ -111,7 +115,7 @@ public class HomeView {
     Ornament.Plate card=new Ornament.Plate(c,th,true);
     card.setColors(pal[0],pal[1]);
     LinearLayout in=U.col(c);in.setGravity(Gravity.CENTER_HORIZONTAL);in.setPadding(U.dp(c,16),U.dp(c,14),U.dp(c,16),U.dp(c,15));
-    TextView lbl=U.tv(c,th,Prefs.t(c,"الصلاة القادمة","Next prayer"),12,U.alpha(th.gold,0xEE),false);lbl.setGravity(Gravity.CENTER);in.addView(lbl);
+    TextView lbl=U.tv(c,th,Prefs.t(c,"الصلاة القادمة","Next prayer"),12,cardDarkText?0xFF7A5C10:U.alpha(th.gold,0xEE),false);lbl.setGravity(Gravity.CENTER);in.addView(lbl);
     LinearLayout nameRow=U.row(c);nameRow.setGravity(Gravity.CENTER);
     tvName=U.tv(c,th,"",25,ink,true);nameRow.addView(tvName);
     Icons.V mo=new Icons.V(c,Icons.ISHA,17,th.gold,th.gold);LinearLayout.LayoutParams mlp=new LinearLayout.LayoutParams(-2,-2);mlp.setMarginStart(U.dp(c,8));nameRow.addView(mo,mlp);
@@ -243,7 +247,9 @@ public class HomeView {
     // 1.12.0: the dial counts in Western digits, as his reference shows. The app font's Arabic-Indic
     // glyphs are display shapes (its ٥ reads as a 0 and its ٠ as a diamond), which is unreadable at this size.
     long rem=Math.max(0,target-now)/1000;
-    ring.set(String.format(Locale.US,"%02d:%02d:%02d",rem/3600,(rem%3600)/60,rem%60),frac);
+    // 2.2.4: the dial counts in the same numerals as the date beside it. The app font's Arabic-Indic glyphs
+    // are display shapes, so the dial switches to the system face for the digits.
+    ring.set(Engine.digits(c,String.format(Locale.US,"%d:%02d:%02d",rem/3600,(rem%3600)/60,rem%60)),frac);
     tvWhen.setText(Engine.name(c,nx)+"  ·  "+Engine.fmt(c,target));
     paintWeather();
     if(nx!=lastNext){lastNext=nx;buildRows(nx);}

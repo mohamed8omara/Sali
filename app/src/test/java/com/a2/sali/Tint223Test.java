@@ -33,6 +33,7 @@ public class Tint223Test {
         assertTrue(theme+" "+h+": text on page "+contrast(t.text,t.bg),contrast(t.text,t.bg)>=4.5);
         assertTrue(theme+" "+h+": sub-text on page "+contrast(t.sub,t.bg),contrast(t.sub,t.bg)>=3.0);
         assertTrue(theme+" "+h+": text on card "+contrast(t.text,t.card),contrast(t.text,t.card)>=4.5);
+        assertTrue(theme+" "+h+": page gold "+contrast(t.goldText,t.bg),contrast(t.goldText,t.bg)>=4.5);
       }
     }
     Engine.testNow=0;
