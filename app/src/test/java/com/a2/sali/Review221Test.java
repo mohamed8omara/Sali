@@ -75,8 +75,9 @@ public class Review221Test {
     long now=System.currentTimeMillis();
     long[] t=Engine.day(c,0);
     long ms=Engine.hijriMillis(c);
-    boolean afterMaghrib=now>=t[4];
-    assertEquals("with the switch off the date never moves at Maghrib",now,afterMaghrib?ms:now);
+    // the reading takes its own clock, so a millisecond can pass between the two calls; what matters is
+    // that the day never jumps by 24 hours at Maghrib
+    assertTrue("no day jump at Maghrib: "+((ms-now)/3600000L)+"h apart",Math.abs(ms-now)<120000L);
   }
   /** A file that is not this app's signed APK is never reported as ready. */
   @Test public void aBrokenDownloadIsNotAccepted() throws Exception {
