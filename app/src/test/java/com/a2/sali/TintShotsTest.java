@@ -1,0 +1,73 @@
+package com.a2.sali;
+import android.app.Activity;
+import android.content.Context;
+import android.graphics.*;
+import android.view.View;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.*;
+import org.robolectric.annotation.*;
+import java.io.*;
+import java.util.Calendar;
+/** 2.2.3: the home screen at four times of day in both themes, for the visual check. */
+@RunWith(RobolectricTestRunner.class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk=34,qualifiers="w411dp-h891dp-xxhdpi")
+public class TintShotsTest {
+  static int H=2340;
+  static long at(int h,int m){
+    Calendar cal=Calendar.getInstance(java.util.TimeZone.getTimeZone("Africa/Cairo"));
+    cal.set(Calendar.HOUR_OF_DAY,h);cal.set(Calendar.MINUTE,m);cal.set(Calendar.SECOND,0);cal.set(Calendar.MILLISECOND,0);
+    return cal.getTimeInMillis();
+  }
+  void shot(String name,String theme,int h,int m) throws Exception{
+    new File("/tmp/shots").mkdirs();
+    Context c=org.robolectric.RuntimeEnvironment.getApplication();
+    c.getSharedPreferences("sali",0).edit().clear().commit();
+    c.getSharedPreferences("sali",0).edit().putString("theme",theme).putString("scene","auto")
+      .putString("lang","ar").putBoolean("loc_asked",true).putBoolean("auto_loc",false).commit();
+    Engine.testNow=at(h,m);
+    try{
+      Activity a=Robolectric.buildActivity(MainActivity.class).create().start().resume().visible().get();
+      ((MainActivity)a).showTab(0);
+      org.robolectric.shadows.ShadowLooper.idleMainLooper();
+      View v=a.getWindow().getDecorView();int w=a.getResources().getDisplayMetrics().widthPixels;
+      v.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(H,View.MeasureSpec.EXACTLY));
+      v.layout(0,0,w,H);
+      Bitmap b=Bitmap.createBitmap(w,H,Bitmap.Config.ARGB_8888);v.draw(new Canvas(b));
+      try(FileOutputStream o=new FileOutputStream("/tmp/shots/"+name+".png")){b.compress(Bitmap.CompressFormat.PNG,100,o);}
+    } finally { Engine.testNow=0; }
+  }
+  void shotTab(String name,String theme,int h,int m,int tab) throws Exception{
+    new File("/tmp/shots").mkdirs();
+    Context c=org.robolectric.RuntimeEnvironment.getApplication();
+    c.getSharedPreferences("sali",0).edit().clear().commit();
+    c.getSharedPreferences("sali",0).edit().putString("theme",theme).putString("scene","auto")
+      .putString("lang","ar").putBoolean("loc_asked",true).putBoolean("auto_loc",false).commit();
+    Engine.testNow=at(h,m);
+    try{
+      Activity a=Robolectric.buildActivity(MainActivity.class).create().start().resume().visible().get();
+      ((MainActivity)a).showTab(tab);
+      org.robolectric.shadows.ShadowLooper.idleMainLooper();
+      View v=a.getWindow().getDecorView();int w=a.getResources().getDisplayMetrics().widthPixels;
+      v.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(H,View.MeasureSpec.EXACTLY));
+      v.layout(0,0,w,H);
+      Bitmap b=Bitmap.createBitmap(w,H,Bitmap.Config.ARGB_8888);v.draw(new Canvas(b));
+      try(FileOutputStream o=new FileOutputStream("/tmp/shots/"+name+".png")){b.compress(Bitmap.CompressFormat.PNG,100,o);}
+    } finally { Engine.testNow=0; }
+  }
+  @Test public void settingsDarkNoon() throws Exception{shotTab("t_set_dark_noon","dark",12,0,2);}
+  @Test public void settingsDarkNight() throws Exception{shotTab("t_set_dark_night","dark",21,0,2);}
+  @Test public void settingsLightNoon() throws Exception{shotTab("t_set_light_noon","light",12,0,2);}
+  @Test public void settingsLightNight() throws Exception{shotTab("t_set_light_night","light",21,0,2);}
+  @Test public void qiblaDark() throws Exception{shotTab("t_qibla_dark","dark",17,45,1);}
+  @Test public void qiblaLight() throws Exception{shotTab("t_qibla_light","light",6,0,1);}
+  @Test public void darkDawn() throws Exception{shot("t_dark_dawn","dark",6,0);}
+  @Test public void darkNoon() throws Exception{shot("t_dark_noon","dark",12,0);}
+  @Test public void darkSunset() throws Exception{shot("t_dark_sunset","dark",17,45);}
+  @Test public void darkNight() throws Exception{shot("t_dark_night","dark",21,0);}
+  @Test public void lightDawn() throws Exception{shot("t_light_dawn","light",6,0);}
+  @Test public void lightNoon() throws Exception{shot("t_light_noon","light",12,0);}
+  @Test public void lightSunset() throws Exception{shot("t_light_sunset","light",17,45);}
+  @Test public void lightNight() throws Exception{shot("t_light_night","light",21,0);}
+}

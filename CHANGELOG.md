@@ -4,6 +4,13 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: each field counts 0 to 9, then rolls over and adds one to the field before it (1.9.9 → 2.0.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 2.2.3 — 2026-12-24
+
+- The page follows the hour. The sky's own tone, taken from the mosque scene, is blended into the page, the cards, the hairlines, the dialogs and the gold: dawn leans rose, noon leans cool, sunset leans warm, night settles back to the deep green. The shift is continuous through the day, never a switch at dawn or sunset, and the home screen refreshes it in place a few times an hour without being rebuilt.
+- Only the surfaces move. The text, the sub-text and the accent stay where they are, so every screen keeps its contrast at every hour: a test walks all 24 hours in both themes and holds the text above 4.5:1 on the page and on the card.
+- The prayer alert shows the time once. The notification carried the prayer time in its title and the system's own posting stamp beside it; the stamp is gone, so the time reads once. The same for the adhan's du'a notification and the receiver's fallback.
+- 244 tests.
+
 ## 2.2.2 — 2026-12-24
 
 - Text audit corrections. An-Nisa 103 now carries the shadda in «كِتَابًا مَّوْقُوتًا», and Al-Ankabut 45 keeps the dagger alef in «تَنْهَىٰ», both as the mushaf prints them. The other ten verses on the «آية اليوم» card were checked character by character and are unchanged.

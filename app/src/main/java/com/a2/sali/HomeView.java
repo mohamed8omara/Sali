@@ -182,6 +182,19 @@ public class HomeView {
     return sv;
   }
   TextView tvSun;View tvWxPlate;
+  long lastTint=0;
+  /** 2.2.3: repaints the page for the hour without rebuilding it: the surfaces move, the text does not. */
+  void retint(){
+    try{
+      U.retint(c,th);
+      sv.setBackground(Ornament.page(c,th));
+      repaint(sv);
+    }catch(Exception e){}
+  }
+  static void repaint(View v){
+    v.invalidate();
+    if(v instanceof ViewGroup){ViewGroup g=(ViewGroup)v;for(int i=0;i<g.getChildCount();i++)repaint(g.getChildAt(i));}
+  }
 
   FrameLayout roundBtn(int icon){
     FrameLayout f=new FrameLayout(c);
@@ -217,6 +230,10 @@ public class HomeView {
   }
   void tick(){
     if(!Engine.dayKey(c).equals(dk))recompute();
+    // 2.2.3: the page colour drifts with the hour. Re-checked a few times an hour, in place, so the screen
+    // follows the clock without being rebuilt; the shift between two checks is far too small to see.
+    long wall=System.currentTimeMillis();
+    if(wall-lastTint>4*60000L){lastTint=wall;retint();}
     long now=System.currentTimeMillis();int nx=Engine.nextIdx(today,now);long target,prev;
     if(nx<0){nx=0;target=tomorrow[0];prev=today[5];}
     else{target=today[nx];prev=nx==0?(yesterday!=null?yesterday[5]:today[0]-6*3600000L):today[nx-1];}

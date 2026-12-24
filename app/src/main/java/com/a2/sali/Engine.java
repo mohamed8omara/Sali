@@ -69,6 +69,9 @@ public class Engine {
   static long utcMidnight(int y,int m,int d){Calendar c=Calendar.getInstance(TimeZone.getTimeZone("UTC"));c.clear();c.set(y,m-1,d,0,0,0);return c.getTimeInMillis();}
   static double Date2jd(int y,int m,int d){return utcMidnight(y,m,d)/86400000.0+2440587.5+0.5;}
 
+  /** 2.2.3: the clock the drawing reads. Zero means the real one; a test sets it to hold a time of day. */
+  public static long testNow=0;
+  static long nowMs(){return testNow>0?testNow:System.currentTimeMillis();}
   static TimeZone tz(Context c){String id=Prefs.s(c,"tz","");return id.isEmpty()?TimeZone.getDefault():TimeZone.getTimeZone(id);}
   static double lat(Context c){return Prefs.dbl(c,"lat",30.0444);}
   static double lng(Context c){return Prefs.dbl(c,"lng",31.2357);}

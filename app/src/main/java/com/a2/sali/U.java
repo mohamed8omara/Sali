@@ -6,7 +6,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.*;
 import android.widget.*;
 public class U {
-  static class Th{int bg,card,text,sub,accent,accentHome,onAccent,line,h1,h2;boolean dark;float fs;int dlg;boolean flat;int gold,card2,edge;}
+  static class Th{int bg,card,text,sub,accent,accentHome,onAccent,line,h1,h2;boolean dark;float fs;int dlg;boolean flat;int gold,card2,edge;int[] base;}
   // ---- themes. To add one: an id in THEMES, a label in themeLabels(), a token array, and a line in tokens().
   static final String[] THEMES={"auto","light","dark","amoled","sand","slate"};
   static String[] themeLabels(Context c){
@@ -48,12 +48,53 @@ public class U {
     return Color.rgb((int)(Color.red(a)*(1-t)+Color.red(b)*t),(int)(Color.green(a)*(1-t)+Color.green(b)*t),(int)(Color.blue(a)*(1-t)+Color.blue(b)*t));
   }
   static int alpha(int col,int a){return (col&0x00FFFFFF)|(a<<24);}
+  /** 2.2.3: recomputes the page colours for the hour into an existing token set, so a screen that is
+   *  already built can follow the clock without being rebuilt. */
+  static void retint(Context c,Th t){
+    if(t==null||t.base==null)return;
+    int[] k=t.base;int gold0=t.dark?0xFFD4AF37:0xFFA9821F;
+    int[] sky=Scene.tintNow(c);
+    if(t.dark){
+      int deep=mixc(sky[0],0xFF000000,0.62f);
+      t.bg=mixc(k[0],deep,0.42f);t.card=mixc(k[1],deep,0.30f);
+      t.line=mixc(k[6],deep,0.20f);t.dlg=mixc(k[7],deep,0.26f);
+      t.gold=mixc(gold0,sky[1],0.16f);
+    }else{
+      int pastel=mixc(sky[0],0xFFFFFFFF,0.86f);
+      t.bg=mixc(k[0],pastel,0.60f);t.card=mixc(k[1],pastel,0.45f);
+      t.line=mixc(k[6],pastel,0.40f);t.dlg=mixc(k[7],pastel,0.45f);
+      t.gold=mixc(gold0,sky[1],0.12f);
+    }
+    t.card2=t.dark?mixc(t.card,0xFFFFFFFF,0.055f):t.card;
+    t.edge=t.dark?alpha(t.gold,0x66):alpha(t.gold,0x59);
+  }
   static Th th(Context c){
     String id=theme(c);int[] k=tokens(id);Th t=new Th();
     t.dark=!(id.equals("light")||id.equals("sand"));t.flat=true;
-    t.bg=k[0];t.card=k[1];t.text=k[2];t.sub=k[3];t.accent=k[4];t.onAccent=k[5];t.line=k[6];t.dlg=k[7];
+    t.bg=k[0];t.card=k[1];t.text=k[2];t.sub=k[3];t.accent=k[4];t.onAccent=k[5];t.line=k[6];t.dlg=k[7];t.base=k;
     t.accentHome=accentPick(c,t.dark);t.h1=t.accentHome;t.h2=k[4];
     t.gold=t.dark?0xFFD4AF37:0xFFA9821F;
+    // 2.2.3: the page follows the hour the way the mosque scene does. The sky's own tone is blended in
+    // softly and continuously, so the surface drifts through the day instead of jumping at dawn and sunset,
+    // and only the surfaces move: the text and the sub-text keep their contrast.
+    int[] sky=Scene.tintNow(c);
+    if(t.dark){
+      // the sky's hue, not its brightness: a bright noon sky would lift the page and take the header's
+      // contrast with it, so the tone is deepened first and only then blended in
+      int deep=mixc(sky[0],0xFF000000,0.62f);
+      t.bg=mixc(k[0],deep,0.42f);
+      t.card=mixc(k[1],deep,0.30f);
+      t.line=mixc(k[6],deep,0.20f);
+      t.dlg=mixc(k[7],deep,0.26f);
+      t.gold=mixc(t.gold,sky[1],0.16f);
+    }else{
+      int pastel=mixc(sky[0],0xFFFFFFFF,0.86f);
+      t.bg=mixc(k[0],pastel,0.60f);
+      t.card=mixc(k[1],pastel,0.45f);
+      t.line=mixc(k[6],pastel,0.40f);
+      t.dlg=mixc(k[7],pastel,0.45f);
+      t.gold=mixc(t.gold,sky[1],0.12f);
+    }
     t.card2=t.dark?mixc(t.card,0xFFFFFFFF,0.055f):mixc(t.card,0xFFFFFFFF,0f);
     t.edge=t.dark?alpha(t.gold,0x66):alpha(t.gold,0x59);
     String f=Prefs.s(c,"font","1");t.fs=f.equals("0.9")?0.9f:f.equals("1.15")?1.15f:f.equals("1.3")?1.3f:1f;

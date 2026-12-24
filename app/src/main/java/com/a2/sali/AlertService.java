@@ -63,6 +63,9 @@ public class AlertService extends Service {
     PendingIntent stop=stopPI(idx,duaAt);
     Notification.Builder nb=Build.VERSION.SDK_INT>=26?new Notification.Builder(c,sal?SAL_CH:CH):new Notification.Builder(c);
     nb.setSmallIcon(sal?R.drawable.ic_stat_pbuh:R.drawable.ic_notif).setContentTitle(title).setContentText(text).setContentIntent(open).setCategory(Notification.CATEGORY_ALARM).setAutoCancel(true).setDeleteIntent(stop)
+      // 2.2.3: the title already carries the prayer time, so the system stamp beside it made the time read
+      // twice. The alert belongs to the prayer time, not to the moment it was posted.
+      .setShowWhen(false)
       .addAction(new Notification.Action.Builder(null,Prefs.t(c,"إيقاف","Stop"),stop).build());
     // the hadith sits on the second body line and shows with the alert, not only after expanding it
     if(type==Scheduler.ADHAN){String hl=Hadith.line(c,idx);if(!hl.isEmpty())nb.setStyle(new Notification.BigTextStyle().bigText(text+"\n"+hl));}
@@ -132,7 +135,7 @@ public class AlertService extends Service {
       PendingIntent open=PendingIntent.getActivity(this,1,new Intent(this,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
       PendingIntent stop=stopPI(sidx,-1);
       Notification.Builder nb=Build.VERSION.SDK_INT>=26?new Notification.Builder(this,CH):new Notification.Builder(this);
-      nb.setSmallIcon(R.drawable.ic_notif).setContentTitle(tt[0]).setContentText(tt[1]).setContentIntent(open).setCategory(Notification.CATEGORY_ALARM).setAutoCancel(true).setDeleteIntent(stop)
+      nb.setSmallIcon(R.drawable.ic_notif).setContentTitle(tt[0]).setContentText(tt[1]).setContentIntent(open).setCategory(Notification.CATEGORY_ALARM).setAutoCancel(true).setDeleteIntent(stop).setShowWhen(false)
         .addAction(new Notification.Action.Builder(null,Prefs.t(this,"إيقاف","Stop"),stop).build());
       curNotif=nb.build();
       if(Build.VERSION.SDK_INT>=29)startForeground(NID,curNotif,android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);else startForeground(NID,curNotif);

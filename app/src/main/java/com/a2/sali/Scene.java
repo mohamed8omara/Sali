@@ -17,8 +17,28 @@ public class Scene {
   static int phaseNow(android.content.Context c){
     String m=Prefs.s(c,"scene","auto");
     switch(m){case "dawn":return 0;case "day":return 1;case "sunset":return 2;case "night":return 3;}
-    long now=System.currentTimeMillis();long[] t=Engine.day(c,0);
+    long now=Engine.nowMs();long[] t=Engine.day(c,0);
     if(now<t[0])return 3;if(now<t[1])return 0;if(now<t[3])return 1;if(now<t[4]+20*60000L)return 2;return 3;
+  }
+  /** 2.2.3: where the day stands between the four scenes, as a position 0 dawn, 1 day, 2 sunset, 3 night.
+   *  The page tint reads this instead of the discrete phase, so its colour drifts with the hour. */
+  static float phasePos(android.content.Context c){
+    java.util.Calendar cal=java.util.Calendar.getInstance(Engine.tz(c));
+    cal.setTimeInMillis(Engine.nowMs());
+    int m=cal.get(java.util.Calendar.HOUR_OF_DAY)*60+cal.get(java.util.Calendar.MINUTE);
+    if(m<240)return 3f;                        // deep night
+    if(m<330)return 3f+(m-240)/90f;            // night melting into dawn
+    if(m<480)return (m-330)/150f;              // dawn into day
+    if(m<1020)return 1f;                       // day
+    if(m<1170)return 1f+(m-1020)/150f;         // day into sunset
+    if(m<1200)return 2f+(m-1170)/30f;          // sunset into night
+    return 3f;
+  }
+  /** The sky's tone at this minute: the two neighbouring scenes blended, never a switch. */
+  static int[] tintNow(android.content.Context c){
+    float p=phasePos(c);int a=(int)Math.floor(p)%4,b=(a+1)%4;float f=p-(float)Math.floor(p);
+    P x=pal(a),y=pal(b);
+    return new int[]{mix(x.top,y.top,f),mix(x.glow,y.glow,f),mix(x.ground,y.ground,f)};
   }
   static java.util.HashMap<String,Bitmap> cache=new java.util.HashMap<>();
   static Bitmap get(int w,int h,int ph){String k=w+"x"+h+"_"+ph;Bitmap b=cache.get(k);if(b==null){cache.clear();b=render(w,h,ph);cache.put(k,b);}return b;}
