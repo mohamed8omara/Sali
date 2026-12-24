@@ -2,7 +2,20 @@
 
 Notable changes to صَلِّ | SALI. Newest first.
 
-The version scheme: the patch number runs from 0 to 10, then the minor goes up (1.9.10 → 1.10.0, 1.10.10 → 1.11.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
+The version scheme: each field counts 0 to 9, then rolls over and adds one to the field before it (1.9.9 → 2.0.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
+
+## 2.2.1 — 2026-12-24
+
+- «تطبيق هذه الإعدادات على كل الصلوات» now copies only what is actually set on that prayer. Every key he never touched stays unset on the others, so they keep their own defaults: volume 80, the default adhan, the «جديد» pre-alert sound, no silent mode. Before this, applying from a prayer he had not customised wrote a blank sound, volume 0 and repetition 0 to the rest.
+- Update download: a file that fails the check after it lands (truncated, or signed with another key) is deleted and reported as a failed download. It used to be recorded and handed to the installer anyway.
+- Backup and restore: the exported file keeps each value's real type, so a stored timestamp no longer breaks the restore. An older backup that saved a number as text still restores instead of failing whole.
+- Widget: with sunrise hidden, the live countdown now counts to the next prayer, the same one the artwork shows, instead of counting to sunrise under a label that named the prayer after it.
+- The «رملي» theme answers as a light theme when the app asks, so it gets the light drawing decisions it was missing.
+- The date line on the home screen takes a normal line height; it was being given a dp value where a multiplier belongs.
+- The Hijri date's Maghrib rule reads as off by default everywhere, matching the migration and the switch in Settings; a read before the first refresh used to turn it on by itself.
+- Adhan download: a leftover partial file that the server refuses with 416 is discarded and fetched once from the start, instead of failing on every retry.
+- The launch window is the app's own dark page colour instead of pure black.
+- 222 tests.
 
 ## 2.2.0 — 2026-12-21
 

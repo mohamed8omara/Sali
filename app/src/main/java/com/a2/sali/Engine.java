@@ -109,7 +109,7 @@ public class Engine {
   /** Millis used for the Hijri date: the Hijri day starts at Maghrib, so after today's Maghrib it is already tomorrow's date (switch "hijri_maghrib", default on). */
   static long hijriMillis(Context c){
     long now=System.currentTimeMillis();long ms=now+Prefs.i(c,"hijri_off",0)*86400000L;
-    try{if(Prefs.b(c,"hijri_maghrib",true)){long[] t=day(c,0);if(t!=null&&t.length>4&&now>=t[4])ms+=86400000L;}}catch(Exception e){}
+    try{if(Prefs.b(c,"hijri_maghrib",false)){long[] t=day(c,0);if(t!=null&&t.length>4&&now>=t[4])ms+=86400000L;}}catch(Exception e){}
     return ms;
   }
   /** {day, month(1-12), year}: the official Dar al-Ifta date when we have it, else the local Umm al-Qura calculation. */

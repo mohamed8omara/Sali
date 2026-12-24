@@ -18,21 +18,42 @@ public class Prefs {
   static void migrate(Context c){
     if(!b(c,"mig_110",false))sp(c).edit().putBoolean("hijri_maghrib",false).putBoolean("mig_110",true).apply();
   }
+  /** 2.2.1: copies one key as it stands, and copies "never set" as "never set" so the target keeps its own
+   *  default. «تطبيق على كل الصلوات» used to write the reader's fallback (0 for volume, "" for the sound),
+   *  which muted the other prayers and moved them off their default adhan. */
+  static void copy(Context c,String from,String to){
+    SharedPreferences p=sp(c);
+    if(!p.contains(from)){p.edit().remove(to).apply();return;}
+    Object v=p.getAll().get(from);
+    SharedPreferences.Editor e=p.edit();
+    if(v instanceof Boolean)e.putBoolean(to,(Boolean)v);
+    else if(v instanceof Integer)e.putInt(to,(Integer)v);
+    else if(v instanceof Long)e.putLong(to,(Long)v);
+    else e.putString(to,String.valueOf(v));
+    e.apply();
+  }
   static boolean ar(Context c){return !"en".equals(s(c,"lang","ar"));}
   static String t(Context c,String ar,String en){return ar(c)?ar:en;}
   static String export(Context c){
     try{JSONObject o=new JSONObject();
       for(Map.Entry<String,?> e:sp(c).getAll().entrySet()){
-        String k=e.getKey();if(k.startsWith("done_")||k.startsWith("salc_")||k.startsWith("wx_")||k.equals("last_key")||k.startsWith("dnd_prev"))continue;
+        String k=e.getKey();if(k.startsWith("done_")||k.startsWith("salc_")||k.startsWith("wx_")||k.startsWith("upd_")||k.equals("last_key")||k.startsWith("dnd_prev"))continue;
         Object v=e.getValue();JSONObject x=new JSONObject();
-        x.put("t",v instanceof Boolean?"b":v instanceof Integer?"i":"s");x.put("v",v);o.put(k,x);}
+        // 2.2.1: a Long used to be written as a string and broke the restore; it now keeps its own type.
+        x.put("t",v instanceof Boolean?"b":v instanceof Integer?"i":v instanceof Long?"l":v instanceof Float?"f":"s");x.put("v",v);o.put(k,x);}
       return o.toString(2);}catch(Exception ex){return "{}";}
   }
   static boolean importJson(Context c,String js){
     try{JSONObject o=new JSONObject(js);SharedPreferences.Editor e=sp(c).edit();
       Iterator<String> it=o.keys();
       while(it.hasNext()){String k=it.next();JSONObject x=o.getJSONObject(k);String t=x.getString("t");
-        if(t.equals("b"))e.putBoolean(k,x.getBoolean("v"));else if(t.equals("i"))e.putInt(k,x.getInt("v"));else e.putString(k,x.getString("v"));}
+        Object v=x.opt("v");
+        // 2.2.1: reads the type it was written with, and still restores an older backup that stored a number
+        // as a string, instead of throwing and losing the whole restore.
+        if(t.equals("b"))e.putBoolean(k,v instanceof Boolean?(Boolean)v:Boolean.parseBoolean(String.valueOf(v)));
+        else if(t.equals("i"))e.putInt(k,v instanceof Number?((Number)v).intValue():Integer.parseInt(String.valueOf(v)));
+        else if(t.equals("l")||t.equals("f"))e.putLong(k,v instanceof Number?((Number)v).longValue():Long.parseLong(String.valueOf(v)));
+        else e.putString(k,v==null?"":String.valueOf(v));}
       e.apply();return true;}catch(Exception ex){return false;}
   }
   static void reset(Context c){

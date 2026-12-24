@@ -31,7 +31,8 @@ public class U {
   static final int[] T_SAND ={0xFFF7F3EA,0xFFFFFFFF,0xFF1C2126,0xFF6E767E,0xFF9A6A12,0xFFFFFFFF,0xFFE8E1D2,0xFFFFFFFF};
   static final int[] T_SLATE={0xFF171B20,0xFF232A32,0xFFF3EFE6,0xFF9AA3AD,0xFFD9A441,0xFF241B08,0xFF313A44,0xFF232A32};
   static int[] tokens(String id){return id.equals("light")?T_LIGHT:id.equals("amoled")?T_AMOLED:id.equals("sand")?T_SAND:id.equals("slate")?T_SLATE:T_DARK;}
-  static boolean isDark(Context c){return !theme(c).equals("light");}
+  /** 2.2.1: "sand" is a light theme too; it used to answer dark and got dark-only drawing decisions. */
+  static boolean isDark(Context c){String t=theme(c);return !(t.equals("light")||t.equals("sand"));}
   /** The accent the user picked, for the home screen and the widgets, which keep his own colours. */
   static int accentPick(Context c,boolean dark){
     switch(Prefs.s(c,"accent","green")){

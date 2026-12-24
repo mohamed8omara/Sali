@@ -217,7 +217,7 @@ public class Updater {
     card.set(0);
     dlg.show();
     new Thread(()->{
-      HttpURLConnection h=null;boolean ok=false;
+      HttpURLConnection h=null;boolean ok=false;final boolean[] bad=new boolean[1];
       try{
         h=(HttpURLConnection)new URL(r.url).openConnection();
         h.setConnectTimeout(10000);h.setReadTimeout(20000);
@@ -238,17 +238,21 @@ public class Updater {
           }
           fo.close();in.close();
           if(tmp.length()>1000000&&tmp.renameTo(out)){
-            ok=true;
-            boolean saved=false;
-            if(verified(c,out,r.code))saved=publishToDownloads(c,out,r.asset); // only a real, signed APK is copied out
-            remember(c,r.code,out,r.asset,saved);
+            // 2.2.1: a truncated file or one signed with another key is deleted and the download is reported
+            // as failed. Before this, the file was recorded and handed to the installer regardless.
+            if(!verified(c,out,r.code)){bad[0]=true;out.delete();}
+            else{ok=true;
+              boolean saved=publishToDownloads(c,out,r.asset); // only a real, signed APK is copied out
+              remember(c,r.code,out,r.asset,saved);}
           }else tmp.delete();
         }
       }catch(Exception e){}finally{if(h!=null)h.disconnect();}
       final boolean fok=ok;
       act.runOnUiThread(()->{
         try{
-          if(!fok){card.failed();msg(act,Prefs.t(c,"التنزيل ما كملش. جرّب تاني.","The download did not finish. Try again."));dlg.dismiss();return;}
+          if(!fok){card.failed();
+            msg(act,bad[0]?Prefs.t(c,"الملف نزل بس مش سليم (تالف أو توقيعه مختلف)، واتمسح. جرّب تاني.","The file downloaded but is not valid (corrupt or signed differently), so it was deleted. Try again.")
+              :Prefs.t(c,"التنزيل ما كملش. جرّب تاني.","The download did not finish. Try again."));dlg.dismiss();return;}
           card.done(); // the card says 100% and that the file is ready, then the installer opens
           new Handler(Looper.getMainLooper()).postDelayed(()->{try{dlg.dismiss();}catch(Exception e){}install(act);},650);
         }catch(Exception e){try{dlg.dismiss();}catch(Exception e2){}}

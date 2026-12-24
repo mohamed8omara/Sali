@@ -79,6 +79,9 @@ public class AdhanDL {
     cn.setRequestProperty("User-Agent","SALI (Android)");
     if(have>0)cn.setRequestProperty("Range","bytes="+have+"-");
     int code=cn.getResponseCode();
+    // 2.2.1: a leftover .part that is not a prefix of the remote file (the file changed, or it is already
+    // complete) answers 416 forever. Throw the partial away and fetch once from the beginning.
+    if(code==416&&have>0){cn.disconnect();part.delete();http(url,part,p);return;}
     if(code!=200&&code!=206){cn.disconnect();throw new IOException("HTTP "+code);}
     if(code==200)have=0; // the server ignored the range: start from the beginning
     long total=cn.getContentLengthLong()+(code==206?have:0);

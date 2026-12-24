@@ -101,7 +101,7 @@ public class HomeView {
     tvTitle.setPadding(0,U.dp(c,3),0,0);content.addView(tvTitle);
     // 1.12.0: the date sits on the ghosted band, so it takes a colour that reads there in both themes
     tvDate=U.tv(c,th,"",13,th.dark?0xFFEDE7D4:0xFF3D4E44,false);
-    tvDate.setPadding(0,U.dp(c,9),0,U.dp(c,3));tvDate.setLineSpacing(0,U.dp(c,1.6f));tvDate.setSingleLine(false);
+    tvDate.setPadding(0,U.dp(c,9),0,U.dp(c,3));tvDate.setLineSpacing(0,1.15f); // 2.2.1: this argument is a line-height multiplier, not dptvDate.setSingleLine(false);
     content.addView(tvDate,new LinearLayout.LayoutParams(-1,-2));
     content.addView(new Ornament.Rule(c,th),new LinearLayout.LayoutParams(-1,-2));
     hero.addView(content,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));

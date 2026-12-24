@@ -330,13 +330,12 @@ public class SettingsView {
     if(!Scheduler.duaOn(c,i))
       num(s,T("تنبيه أذكار بعد الصلاة (0 = بدون)","Post-prayer dhikr alert (0 = off)"),"af_"+i,0,0,180,T("دقيقة","min"));
     action(s,T("تطبيق هذه الإعدادات على كل الصلوات","Apply these settings to all prayers"),null,()->{
+      // 2.2.1: every key moves with the value it really has, and a key he never set stays unset on the
+      // others too, so their own defaults (volume 80, the default adhan, the "new" pre-alert sound) hold.
       for(int j:Scheduler.FIVE){if(j==i)continue;
-        for(String kx:new String[]{"en_","at_","vib_","silent_","dnd_on_"})Prefs.put(c,kx+j,Prefs.b(c,kx+i,kx.equals("silent_")));
-        for(String kx:new String[]{"pa_","af_","rep_","dnd_min_","dua_delay_","vol_"})Prefs.put(c,kx+j,Prefs.i(c,kx+i,0));
-        for(String kx:new String[]{"presnd_","dua_after_","snd_","cust_"})Prefs.put(c,kx+j,Prefs.s(c,kx+i,""));
-        Prefs.put(c,"pre_"+j,Prefs.i(c,"pre_"+i,15));
-        Prefs.put(c,"dnd_calls_"+j,Prefs.b(c,"dnd_calls_"+i,true));
-        Prefs.put(c,"dur_"+j,Prefs.i(c,"dur_"+i,300));}
+        for(String kx:new String[]{"en_","at_","vib_","silent_","dnd_on_","pa_","af_","rep_","dnd_min_",
+            "dua_delay_","vol_","presnd_","dua_after_","snd_","cust_","pre_","dnd_calls_","dur_"})
+          Prefs.copy(c,kx+i,kx+j);}
       Toast.makeText(c,T("تم التطبيق","Applied"),Toast.LENGTH_SHORT).show();changed();});
   }
   /** Before-prayer alert: the presets plus one «مخصصة» entry that asks for the minutes in the same sheet. */

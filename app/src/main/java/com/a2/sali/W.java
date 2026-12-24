@@ -47,6 +47,9 @@ public class W {
     if(on){
       long now=System.currentTimeMillis();long[] t=Engine.day(c,0);int nx=Engine.nextIdx(t,now);
       long target=nx<0?Engine.day(c,1)[0]:t[nx];
+      // 2.2.1: with sunrise hidden the drawing already moved on to the next prayer; the live Chronometer
+      // used to keep counting to sunrise, so the label said Dhuhr while the timer ran to sunrise.
+      if(nx==1&&!WidgetArt.gb(c,k,"sr",true)){nx=2;target=t[2];}
       int i=nx<0?0:nx;
       boolean ar=Prefs.ar(c),withLabel=k==0||k==2||k==3; // the small and tall widgets show the timer alone
       v.setViewVisibility(R.id.cdlbl,withLabel?View.VISIBLE:View.GONE);
