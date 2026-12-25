@@ -378,7 +378,8 @@ public class HomeView {
         TextView chip=U.tv(c,th,Prefs.t(c,"القادمة","Next"),10,0xFF0B3D2E,true);
         chip.setBackground(U.round(0xFFFFF8E2,20,c));chip.setPadding(U.dp(c,7),U.dp(c,2),U.dp(c,7),U.dp(c,2));
         LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(-2,-2);cl.setMarginStart(U.dp(c,10));cl.setMarginEnd(U.dp(c,2));row.addView(chip,cl);
-      }else if(past){
+      }else if(past&&!sun){
+        // 2.2.6: sunrise carries no tick either: it is not a prayer and has no alert to have passed
         LinearLayout.LayoutParams ck=new LinearLayout.LayoutParams(-2,-2);ck.setMarginStart(U.dp(c,8));
         row.addView(new Icons.V(c,Icons.CHECK,15,U.alpha(th.gold,0xCC),U.alpha(th.gold,0xCC)),ck);
       }else{
