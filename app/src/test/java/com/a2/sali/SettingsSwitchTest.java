@@ -22,7 +22,7 @@ public class SettingsSwitchTest {
   }
   int pixelAt(SettingsView.Sw sw,int xDp,int yDp){
     Context c=RuntimeEnvironment.getApplication();
-    sw.measure(MeasureSpec.makeMeasureSpec(U.dp(c,52),MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(U.dp(c,32),MeasureSpec.EXACTLY));
+    sw.measure(MeasureSpec.makeMeasureSpec(U.dp(c,46),MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(U.dp(c,28),MeasureSpec.EXACTLY));
     sw.layout(0,0,sw.getMeasuredWidth(),sw.getMeasuredHeight());
     Bitmap b=Bitmap.createBitmap(sw.getWidth(),sw.getHeight(),Bitmap.Config.ARGB_8888);
     sw.draw(new Canvas(b));
@@ -39,11 +39,12 @@ public class SettingsSwitchTest {
   @Test public void onTrackPaintsTheExactAccent(){
     Context c=RuntimeEnvironment.getApplication();
     SettingsView.Sw on=new SettingsView.Sw(c,true,0xFF1E88FF,0xFF39393D,0xFFFFFFFF,false);
-    assertEquals("on track is the solid accent, not an alpha blend",0xFF1E88FF,pixelAt(on,10,16));
+    // 2.2.6: the switch is 46x28 now, so the samples sit at the knob centres and on the bare track
+    assertEquals("on track is the solid accent, not an alpha blend",0xFF1E88FF,pixelAt(on,9,14));
     SettingsView.Sw off=new SettingsView.Sw(c,false,0xFF1E88FF,0xFF39393D,0xFFFFFFFF,false);
-    assertEquals("off track is grey",0xFF39393D,pixelAt(off,44,16));
-    assertEquals("off knob is white",0xFFFFFFFF,pixelAt(off,14,16));
-    assertEquals("on knob is white",0xFFFFFFFF,pixelAt(on,44,16));
+    assertEquals("off track is grey",0xFF39393D,pixelAt(off,34,14));
+    assertEquals("off knob is white",0xFFFFFFFF,pixelAt(off,12,14));
+    assertEquals("on knob is white",0xFFFFFFFF,pixelAt(on,34,14));
   }
   @Test public void everySettingsSwitchIsTheAppDrawnOne(){
     SettingsView.page=0;SettingsView.prayerPage=-1;SettingsView.scrollY=0;

@@ -122,7 +122,7 @@ public class SettingsView {
   static class Sw extends View{
     boolean on;int onCol,offCol,knob;boolean rtl;Runnable act;
     Sw(Context c,boolean on,int onCol,int offCol,int knob,boolean rtl){super(c);this.on=on;this.onCol=onCol;this.offCol=offCol;this.knob=knob;this.rtl=rtl;setClickable(true);setFocusable(true);}
-    @Override protected void onMeasure(int w,int h){setMeasuredDimension(U.dp(getContext(),52),U.dp(getContext(),32));}
+    @Override protected void onMeasure(int w,int h){setMeasuredDimension(U.dp(getContext(),46),U.dp(getContext(),28));}
     @Override protected void onDraw(android.graphics.Canvas cv){
       float w=getWidth(),h=getHeight(),r=h/2f,pad=U.dp(getContext(),2);
       android.graphics.Paint p=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);

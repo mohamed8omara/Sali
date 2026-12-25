@@ -79,9 +79,8 @@ public class HomeView {
     // header: location chip, wordmark, mode and alerts
     FrameLayout hdr=new FrameLayout(c);
     LinearLayout chip=U.row(c);
-    GradientDrawable cg=new GradientDrawable();cg.setCornerRadius(U.dp(c,30));
-    cg.setColor(th.dark?0x1FFFFFFF:0x0D000000);cg.setStroke(Math.max(1,U.dp(c,1)),U.alpha(th.gold,th.dark?0x66:0x55));
-    chip.setBackground(cg);chip.setPadding(U.dp(c,10),U.dp(c,7),U.dp(c,12),U.dp(c,7));
+    chip.setBackground(pillBg(false));chip.setPadding(U.dp(c,10),U.dp(c,5),U.dp(c,12),U.dp(c,5));
+    chip.setMinimumHeight(btnH());
     chip.addView(new Icons.V(c,Icons.PIN,14,th.gold,th.gold));
     tvCity=U.tv(c,th,"",12,th.text,true);tvCity.setPadding(U.dp(c,5),0,0,0);tvCity.setMaxWidth(U.dp(c,96));tvCity.setSingleLine(true);tvCity.setEllipsize(android.text.TextUtils.TruncateAt.END);
     chip.addView(tvCity);
@@ -219,16 +218,19 @@ public class HomeView {
     v.setIncludeFontPadding(false);v.setSingleLine(true);return v;}
   LinearLayout tile(String label,TextView val){
     LinearLayout t=U.col(c);t.setGravity(Gravity.CENTER);
-    GradientDrawable g=new GradientDrawable();g.setCornerRadius(U.dp(c,14));
-    g.setColor(U.alpha(0xFFFFFF,th.dark?0x10:0x55));
-    g.setStroke(Math.max(1,U.dp(c,1)),U.alpha(th.gold,th.dark?0x44:0x66));
-    t.setBackground(g);t.setPadding(U.dp(c,6),U.dp(c,7),U.dp(c,6),U.dp(c,7));
+    t.setBackground(pillBg(false));t.setPadding(U.dp(c,8),U.dp(c,6),U.dp(c,8),U.dp(c,6));
     TextView l=U.tv(c,th,label,10,inkSub,false);l.setGravity(Gravity.CENTER);l.setIncludeFontPadding(false);
     l.setSingleLine(true);t.addView(l);
     val.setPadding(0,U.dp(c,3),0,0);t.addView(val);val.setTag(l);
     return t;
   }
   void openPrayer(int i){SettingsView.page=-1;SettingsView.prayerPage=i;SettingsView.adhanPage=-1;SettingsView.scrollY=0;act.showTab(2);}
+  /** 2.2.6: the same four states as a symbol, so the chip reads at a glance. */
+  int alertIcon(int i){
+    if(!Prefs.b(c,"en_"+i,true))return Icons.MUTE;
+    if(Prefs.b(c,"silent_"+i,false))return Icons.VIB;
+    return Prefs.b(c,"vib_"+i,true)?Icons.SOUND_VIB:Icons.SOUND;
+  }
   /** 2.2.6: the kind of alert a prayer is set to, in his four states. */
   String alertKind(android.content.Context cc,int i){
     boolean sil=Prefs.b(cc,"silent_"+i,false),vib=Prefs.b(cc,"vib_"+i,true);
@@ -287,13 +289,39 @@ public class HomeView {
     if(v instanceof ViewGroup){ViewGroup g=(ViewGroup)v;for(int i=0;i<g.getChildCount();i++)repaint(g.getChildAt(i));}
   }
 
+  // ---- 2.2.6: one family for every control on this screen. Chips, the sunrise note, the tiles and the
+  // header buttons share one corner radius, one height, one padding, one type size and one pair of
+  // states, so nothing looks like it came from another app.
+  static final int CR=14;            // corner radius, dp
+  int pillH(){return U.dp(c,28);}    // small controls
+  int btnH(){return U.dp(c,34);}     // header buttons and the location chip
+  /** The two states of the family: a quiet surface, or the gold one for something that is on. */
+  GradientDrawable pillBg(boolean on){
+    GradientDrawable g=new GradientDrawable();g.setCornerRadius(U.dp(c,CR));
+    g.setColor(on?U.alpha(th.gold,0x2E):(th.dark?0x1FFFFFFF:0x0D000000));
+    g.setStroke(Math.max(1,U.dp(c,1)),U.alpha(th.gold,on?0x77:(th.dark?0x66:0x55)));
+    return g;
+  }
+  /** Same family, sitting on the gold row: the surface is the card's own ink instead of the theme gold. */
+  GradientDrawable pillBgOnGold(boolean on){
+    GradientDrawable g=new GradientDrawable();g.setCornerRadius(U.dp(c,CR));
+    g.setColor(U.alpha(0xFF0B2A20,on?0x22:0x14));
+    g.setStroke(Math.max(1,U.dp(c,1)),U.alpha(0xFF0B2A20,on?0x55:0x33));
+    return g;
+  }
+  TextView pill(String text,boolean on,boolean onGold){
+    TextView v=U.tv(c,th,text,10,onGold?0xFF0B2A20:(on?th.gold:th.sub),true);
+    v.setGravity(Gravity.CENTER);v.setIncludeFontPadding(false);v.setSingleLine(true);
+    v.setMinHeight(pillH());v.setPadding(U.dp(c,10),U.dp(c,3),U.dp(c,10),U.dp(c,3));
+    v.setBackground(onGold?pillBgOnGold(on):pillBg(on));
+    if(!on&&!onGold)v.setAlpha(0.6f);
+    return v;
+  }
   FrameLayout roundBtn(int icon){
     FrameLayout f=new FrameLayout(c);
-    GradientDrawable g=new GradientDrawable();g.setShape(GradientDrawable.OVAL);
-    g.setColor(th.dark?0x1FFFFFFF:0x0D000000);g.setStroke(Math.max(1,U.dp(c,1)),U.alpha(th.gold,th.dark?0x66:0x55));
-    f.setBackground(g);
+    f.setBackground(pillBg(false));
     f.addView(new Icons.V(c,icon,18,th.gold,th.gold),new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));
-    f.setLayoutParams(new LinearLayout.LayoutParams(U.dp(c,38),U.dp(c,38)));
+    f.setLayoutParams(new LinearLayout.LayoutParams(btnH(),btnH()));
     return f;
   }
 
@@ -375,8 +403,7 @@ public class HomeView {
       row.addView(tx,new LinearLayout.LayoutParams(0,-2,1));
       TextView tm=U.tv(c,th,Engine.fmt(c,today[i]),13,fg,true);tm.setTextDirection(View.TEXT_DIRECTION_LTR);tm.setMinWidth(U.dp(c,46));tm.setGravity(ar?Gravity.LEFT:Gravity.RIGHT);row.addView(tm);
       if(nxt){
-        TextView chip=U.tv(c,th,Prefs.t(c,"القادمة","Next"),10,0xFF0B3D2E,true);
-        chip.setBackground(U.round(0xFFFFF8E2,20,c));chip.setPadding(U.dp(c,7),U.dp(c,2),U.dp(c,7),U.dp(c,2));
+        TextView chip=pill(Prefs.t(c,"القادمة","Next"),true,true);
         LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(-2,-2);cl.setMarginStart(U.dp(c,10));cl.setMarginEnd(U.dp(c,2));row.addView(chip,cl);
       }else if(past&&!sun){
         // 2.2.6: sunrise carries no tick either: it is not a prayer and has no alert to have passed
@@ -391,9 +418,7 @@ public class HomeView {
       // opens that prayer's own page.
       if(sun){
         // sunrise is not a prayer and has no adhan: it carries a plain note instead of the two controls
-        TextView no=U.tv(c,th,Prefs.t(c,"بلا أذان","No adhan"),10,fgSub,false);
-        no.setBackground(U.round(U.alpha(th.text,th.dark?0x10:0x14),14,c));
-        no.setPadding(U.dp(c,8),U.dp(c,4),U.dp(c,8),U.dp(c,4));
+        TextView no=pill(Prefs.t(c,"بلا أذان","No adhan"),false,false);
         LinearLayout.LayoutParams nlp2=new LinearLayout.LayoutParams(-2,-2);nlp2.setMarginStart(U.dp(c,6));
         row.addView(no,nlp2);
         rows.addView(row,new LinearLayout.LayoutParams(-1,-2));
@@ -412,11 +437,16 @@ public class HomeView {
       LinearLayout.LayoutParams swl=new LinearLayout.LayoutParams(-2,-2);swl.setMarginStart(U.dp(c,8));
       row.addView(alSw,swl);
       String kind=!alEn?Prefs.t(c,"نوع التنبيه","Alert type"):alertKind(c,i);
-      TextView chip=U.tv(c,th,kind,10,alEn?(nxt?0xFF0B2A20:th.gold):fgSub,true);
-      chip.setBackground(U.round(alEn?U.alpha(nxt?0xFF0B2A20:th.gold,0x33):U.alpha(0xFFFFFF,th.dark?0x12:0x66),14,c));
-      chip.setPadding(U.dp(c,8),U.dp(c,4),U.dp(c,8),U.dp(c,4));
+      int icol=nxt?0xFF0B2A20:(alEn?th.gold:th.sub);
+      LinearLayout chip=U.row(c);chip.setGravity(Gravity.CENTER_VERTICAL);
+      chip.setLayoutDirection(ar?View.LAYOUT_DIRECTION_RTL:View.LAYOUT_DIRECTION_LTR);
+      chip.setBackground(nxt?pillBgOnGold(alEn):pillBg(alEn));
+      chip.setPadding(U.dp(c,9),U.dp(c,3),U.dp(c,9),U.dp(c,3));
+      chip.setMinimumHeight(pillH());
+      chip.addView(new Icons.V(c,alertIcon(i),16,icol,icol),new LinearLayout.LayoutParams(-2,-2));
+      TextView kt=U.tv(c,th,kind,10,icol,true);kt.setPadding(U.dp(c,6),0,0,0);chip.addView(kt);
+      if(!alEn)chip.setAlpha(0.6f);
       chip.setTag("kind_"+i);
-      chip.setAlpha(alEn?1f:0.45f);
       chip.setOnClickListener(v->{
         if(!Prefs.b(c,"en_"+i,true)){Prefs.put(c,"en_"+i,true);Scheduler.refreshAll(c);buildRows(lastNext<0?0:lastNext);return;}
         final String[] opts={Prefs.t(c,"أذان مع اهتزاز","Adhan and vibration"),Prefs.t(c,"أذان بس","Adhan only"),Prefs.t(c,"اهتزاز بس","Vibration only")};
@@ -464,7 +494,12 @@ public class HomeView {
         top.addView(new Ornament.Badge(c,th,ic[i],26,nxt),new LinearLayout.LayoutParams(-2,-2));
         TextView nm=U.tv(c,th,Engine.name(c,i),13,fg,true);nm.setGravity(ar?Gravity.RIGHT:Gravity.LEFT);
         LinearLayout.LayoutParams nlp=new LinearLayout.LayoutParams(0,-2,1);nlp.setMarginStart(U.dp(c,7));top.addView(nm,nlp);
-        if(past)top.addView(new Icons.V(c,Icons.CHECK,13,U.alpha(nxt?0xFF0B2A20:th.gold,0xCC),U.alpha(nxt?0xFF0B2A20:th.gold,0xCC)),new LinearLayout.LayoutParams(-2,-2));
+        if(past&&i!=1)top.addView(new Icons.V(c,Icons.CHECK,13,U.alpha(nxt?0xFF0B2A20:th.gold,0xCC),U.alpha(nxt?0xFF0B2A20:th.gold,0xCC)),new LinearLayout.LayoutParams(-2,-2));
+        if(i!=1){
+          int kc=nxt?0xCC0B2A20:th.gold;
+          LinearLayout.LayoutParams kl=new LinearLayout.LayoutParams(-2,-2);kl.setMarginStart(U.dp(c,6));
+          top.addView(new Icons.V(c,alertIcon(i),14,kc,kc),kl);
+        }
         in.addView(top);
         TextView tm=U.tv(c,th,Engine.fmt(c,today[i]),15,fg,true);tm.setTextDirection(View.TEXT_DIRECTION_LTR);
         tm.setGravity(ar?Gravity.RIGHT:Gravity.LEFT);tm.setPadding(0,U.dp(c,4),0,0);in.addView(tm);

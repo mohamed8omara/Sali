@@ -5,7 +5,8 @@ import android.view.View;
 /** Small vector icons drawn with Canvas (the app font has no icons). */
 public class Icons {
   static final int FAJR=0,SUNRISE=1,DHUHR=2,ASR=3,MAGHRIB=4,ISHA=5,GEAR=6,COMPASS=7,CAL=8,PIN=9,CLOCK=10,CHEV=11,HOME=12,BELL=13,THEME=14,PLAY=15,TRASH=16,CHECK=17,DOWNLOAD=18,STOP=19,
-    WX_SUN=20,WX_PARTLY=21,WX_CLOUD=22,WX_RAIN=23,WX_SNOW=24,WX_STORM=25,WX_FOG=26,BOOK=27,SIGNAL=28,REFRESH=29;
+    WX_SUN=20,WX_PARTLY=21,WX_CLOUD=22,WX_RAIN=23,WX_SNOW=24,WX_STORM=25,WX_FOG=26,BOOK=27,SIGNAL=28,REFRESH=29,
+    SOUND=30,SOUND_VIB=31,VIB=32,MUTE=33;
   static Paint st(int col,float w){Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(w);p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);p.setColor(col);return p;}
   static Paint fl(int col){Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColor(col);return p;}
   static void rays(Canvas c,float x,float y,float r1,float r2,int n,double a0,double a1,Paint p){for(int i=0;i<n;i++){double a=a0+(a1-a0)*i/(n-1.0);c.drawLine(x+(float)Math.cos(a)*r1,y+(float)Math.sin(a)*r1,x+(float)Math.cos(a)*r2,y+(float)Math.sin(a)*r2,p);}}
@@ -50,6 +51,22 @@ public class Icons {
       case REFRESH:{Paint rp=st(col,2.1f);
         c.drawArc(new RectF(4.5f,4.5f,19.5f,19.5f),-55,285,false,rp);
         Path rh=new Path();rh.moveTo(15.6f,3.4f);rh.lineTo(19.9f,5.1f);rh.lineTo(17.2f,8.8f);c.drawPath(rh,rp);break;}
+      // 2.2.6: the four states of a prayer's alert, so the row's chip shows its state as a symbol
+      case SOUND:{Path sp=new Path();sp.moveTo(3.6f,9.4f);sp.lineTo(7.2f,9.4f);sp.lineTo(11.6f,5.4f);
+        sp.lineTo(11.6f,18.6f);sp.lineTo(7.2f,14.6f);sp.lineTo(3.6f,14.6f);sp.close();c.drawPath(sp,f);
+        Paint w1=st(col,1.8f);c.drawArc(new RectF(11.6f,7.8f,17.4f,16.2f),-58,116,false,w1);break;}
+      case SOUND_VIB:{Path sp=new Path();sp.moveTo(3.4f,9.4f);sp.lineTo(7,9.4f);sp.lineTo(11.2f,5.4f);
+        sp.lineTo(11.2f,18.6f);sp.lineTo(7,14.6f);sp.lineTo(3.4f,14.6f);sp.close();c.drawPath(sp,f);
+        Paint w2=st(col,1.7f);c.drawArc(new RectF(11.2f,8.2f,16.4f,15.8f),-58,116,false,w2);
+        c.drawArc(new RectF(13.6f,6.6f,20.2f,17.4f),-52,104,false,w2);break;}
+      case VIB:{c.drawRoundRect(new RectF(8.8f,3.6f,15.2f,20.4f),2.2f,2.2f,l);
+        Paint v=st(acc,1.7f);
+        c.drawLine(5.4f,8,3.6f,8,v);c.drawLine(5.4f,12,3.6f,12,v);c.drawLine(5.4f,16,3.6f,16,v);
+        c.drawLine(18.6f,8,20.4f,8,v);c.drawLine(18.6f,12,20.4f,12,v);c.drawLine(18.6f,16,20.4f,16,v);
+        c.drawLine(12,17.4f,12,17.6f,st(col,1.6f));break;}
+      case MUTE:{Path sp=new Path();sp.moveTo(3.6f,9.4f);sp.lineTo(7.2f,9.4f);sp.lineTo(11.6f,5.4f);
+        sp.lineTo(11.6f,18.6f);sp.lineTo(7.2f,14.6f);sp.lineTo(3.6f,14.6f);sp.close();c.drawPath(sp,f);
+        Paint sl=st(acc,2f);c.drawLine(13.2f,8.4f,19.4f,16.4f,sl);break;}
       case BOOK:{Path bk=new Path();
         bk.moveTo(12,6.6f);bk.cubicTo(9.2f,4.6f,5.4f,4.6f,3.6f,6.1f);bk.lineTo(3.6f,18.6f);
         bk.cubicTo(5.4f,17.1f,9.2f,17.1f,12,19.1f);bk.cubicTo(14.8f,17.1f,18.6f,17.1f,20.4f,18.6f);

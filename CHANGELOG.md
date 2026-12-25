@@ -15,6 +15,8 @@ The version scheme: each field counts 0 to 9, then rolls over and adds one to th
 - The English subtitles under the prayer names are gone from the home list and from the card layout.
 - Sunrise has its own row between fajr and dhuhr, in the order فجر شروق ظهر عصر مغرب عشاء. It is not a prayer, so it carries a «بلا أذان» note instead of the two alert controls.
 - The prayer block is shorter: tighter rows, smaller badges and smaller times, still readable.
+- One button family across the home screen: the alert chips, the sunrise note, the three tiles, the location chip and the header buttons share one corner radius, one height, one padding, one type size and the same two states (quiet, or gold for on).
+- The alert chip carries the state as a symbol: a speaker with two waves for adhan and vibration, a speaker for adhan alone, a phone with vibration marks for vibration alone, and a crossed speaker when it is off. The same symbol appears on the card layout.
 
 ## 2.2.5 — 2026-12-24
 
