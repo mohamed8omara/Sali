@@ -356,22 +356,24 @@ public class HomeView {
     rows.removeAllViews();boolean ar=Prefs.ar(c);
     // 1.12.0: the "Prayer list style" setting (list / cards) drives the home list again.
     if("grid".equals(Prefs.s(c,"style","list"))){buildCards(nx);return;}
-    int[] ic={Icons.FAJR,Icons.DHUHR,Icons.ASR,Icons.MAGHRIB,Icons.ISHA};
-    int[] idxs={0,2,3,4,5};
+    // 2.2.6: sunrise sits between fajr and dhuhr, in his order: فجر شروق ظهر عصر مغرب عشاء
+    int[] ic={Icons.FAJR,Icons.SUNRISE,Icons.DHUHR,Icons.ASR,Icons.MAGHRIB,Icons.ISHA};
+    int[] idxs={0,1,2,3,4,5};
     for(int k=0;k<idxs.length;k++){
-      final int i=idxs[k];boolean nxt=i==nx;boolean past=today[i]<Engine.nowMs();
+      final int i=idxs[k];boolean nxt=i==nx;boolean past=today[i]<Engine.nowMs();boolean sun=i==1;
       LinearLayout row=U.row(c);
-      row.setPadding(U.dp(c,10),U.dp(c,9),U.dp(c,10),U.dp(c,9));
+      // 2.2.6: the block is shorter now; the numbers still read at arm's length
+      row.setPadding(U.dp(c,10),U.dp(c,5),U.dp(c,10),U.dp(c,5));
       int fg=nxt?0xFF0B2A20:th.text,fgSub=nxt?0xBB0B2A20:th.sub;
       if(nxt){
         GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xFFE0BF57,th.gold});
         g.setCornerRadius(U.dp(c,18));row.setBackground(g);
       }
-      row.addView(new Ornament.Badge(c,th,ic[k],34,nxt),new LinearLayout.LayoutParams(-2,-2));
+      row.addView(new Ornament.Badge(c,th,ic[i],28,nxt),new LinearLayout.LayoutParams(-2,-2));
       LinearLayout tx=U.col(c);tx.setPadding(U.dp(c,12),0,U.dp(c,8),0);
-      TextView nm=U.tv(c,th,Engine.name(c,i),16,fg,true);tx.addView(nm);
+      TextView nm=U.tv(c,th,Engine.name(c,i),15,fg,true);tx.addView(nm);
       row.addView(tx,new LinearLayout.LayoutParams(0,-2,1));
-      TextView tm=U.tv(c,th,Engine.fmt(c,today[i]),14,fg,true);tm.setTextDirection(View.TEXT_DIRECTION_LTR);tm.setMinWidth(U.dp(c,50));tm.setGravity(ar?Gravity.LEFT:Gravity.RIGHT);row.addView(tm);
+      TextView tm=U.tv(c,th,Engine.fmt(c,today[i]),13,fg,true);tm.setTextDirection(View.TEXT_DIRECTION_LTR);tm.setMinWidth(U.dp(c,46));tm.setGravity(ar?Gravity.LEFT:Gravity.RIGHT);row.addView(tm);
       if(nxt){
         TextView chip=U.tv(c,th,Prefs.t(c,"القادمة","Next"),10,0xFF0B3D2E,true);
         chip.setBackground(U.round(0xFFFFF8E2,20,c));chip.setPadding(U.dp(c,7),U.dp(c,2),U.dp(c,7),U.dp(c,2));
@@ -386,6 +388,21 @@ public class HomeView {
       // 2.2.6: two controls on the row, as he described. One turns this prayer's alert on and off, the other
       // picks the kind: adhan with vibration, adhan alone, or vibration alone. The rest of the row still
       // opens that prayer's own page.
+      if(sun){
+        // sunrise is not a prayer and has no adhan: it carries a plain note instead of the two controls
+        TextView no=U.tv(c,th,Prefs.t(c,"بلا أذان","No adhan"),10,fgSub,false);
+        no.setBackground(U.round(U.alpha(th.text,th.dark?0x10:0x14),14,c));
+        no.setPadding(U.dp(c,8),U.dp(c,4),U.dp(c,8),U.dp(c,4));
+        LinearLayout.LayoutParams nlp2=new LinearLayout.LayoutParams(-2,-2);nlp2.setMarginStart(U.dp(c,6));
+        row.addView(no,nlp2);
+        rows.addView(row,new LinearLayout.LayoutParams(-1,-2));
+        if(k<idxs.length-1){
+          View ln2=new View(c);ln2.setBackgroundColor(th.line);
+          LinearLayout.LayoutParams ll2=new LinearLayout.LayoutParams(-1,1);ll2.setMargins(U.dp(c,48),0,U.dp(c,12),0);
+          rows.addView(ln2,ll2);
+        }
+        continue;
+      }
       final boolean alEn=Prefs.b(c,"en_"+i,true);
       SettingsView.Sw alSw=new SettingsView.Sw(c,alEn,nxt?0xFF0B2A20:th.gold,
         nxt?U.alpha(0xFF0B2A20,0x33):U.alpha(0xFFFFFF,0x33),nxt?0xFFFFF8E2:0xFFFFFFFF,ar);
@@ -416,7 +433,7 @@ public class HomeView {
       rows.addView(row,new LinearLayout.LayoutParams(-1,-2));
       if(k<idxs.length-1){
         View ln=new View(c);ln.setBackgroundColor(th.line);
-        LinearLayout.LayoutParams ll=new LinearLayout.LayoutParams(-1,1);ll.setMargins(U.dp(c,56),0,U.dp(c,12),0);
+        LinearLayout.LayoutParams ll=new LinearLayout.LayoutParams(-1,1);ll.setMargins(U.dp(c,48),0,U.dp(c,12),0);
         rows.addView(ln,ll);
       }
     }
@@ -424,8 +441,8 @@ public class HomeView {
 
   /** The "cards" style: the same five prayers as compact tiles, two per row, next one in gold. */
   void buildCards(int nx){
-    int[] ic={Icons.FAJR,Icons.DHUHR,Icons.ASR,Icons.MAGHRIB,Icons.ISHA};
-    int[] idxs={0,2,3,4,5};
+    int[] ic={Icons.FAJR,Icons.SUNRISE,Icons.DHUHR,Icons.ASR,Icons.MAGHRIB,Icons.ISHA};
+    int[] idxs={0,1,2,3,4,5};
     for(int k=0;k<idxs.length;k+=2){
       LinearLayout row=U.row(c);
       for(int q=0;q<2;q++){
@@ -443,7 +460,7 @@ public class HomeView {
         LinearLayout in=U.col(c);in.setPadding(U.dp(c,11),U.dp(c,10),U.dp(c,11),U.dp(c,10));
         int fg=nxt?0xFF0B2A20:th.text,fgSub=nxt?0xBB0B2A20:th.sub;
         LinearLayout top=U.row(c);
-        top.addView(new Ornament.Badge(c,th,ic[kk],26,nxt),new LinearLayout.LayoutParams(-2,-2));
+        top.addView(new Ornament.Badge(c,th,ic[i],26,nxt),new LinearLayout.LayoutParams(-2,-2));
         TextView nm=U.tv(c,th,Engine.name(c,i),13,fg,true);nm.setGravity(ar?Gravity.RIGHT:Gravity.LEFT);
         LinearLayout.LayoutParams nlp=new LinearLayout.LayoutParams(0,-2,1);nlp.setMarginStart(U.dp(c,7));top.addView(nm,nlp);
         if(past)top.addView(new Icons.V(c,Icons.CHECK,13,U.alpha(nxt?0xFF0B2A20:th.gold,0xCC),U.alpha(nxt?0xFF0B2A20:th.gold,0xCC)),new LinearLayout.LayoutParams(-2,-2));

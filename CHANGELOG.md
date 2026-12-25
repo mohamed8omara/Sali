@@ -13,6 +13,8 @@ The version scheme: each field counts 0 to 9, then rolls over and adds one to th
 - Every prayer row carries its own alert: a switch for on and off, and a chip for the kind (sound + vibrate, sound only, vibrate only).
 - A refresh button in the header: the clock, the date, the weather and the location in one tap.
 - The English subtitles under the prayer names are gone from the home list and from the card layout.
+- Sunrise has its own row between fajr and dhuhr, in the order فجر شروق ظهر عصر مغرب عشاء. It is not a prayer, so it carries a «بلا أذان» note instead of the two alert controls.
+- The prayer block is shorter: tighter rows, smaller badges and smaller times, still readable.
 
 ## 2.2.5 — 2026-12-24
 
