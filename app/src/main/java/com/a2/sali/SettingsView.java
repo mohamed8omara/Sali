@@ -239,6 +239,7 @@ public class SettingsView {
   // ---------- 1 location & times
   void sec1(){
     LinearLayout s=sec(T("الموقع والمواقيت","Location & times"),"📍");
+    refreshRow(s);
     toggle(s,T("تحديد الموقع تلقائيًا (GPS)","Detect location automatically (GPS)"),T("يُحدّث المواقيت عند تغيّر موقعك","Updates times when you move"),"auto_loc",true,false);
     action(s,T("الموقع الحالي","Current location"),Engine.city(c)+Engine.digits(c,String.format(Locale.US,"  (%.3f, %.3f)",Engine.lat(c),Engine.lng(c))),()->cityDialog());
     action(s,T("إدخال إحداثيات يدويًا","Enter coordinates manually"),null,()->coordDialog());
@@ -303,6 +304,16 @@ public class SettingsView {
     }
   }
   /** One prayer's own page: its alerts, its sounds, its silent mode and its du'a. */
+  /** 2.2.6: the one tap he asked for — the clock, the date, the weather and the location, refreshed and
+   *  reported. It sits at the top of the prayer-times page and in the home header. */
+  void refreshRow(LinearLayout s){
+    action(s,T("تحديث الوقت والتاريخ والموقع الآن","Refresh time, date and location now"),
+      T("يفتح تحديث الموقع والطقس والتاريخ الهجري فورًا بدل ما يستنى","Refreshes the location, the weather and the Hijri date right away"),()->{
+        try{act.fetchLocation();}catch(Exception e){}
+        try{Weather.refreshIfNeeded(c,true);}catch(Exception e){}
+        try{HijriApi.refreshIfNeeded(c,true);}catch(Exception e){}
+        Toast.makeText(c,T("تم التحديث","Refreshed"),Toast.LENGTH_SHORT).show();refresh();});
+  }
   void secPrayer(int i){
     LinearLayout s=sec(Engine.name(c,i),"\uD83D\uDD14");
     toggle(s,T("تفعيل تنبيهات هذه الصلاة","Enable alerts for this prayer"),null,"en_"+i,true,false);

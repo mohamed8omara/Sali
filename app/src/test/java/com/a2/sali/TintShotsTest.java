@@ -62,11 +62,11 @@ public class TintShotsTest {
   @Test public void settingsLightNight() throws Exception{shotTab("t_set_light_night","light",21,0,2);}
   @Test public void qiblaDark() throws Exception{shotTab("t_qibla_dark","dark",17,45,1);}
   @Test public void qiblaLight() throws Exception{shotTab("t_qibla_light","light",6,0,1);}
-  @Test public void darkDawn() throws Exception{shot("t_dark_dawn","dark",6,0);}
+  @Test public void darkDawn() throws Exception{shot("t_dark_dawn","dark",5,10);}
   @Test public void darkNoon() throws Exception{shot("t_dark_noon","dark",12,0);}
   @Test public void darkSunset() throws Exception{shot("t_dark_sunset","dark",17,45);}
   @Test public void darkNight() throws Exception{shot("t_dark_night","dark",21,0);}
-  @Test public void lightDawn() throws Exception{shot("t_light_dawn","light",6,0);}
+  @Test public void lightDawn() throws Exception{shot("t_light_dawn","light",5,10);}
   @Test public void lightNoon() throws Exception{shot("t_light_noon","light",12,0);}
   @Test public void lightSunset() throws Exception{shot("t_light_sunset","light",17,45);}
   @Test public void lightNight() throws Exception{shot("t_light_night","light",21,0);}

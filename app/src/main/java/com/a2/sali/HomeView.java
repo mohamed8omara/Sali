@@ -13,7 +13,8 @@ import java.util.*;
 public class HomeView {
   Context c;U.Th th;MainActivity act;ScrollView sv;LinearLayout root;
   TextView tvGreet,tvTitle,tvDate,tvCity,tvName,tvWhen,tvTag;
-  Ring ring;LinearLayout rows;LinearLayout wxRow;FrameLayout wxIconBox;TextView wxDesc,wxHL,wxTemp;
+  TextView tvHijri,tvCityCard,tvPrev,tvSunTile,tvNextTile,tvClock;
+  LinearLayout rows;LinearLayout wxRow;FrameLayout wxIconBox;TextView wxDesc,wxHL,wxTemp;
   int wxLastType=-99;String wxLastLine="";
   long[] today,tomorrow,yesterday;String dk;int lastNext=-9;int[] pal;boolean cardDarkText;boolean ar;
   int ink,inkSub;
@@ -90,10 +91,13 @@ public class HomeView {
     LinearLayout btns=U.row(c);
     FrameLayout mode=roundBtn(Icons.THEME);mode.setTag("theme_btn");mode.setContentDescription(Prefs.t(c,"الوضع","Mode"));
     mode.setOnClickListener(v->themeSheet());
+    FrameLayout refreshBtn=roundBtn(Icons.REFRESH);refreshBtn.setContentDescription(Prefs.t(c,"تحديث","Refresh"));
+    refreshBtn.setTag("refresh_btn");
+    refreshBtn.setOnClickListener(v->refreshNow());
     FrameLayout bell=roundBtn(Icons.BELL);
     bell.setOnClickListener(v->{SettingsView.page=7;SettingsView.prayerPage=-1;SettingsView.adhanPage=-1;SettingsView.scrollY=0;act.showTab(2);});
     LinearLayout.LayoutParams blp=new LinearLayout.LayoutParams(-2,-2);blp.setMarginStart(U.dp(c,8));
-    btns.addView(mode);btns.addView(bell,blp);
+    btns.addView(refreshBtn);btns.addView(mode,blp);btns.addView(bell,blp);
     hdr.addView(btns,new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER_VERTICAL|Gravity.END));
     content.addView(hdr,new LinearLayout.LayoutParams(-1,U.dp(c,58)));
     tvTag=U.tv(c,th,Prefs.t(c,"رفيقك لصلاتك في وقتها","Your companion for prayer on time"),10,U.alpha(th.goldText,0xEE),false);
@@ -115,25 +119,48 @@ public class HomeView {
     Ornament.Plate card=new Ornament.Plate(c,th,true);
     card.setColors(pal[0],pal[1]);
     LinearLayout in=U.col(c);in.setGravity(Gravity.CENTER_HORIZONTAL);in.setPadding(U.dp(c,16),U.dp(c,14),U.dp(c,16),U.dp(c,15));
-    TextView lbl=U.tv(c,th,Prefs.t(c,"الصلاة القادمة","Next prayer"),12,cardDarkText?0xFF7A5C10:U.alpha(th.gold,0xEE),false);lbl.setGravity(Gravity.CENTER);in.addView(lbl);
-    LinearLayout nameRow=U.row(c);nameRow.setGravity(Gravity.CENTER);
-    tvName=U.tv(c,th,"",25,ink,true);nameRow.addView(tvName);
-    Icons.V mo=new Icons.V(c,Icons.ISHA,17,th.gold,th.gold);LinearLayout.LayoutParams mlp=new LinearLayout.LayoutParams(-2,-2);mlp.setMarginStart(U.dp(c,8));nameRow.addView(mo,mlp);
-    LinearLayout.LayoutParams nlp=new LinearLayout.LayoutParams(-2,-2);nlp.topMargin=U.dp(c,4);in.addView(nameRow,nlp);
-    int ringSize=Math.min(sw-2*p-U.dp(c,96),U.dp(c,184));
-    ring=new Ring(c,th);ring.setInk(ink,inkSub);ring.setCaption(Prefs.t(c,"ساعة   دقيقة   ثانية","hr   min   sec"));
-    LinearLayout.LayoutParams rlp=new LinearLayout.LayoutParams(ringSize,ringSize);rlp.topMargin=U.dp(c,6);
-    in.addView(ring,rlp);
-    LinearLayout pills=U.row(c);pills.setGravity(Gravity.CENTER);
-    LinearLayout remind=Ornament.pill(c,th,Prefs.t(c,"تنبيهي","Remind me"),false,Icons.BELL);
-    remind.setTag("remind_btn");
-    remind.setOnClickListener(v->{SettingsView.page=-1;SettingsView.prayerPage=lastNext<0?0:lastNext;SettingsView.adhanPage=-1;SettingsView.scrollY=0;act.showTab(2);});
-    LinearLayout left=Ornament.pill(c,th,Prefs.t(c,"متبقٍّ على الأذان","until the adhan"),true,-1);
-    LinearLayout.LayoutParams plp=new LinearLayout.LayoutParams(-2,-2);plp.setMarginStart(U.dp(c,8));
-    pills.addView(remind);pills.addView(left,plp);
-    in.addView(pills,new LinearLayout.LayoutParams(-2,-2));
-    tvWhen=U.tv(c,th,"",12,inkSub,false);tvWhen.setGravity(Gravity.CENTER);
-    LinearLayout.LayoutParams wlp=new LinearLayout.LayoutParams(-1,-2);wlp.topMargin=U.dp(c,10);in.addView(tvWhen,wlp);
+    // ---- 2.2.6: the card rebuilt on the reference he sent. The date sits on one side and the city on the
+    // other, the next prayer's name is the largest thing on the card, the countdown lives in a small dial
+    // with «الأذان بعد …» and a sound button beside it, and three tiles carry the prayer that just passed,
+    // sunrise, and the one after next. Our own time-of-day surface stays underneath all of it.
+    // ---- 2.2.6: the card on the reference's idea, not its mistakes. No dial at all: the date on one side
+    // and the city on the other, the next prayer's name large with the hh:mm:ss countdown beside it, the
+    // remaining time in words under the name, and three tiles for the prayer that passed, sunrise and the
+    // one after next. Our own time-of-day surface stays underneath.
+    int cGold=cardDarkText?0xFF7A5C10:U.alpha(th.gold,0xEE);
+    // in a right-to-left row the first child sits on the right: the city there, the date on the left
+    LinearLayout topRow=U.row(c);topRow.setGravity(Gravity.CENTER_VERTICAL);
+    LinearLayout cityBox=U.row(c);cityBox.setGravity(Gravity.CENTER_VERTICAL);
+    cityBox.addView(new Icons.V(c,Icons.PIN,13,cGold,cGold));
+    tvCityCard=U.tv(c,th,Engine.city(c),11,cGold,false);
+    tvCityCard.setPadding(U.dp(c,5),0,0,0);cityBox.addView(tvCityCard);
+    topRow.addView(cityBox);
+    topRow.addView(new View(c),new LinearLayout.LayoutParams(0,1,1f));
+    tvHijri=U.tv(c,th,"",11,cGold,false);topRow.addView(tvHijri);
+    in.addView(topRow,new LinearLayout.LayoutParams(-1,-2));
+
+    LinearLayout nameRow=U.row(c);nameRow.setGravity(Gravity.CENTER_VERTICAL);
+    tvName=U.tv(c,th,"",23,ink,true);nameRow.addView(tvName);
+    Icons.V mo=new Icons.V(c,Icons.ISHA,16,th.gold,th.gold);
+    LinearLayout.LayoutParams mlp=new LinearLayout.LayoutParams(-2,-2);mlp.setMarginStart(U.dp(c,7));nameRow.addView(mo,mlp);
+    nameRow.addView(new View(c),new LinearLayout.LayoutParams(0,1,1f));
+    tvClock=U.tv(c,th,"",21,ink,true);
+    tvClock.setTextDirection(View.TEXT_DIRECTION_LTR);tvClock.setGravity(Gravity.CENTER_VERTICAL);
+    nameRow.addView(tvClock);
+    LinearLayout.LayoutParams nlp=new LinearLayout.LayoutParams(-1,-2);nlp.topMargin=U.dp(c,8);in.addView(nameRow,nlp);
+
+    tvWhen=U.tv(c,th,"",12,inkSub,false);
+    LinearLayout.LayoutParams wlp=new LinearLayout.LayoutParams(-1,-2);wlp.topMargin=U.dp(c,4);in.addView(tvWhen,wlp);
+
+    // three tiles: the prayer that just passed, sunrise, the one after next
+    LinearLayout tiles=U.row(c);
+    tvPrev=tileVal();tvSunTile=tileVal();tvNextTile=tileVal();
+    tiles.addView(tile(Engine.name(c,0),tvPrev),new LinearLayout.LayoutParams(0,-2,1f));
+    LinearLayout.LayoutParams t2=new LinearLayout.LayoutParams(0,-2,1f);t2.setMarginStart(U.dp(c,8));
+    tiles.addView(tile(Prefs.t(c,"الشروق","Sunrise"),tvSunTile),t2);
+    LinearLayout.LayoutParams t3=new LinearLayout.LayoutParams(0,-2,1f);t3.setMarginStart(U.dp(c,8));
+    tiles.addView(tile(Prefs.t(c,"التالي","Next"),tvNextTile),t3);
+    LinearLayout.LayoutParams tlp=new LinearLayout.LayoutParams(-1,-2);tlp.topMargin=U.dp(c,12);in.addView(tiles,tlp);
     card.addView(in,new FrameLayout.LayoutParams(-1,-2));
     LinearLayout.LayoutParams clp=new LinearLayout.LayoutParams(-1,-2);clp.topMargin=U.dp(c,16);root.addView(card,clp);
 
@@ -186,6 +213,66 @@ public class HomeView {
     return sv;
   }
   TextView tvSun;View tvWxPlate;
+  /** 2.2.6: one of the three small tiles under the dial. The value view keeps its label as a tag so the
+   *  tick can rename it when the prayer it names changes. */
+  TextView tileVal(){TextView v=U.tv(c,th,"",13,ink,true);v.setGravity(Gravity.CENTER);
+    v.setIncludeFontPadding(false);v.setSingleLine(true);return v;}
+  LinearLayout tile(String label,TextView val){
+    LinearLayout t=U.col(c);t.setGravity(Gravity.CENTER);
+    GradientDrawable g=new GradientDrawable();g.setCornerRadius(U.dp(c,14));
+    g.setColor(U.alpha(0xFFFFFF,th.dark?0x10:0x55));
+    g.setStroke(Math.max(1,U.dp(c,1)),U.alpha(th.gold,th.dark?0x44:0x66));
+    t.setBackground(g);t.setPadding(U.dp(c,6),U.dp(c,7),U.dp(c,6),U.dp(c,7));
+    TextView l=U.tv(c,th,label,10,inkSub,false);l.setGravity(Gravity.CENTER);l.setIncludeFontPadding(false);
+    l.setSingleLine(true);t.addView(l);
+    val.setPadding(0,U.dp(c,3),0,0);t.addView(val);val.setTag(l);
+    return t;
+  }
+  void openPrayer(int i){SettingsView.page=-1;SettingsView.prayerPage=i;SettingsView.adhanPage=-1;SettingsView.scrollY=0;act.showTab(2);}
+  /** 2.2.6: the kind of alert a prayer is set to, in his four states. */
+  String alertKind(android.content.Context cc,int i){
+    boolean sil=Prefs.b(cc,"silent_"+i,false),vib=Prefs.b(cc,"vib_"+i,true);
+    if(sil)return Prefs.t(cc,"اهتزاز","Vibrate");
+    return vib?Prefs.t(cc,"صوت + اهتزاز","Sound + vibrate"):Prefs.t(cc,"صوت","Sound");
+  }
+  /** A span in words, for the line under the name: «٢ ساعة و١٤ دقيقة». */
+  String words(long ms){
+    long m=Math.max(0,ms)/60000L;long h=m/60,mm=m%60;
+    if(h<=0)return Engine.digits(c,""+mm)+" "+unit(mm,"دقيقة","دقيقتين","دقائق","min");
+    String hs=Engine.digits(c,""+h)+" "+unit(h,"ساعة","ساعتين","ساعات","hr");
+    if(mm==0)return hs;
+    return hs+Prefs.t(c," و"," ")+Engine.digits(c,""+mm)+" "+unit(mm,"دقيقة","دقيقتين","دقائق","min");
+  }
+  /** Arabic counts 1, 2 and 3-10 differently; anything above ten takes the singular again. */
+  String unit(long n,String one,String two,String many,String en){
+    String w=n==1?one:n==2?two:(n>=3&&n<=10)?many:one;
+    return Prefs.t(c,w,en);
+  }
+  /** A span short enough for a tile: «٦ س ٢٥ د», so it cannot be read as a clock time. */
+  String dur(long ms){
+    long m=Math.max(0,ms)/60000L;long h=m/60,mm=m%60;
+    if(h<=0)return Engine.digits(c,""+mm)+Prefs.t(c," د"," min");
+    if(mm==0)return Engine.digits(c,""+h)+Prefs.t(c," س"," hr");
+    return Engine.digits(c,""+h)+Prefs.t(c," س "," hr ")+Engine.digits(c,""+mm)+Prefs.t(c," د"," min");
+  }
+  /** Hours and minutes of a span, in the app's numerals. */
+  String hms(long ms){
+    long m=Math.max(0,ms)/60000L;
+    return Engine.digits(c,String.format(Locale.US,"%d:%02d",m/60,m%60));
+  }
+  /** The prayer after the one that is next, skipping sunrise (which has no adhan). */
+  int afterNext(int nx){
+    for(int k=1;k<=6;k++){int j=(nx+k)%6;if(j==1)continue;if(j!=nx)return j;}
+    return 0;
+  }
+  /** 2.2.6: one tap refreshes the clock, the date, the weather and the location, and says so. */
+  void refreshNow(){
+    try{act.fetchLocation();}catch(Exception e){}
+    try{Weather.refreshIfNeeded(c,true);}catch(Exception e){}
+    try{HijriApi.refreshIfNeeded(c,true);}catch(Exception e){}
+    recompute();tick();
+    Toast.makeText(c,Prefs.t(c,"تم تحديث الوقت والتاريخ والموقع","Time, date and location refreshed"),Toast.LENGTH_SHORT).show();
+  }
   long lastTint=0;
   /** 2.2.3: repaints the page for the hour without rebuilding it: the surfaces move, the text does not. */
   void retint(){
@@ -236,21 +323,32 @@ public class HomeView {
     if(!Engine.dayKey(c).equals(dk))recompute();
     // 2.2.3: the page colour drifts with the hour. Re-checked a few times an hour, in place, so the screen
     // follows the clock without being rebuilt; the shift between two checks is far too small to see.
-    long wall=System.currentTimeMillis();
+    long wall=Engine.nowMs();
     if(wall-lastTint>4*60000L){lastTint=wall;retint();}
-    long now=System.currentTimeMillis();int nx=Engine.nextIdx(today,now);long target,prev;
+    long now=Engine.nowMs();int nx=Engine.nextIdx(today,now);long target,prev;
     if(nx<0){nx=0;target=tomorrow[0];prev=today[5];}
     else{target=today[nx];prev=nx==0?(yesterday!=null?yesterday[5]:today[0]-6*3600000L):today[nx-1];}
     long span=Math.max(60000L,target-prev);
     float frac=(float)((now-prev)/(double)span);
-    tvName.setText(Prefs.t(c,"صلاة ","The ")+Engine.name(c,nx));
-    // 1.12.0: the dial counts in Western digits, as his reference shows. The app font's Arabic-Indic
-    // glyphs are display shapes (its ٥ reads as a 0 and its ٠ as a diamond), which is unreadable at this size.
+    tvName.setText(Engine.name(c,nx));
     long rem=Math.max(0,target-now)/1000;
-    // 2.2.4: the dial counts in the same numerals as the date beside it. The app font's Arabic-Indic glyphs
-    // are display shapes, so the dial switches to the system face for the digits.
-    ring.set(Engine.digits(c,String.format(Locale.US,"%d:%02d:%02d",rem/3600,(rem%3600)/60,rem%60)),frac);
-    tvWhen.setText(Engine.name(c,nx)+"  ·  "+Engine.fmt(c,target));
+    // 2.2.6: the countdown sits beside the name in hh:mm:ss, and the same span is spelled out under it
+    tvClock.setText(Engine.digits(c,String.format(Locale.US,"%02d:%02d:%02d",rem/3600,(rem%3600)/60,rem%60)));
+    tvWhen.setText(Prefs.t(c,"باقي ","")+words(rem*1000));
+    int pv=nx;for(int k=1;k<=6;k++){int j=((nx-k)%6+6)%6;if(j!=1){pv=j;break;}}
+    long prevT=nx==0?(yesterday!=null?yesterday[5]:today[0]-6*3600000L):today[pv];
+    if(tvPrev!=null){
+      TextView pl=(TextView)tvPrev.getTag();if(pl!=null)pl.setText(Engine.name(c,pv));
+      tvPrev.setText(Prefs.t(c,"قبل ","")+dur(now-prevT));
+      tvSunTile.setText(Engine.fmt(c,today[1]));
+      int nn=afterNext(nx);
+      TextView nl=(TextView)tvNextTile.getTag();if(nl!=null)nl.setText(Engine.name(c,nn));
+      long nnt=today[nn]>now?today[nn]:(tomorrow!=null?tomorrow[nn]:today[nn]+86400000L);
+      tvNextTile.setText(Prefs.t(c,"بعد ","")+dur(nnt-now));
+      String[] hj=Engine.hijriParts(c);
+      tvHijri.setText(Engine.digits(c,hj[0]+" "+hj[1]+" "+hj[2])+" \u0647\u0640");
+      tvCityCard.setText(Engine.city(c));
+    }
     paintWeather();
     if(nx!=lastNext){lastNext=nx;buildRows(nx);}
   }
@@ -261,7 +359,7 @@ public class HomeView {
     int[] ic={Icons.FAJR,Icons.DHUHR,Icons.ASR,Icons.MAGHRIB,Icons.ISHA};
     int[] idxs={0,2,3,4,5};
     for(int k=0;k<idxs.length;k++){
-      final int i=idxs[k];boolean nxt=i==nx;boolean past=today[i]<System.currentTimeMillis();
+      final int i=idxs[k];boolean nxt=i==nx;boolean past=today[i]<Engine.nowMs();
       LinearLayout row=U.row(c);
       row.setPadding(U.dp(c,10),U.dp(c,9),U.dp(c,10),U.dp(c,9));
       int fg=nxt?0xFF0B2A20:th.text,fgSub=nxt?0xBB0B2A20:th.sub;
@@ -272,8 +370,6 @@ public class HomeView {
       row.addView(new Ornament.Badge(c,th,ic[k],34,nxt),new LinearLayout.LayoutParams(-2,-2));
       LinearLayout tx=U.col(c);tx.setPadding(U.dp(c,12),0,U.dp(c,8),0);
       TextView nm=U.tv(c,th,Engine.name(c,i),16,fg,true);tx.addView(nm);
-      TextView en=U.tv(c,th,Engine.EN[i],11,fgSub,false);
-      en.setGravity(ar?Gravity.RIGHT:Gravity.LEFT);tx.addView(en);
       row.addView(tx,new LinearLayout.LayoutParams(0,-2,1));
       TextView tm=U.tv(c,th,Engine.fmt(c,today[i]),14,fg,true);tm.setTextDirection(View.TEXT_DIRECTION_LTR);tm.setMinWidth(U.dp(c,50));tm.setGravity(ar?Gravity.LEFT:Gravity.RIGHT);row.addView(tm);
       if(nxt){
@@ -287,6 +383,34 @@ public class HomeView {
         LinearLayout.LayoutParams ck=new LinearLayout.LayoutParams(U.dp(c,23),-2);ck.setMarginStart(U.dp(c,8));row.addView(new View(c),ck);
       }
       // 1.11.2 kept: a prayer row opens that prayer's own page (its alerts and sounds).
+      // 2.2.6: two controls on the row, as he described. One turns this prayer's alert on and off, the other
+      // picks the kind: adhan with vibration, adhan alone, or vibration alone. The rest of the row still
+      // opens that prayer's own page.
+      final boolean alEn=Prefs.b(c,"en_"+i,true);
+      SettingsView.Sw alSw=new SettingsView.Sw(c,alEn,nxt?0xFF0B2A20:th.gold,
+        nxt?U.alpha(0xFF0B2A20,0x33):U.alpha(0xFFFFFF,0x33),nxt?0xFFFFF8E2:0xFFFFFFFF,ar);
+      alSw.setTag("alert_"+i);
+      alSw.act=()->{Prefs.put(c,"en_"+i,alSw.on);Scheduler.refreshAll(c);buildRows(lastNext<0?0:lastNext);};
+      LinearLayout.LayoutParams swl=new LinearLayout.LayoutParams(-2,-2);swl.setMarginStart(U.dp(c,8));
+      row.addView(alSw,swl);
+      String kind=!alEn?Prefs.t(c,"نوع التنبيه","Alert type"):alertKind(c,i);
+      TextView chip=U.tv(c,th,kind,10,alEn?(nxt?0xFF0B2A20:th.gold):fgSub,true);
+      chip.setBackground(U.round(alEn?U.alpha(nxt?0xFF0B2A20:th.gold,0x33):U.alpha(0xFFFFFF,th.dark?0x12:0x66),14,c));
+      chip.setPadding(U.dp(c,8),U.dp(c,4),U.dp(c,8),U.dp(c,4));
+      chip.setTag("kind_"+i);
+      chip.setAlpha(alEn?1f:0.45f);
+      chip.setOnClickListener(v->{
+        if(!Prefs.b(c,"en_"+i,true)){Prefs.put(c,"en_"+i,true);Scheduler.refreshAll(c);buildRows(lastNext<0?0:lastNext);return;}
+        final String[] opts={Prefs.t(c,"أذان مع اهتزاز","Adhan and vibration"),Prefs.t(c,"أذان بس","Adhan only"),Prefs.t(c,"اهتزاز بس","Vibration only")};
+        new android.app.AlertDialog.Builder(c).setTitle(Engine.name(c,i)).setItems(opts,(d,w)->{
+          if(w==0){Prefs.put(c,"silent_"+i,false);Prefs.put(c,"vib_"+i,true);}
+          else if(w==1){Prefs.put(c,"silent_"+i,false);Prefs.put(c,"vib_"+i,false);}
+          else{Prefs.put(c,"silent_"+i,true);Prefs.put(c,"vib_"+i,true);}
+          Prefs.put(c,"en_"+i,true);Scheduler.refreshAll(c);buildRows(lastNext<0?0:lastNext);
+        }).show();
+      });
+      LinearLayout.LayoutParams chl=new LinearLayout.LayoutParams(-2,-2);chl.setMarginStart(U.dp(c,6));
+      row.addView(chip,chl);
       View.OnClickListener open=v->{SettingsView.page=-1;SettingsView.prayerPage=i;SettingsView.adhanPage=-1;SettingsView.scrollY=0;act.showTab(2);};
       row.setOnClickListener(open);row.setClickable(true);tx.setOnClickListener(open);tx.setClickable(true);
       rows.addView(row,new LinearLayout.LayoutParams(-1,-2));
@@ -309,7 +433,7 @@ public class HomeView {
         LinearLayout.LayoutParams cell=new LinearLayout.LayoutParams(0,-2,1f);
         if(q==1)cell.setMarginStart(U.dp(c,10));
         if(kk>=idxs.length){row.addView(new View(c),cell);continue;}
-        final int i=idxs[kk];boolean nxt=i==nx;boolean past=today[i]<System.currentTimeMillis();
+        final int i=idxs[kk];boolean nxt=i==nx;boolean past=today[i]<Engine.nowMs();
         FrameLayout tile=new FrameLayout(c);
         GradientDrawable g=new GradientDrawable();
         if(nxt)g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xFFE0BF57,th.gold});
@@ -324,8 +448,6 @@ public class HomeView {
         LinearLayout.LayoutParams nlp=new LinearLayout.LayoutParams(0,-2,1);nlp.setMarginStart(U.dp(c,7));top.addView(nm,nlp);
         if(past)top.addView(new Icons.V(c,Icons.CHECK,13,U.alpha(nxt?0xFF0B2A20:th.gold,0xCC),U.alpha(nxt?0xFF0B2A20:th.gold,0xCC)),new LinearLayout.LayoutParams(-2,-2));
         in.addView(top);
-        TextView en=U.tv(c,th,Engine.EN[i],9,fgSub,false);
-        en.setGravity(ar?Gravity.RIGHT:Gravity.LEFT);en.setPadding(0,U.dp(c,1),0,0);in.addView(en);
         TextView tm=U.tv(c,th,Engine.fmt(c,today[i]),15,fg,true);tm.setTextDirection(View.TEXT_DIRECTION_LTR);
         tm.setGravity(ar?Gravity.RIGHT:Gravity.LEFT);tm.setPadding(0,U.dp(c,4),0,0);in.addView(tm);
         tile.addView(in,new FrameLayout.LayoutParams(-1,-2));
