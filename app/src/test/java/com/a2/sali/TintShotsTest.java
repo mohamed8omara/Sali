@@ -56,6 +56,26 @@ public class TintShotsTest {
       try(FileOutputStream o=new FileOutputStream("/tmp/shots/"+name+".png")){b.compress(Bitmap.CompressFormat.PNG,100,o);}
     } finally { Engine.testNow=0; }
   }
+  void shotGrid(String name,String theme,int h,int m) throws Exception{
+    new File("/tmp/shots").mkdirs();
+    Context c=org.robolectric.RuntimeEnvironment.getApplication();
+    c.getSharedPreferences("sali",0).edit().clear().commit();
+    c.getSharedPreferences("sali",0).edit().putString("theme",theme).putString("scene","auto")
+      .putString("lang","ar").putString("style","grid").putBoolean("loc_asked",true).putBoolean("auto_loc",false).commit();
+    Engine.testNow=at(h,m);
+    try{
+      Activity a=Robolectric.buildActivity(MainActivity.class).create().start().resume().visible().get();
+      ((MainActivity)a).showTab(0);
+      org.robolectric.shadows.ShadowLooper.idleMainLooper();
+      View v=a.getWindow().getDecorView();int w=a.getResources().getDisplayMetrics().widthPixels;
+      v.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(H,View.MeasureSpec.EXACTLY));
+      v.layout(0,0,w,H);
+      Bitmap b=Bitmap.createBitmap(w,H,Bitmap.Config.ARGB_8888);v.draw(new Canvas(b));
+      try(FileOutputStream o=new FileOutputStream("/tmp/shots/"+name+".png")){b.compress(Bitmap.CompressFormat.PNG,100,o);}
+    } finally { Engine.testNow=0; }
+  }
+  @Test public void gridDark() throws Exception{shotGrid("t_grid_dark","dark",17,45);}
+  @Test public void gridLight() throws Exception{shotGrid("t_grid_light","light",17,45);}
   @Test public void settingsDarkNoon() throws Exception{shotTab("t_set_dark_noon","dark",12,0,2);}
   @Test public void settingsDarkNight() throws Exception{shotTab("t_set_dark_night","dark",21,0,2);}
   @Test public void settingsLightNoon() throws Exception{shotTab("t_set_light_noon","light",12,0,2);}

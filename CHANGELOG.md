@@ -4,6 +4,16 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: each field counts 0 to 9, then rolls over and adds one to the field before it (1.9.9 → 2.0.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 2.2.6 — 2026-12-25
+
+- The home card lost the dial completely: the coming prayer's name sits with its `hh:mm:ss` countdown beside it, and the span is spelled out under it («باقي ٤٠ دقيقة»).
+- Three tiles under the card: the prayer that just passed, sunrise, and the prayer after next. Each one is a length of time in words («قبل ٤٤ د», «بعد ١١ س ٣١ د»), never a clock reading, so it cannot be confused with the times in the list.
+- The card, the tiles and the prayer rows all read one clock now. They used to take the wall clock directly, which let the card disagree with the rows.
+- The countdown line counts in Arabic: دقيقة، دقيقتين، دقائق، ساعة، ساعتين، ساعات.
+- Every prayer row carries its own alert: a switch for on and off, and a chip for the kind (sound + vibrate, sound only, vibrate only).
+- A refresh button in the header: the clock, the date, the weather and the location in one tap.
+- The English subtitles under the prayer names are gone from the home list and from the card layout.
+
 ## 2.2.5 — 2026-12-24
 
 - The countdown is set in the app's own face again, the one the date above it uses, so the dial and the date read as one family. Its Arabic zero is drawn as a round dot, because that face draws a diamond.
