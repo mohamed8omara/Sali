@@ -13,7 +13,8 @@ import java.util.*;
 public class HomeView {
   Context c;U.Th th;MainActivity act;ScrollView sv;LinearLayout root;
   TextView tvGreet,tvTitle,tvDate,tvCity,tvName,tvWhen,tvTag;
-  TextView tvHijri,tvCityCard,tvPrev,tvSunTile,tvNextTile,tvClock;
+  TextView tvHijri,tvCityCard,tvClock;
+  final TextView[] tileLbl=new TextView[3],tileValView=new TextView[3];
   LinearLayout rows;LinearLayout wxRow;FrameLayout wxIconBox;TextView wxDesc,wxHL,wxTemp;
   int wxLastType=-99;String wxLastLine="";
   long[] today,tomorrow,yesterday;String dk;int lastNext=-9;int[] pal;boolean cardDarkText;boolean ar;
@@ -103,12 +104,12 @@ public class HomeView {
     tvTag.setGravity(Gravity.CENTER);content.addView(tvTag,new LinearLayout.LayoutParams(-1,-2));
     // greeting, the big line and the date
     tvGreet=U.tv(c,th,Prefs.t(c,"السلام عليكم ورحمة الله","Peace and mercy be upon you"),13,th.goldText,false);
-    LinearLayout.LayoutParams gl=new LinearLayout.LayoutParams(-1,-2);gl.topMargin=U.dp(c,18);content.addView(tvGreet,gl);
-    tvTitle=U.tv(c,th,Prefs.t(c,"حان وقت الصلاة القادمة","It is time for the next prayer"),25,th.text,true);
-    tvTitle.setPadding(0,U.dp(c,3),0,0);content.addView(tvTitle);
+    LinearLayout.LayoutParams gl=new LinearLayout.LayoutParams(-1,-2);gl.topMargin=U.dp(c,14);gl.bottomMargin=U.dp(c,2);content.addView(tvGreet,gl);
+    // 2.2.7: the line above the prayer list is gone. The card already says what is next, in bigger type.
+    tvTitle=U.tv(c,th,"",25,th.text,true);
     // 1.12.0: the date sits on the ghosted band, so it takes a colour that reads there in both themes
     tvDate=U.tv(c,th,"",13,th.dark?0xFFEDE7D4:0xFF3D4E44,false);
-    tvDate.setPadding(0,U.dp(c,9),0,U.dp(c,3));tvDate.setLineSpacing(0,1.15f); // 2.2.1: this argument is a line-height multiplier, not dptvDate.setSingleLine(false);
+    tvDate.setPadding(0,U.dp(c,9),0,U.dp(c,3));tvDate.setLineSpacing(0,1.15f);
     content.addView(tvDate,new LinearLayout.LayoutParams(-1,-2));
     content.addView(new Ornament.Rule(c,th),new LinearLayout.LayoutParams(-1,-2));
     hero.addView(content,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));
@@ -151,14 +152,18 @@ public class HomeView {
     tvWhen=U.tv(c,th,"",12,inkSub,false);
     LinearLayout.LayoutParams wlp=new LinearLayout.LayoutParams(-1,-2);wlp.topMargin=U.dp(c,4);in.addView(tvWhen,wlp);
 
-    // three tiles: the prayer that just passed, sunrise, the one after next
+    // 2.2.7: three consecutive events of the day, never a jump over one. The next prayer sits inside the
+    // window (he saw fajr, sunrise, asr while dhuhr was next), so the window is the three ending at it,
+    // slid back inside the day when it would run past either end.
     LinearLayout tiles=U.row(c);
-    tvPrev=tileVal();tvSunTile=tileVal();tvNextTile=tileVal();
-    tiles.addView(tile(Engine.name(c,0),tvPrev),new LinearLayout.LayoutParams(0,-2,1f));
-    LinearLayout.LayoutParams t2=new LinearLayout.LayoutParams(0,-2,1f);t2.setMarginStart(U.dp(c,8));
-    tiles.addView(tile(Prefs.t(c,"الشروق","Sunrise"),tvSunTile),t2);
-    LinearLayout.LayoutParams t3=new LinearLayout.LayoutParams(0,-2,1f);t3.setMarginStart(U.dp(c,8));
-    tiles.addView(tile(Prefs.t(c,"التالي","Next"),tvNextTile),t3);
+    for(int k=0;k<3;k++){
+      tileValView[k]=tileVal();
+      LinearLayout t=tile("",tileValView[k]);
+      tileLbl[k]=(TextView)tileValView[k].getTag();
+      LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1f);
+      if(k>0)lp.setMarginStart(U.dp(c,8));
+      tiles.addView(t,lp);
+    }
     LinearLayout.LayoutParams tlp=new LinearLayout.LayoutParams(-1,-2);tlp.topMargin=U.dp(c,12);in.addView(tiles,tlp);
     card.addView(in,new FrameLayout.LayoutParams(-1,-2));
     LinearLayout.LayoutParams clp=new LinearLayout.LayoutParams(-1,-2);clp.topMargin=U.dp(c,16);root.addView(card,clp);
@@ -171,15 +176,7 @@ public class HomeView {
 
     // ---- sunrise and the ayah of the day
     LinearLayout duo=U.row(c);
-    Ornament.Plate sun=new Ornament.Plate(c,th,false);
-    LinearLayout sunIn=U.col(c);sunIn.setPadding(U.dp(c,13),U.dp(c,12),U.dp(c,13),U.dp(c,13));
-    LinearLayout sunTop=U.row(c);
-    sunTop.addView(new Ornament.Badge(c,th,Icons.SUNRISE,30,false));
-    TextView sl=U.tv(c,th,Prefs.t(c,"موعد الشروق","Sunrise"),11,th.sub,false);
-    LinearLayout.LayoutParams slp=new LinearLayout.LayoutParams(-1,-2);slp.setMarginStart(U.dp(c,8));sunTop.addView(sl,slp);
-    sunIn.addView(sunTop);
-    TextView st=U.tv(c,th,"",19,th.text,true);st.setPadding(0,U.dp(c,9),0,0);sunIn.addView(st);tvSun=st;
-    sun.addView(sunIn);
+    // 2.2.7: the sunrise plate is gone (sunrise has its own row now); the ayah takes the full width
     Ornament.Plate ay=new Ornament.Plate(c,th,false);
     LinearLayout ayIn=U.col(c);ayIn.setPadding(U.dp(c,13),U.dp(c,12),U.dp(c,13),U.dp(c,13));
     LinearLayout ayTop=U.row(c);
@@ -190,9 +187,7 @@ public class HomeView {
     TextView at=U.tv(c,th,Ayah.text(c),12,th.text,false);at.setPadding(0,U.dp(c,9),0,0);at.setMaxLines(3);ayIn.addView(at);
     TextView ar2=U.tv(c,th,Ayah.ref(c),10,U.alpha(th.gold,0xDD),false);ar2.setPadding(0,U.dp(c,6),0,0);ayIn.addView(ar2);
     ay.addView(ayIn);
-    LinearLayout.LayoutParams s1=new LinearLayout.LayoutParams(0,-2,1f);LinearLayout.LayoutParams s2=new LinearLayout.LayoutParams(0,-2,1.35f);
-    s2.setMarginStart(U.dp(c,12));
-    duo.addView(sun,s1);duo.addView(ay,s2);
+    duo.addView(ay,new LinearLayout.LayoutParams(-1,-2));
     LinearLayout.LayoutParams dup=new LinearLayout.LayoutParams(-1,-2);dup.topMargin=U.dp(c,14);root.addView(duo,dup);
 
     // ---- the weather reading (unchanged behaviour, new surface)
@@ -240,15 +235,18 @@ public class HomeView {
   /** A span in words, for the line under the name: «٢ ساعة و١٤ دقيقة». */
   String words(long ms){
     long m=Math.max(0,ms)/60000L;long h=m/60,mm=m%60;
-    if(h<=0)return Engine.digits(c,""+mm)+" "+unit(mm,"دقيقة","دقيقتين","دقائق","min");
-    String hs=Engine.digits(c,""+h)+" "+unit(h,"ساعة","ساعتين","ساعات","hr");
+    if(h<=0)return numUnit(mm,"دقيقة","دقيقتين","دقائق","min");
+    String hs=numUnit(h,"ساعة","ساعتين","ساعات","hr");
     if(mm==0)return hs;
-    return hs+Prefs.t(c," و"," ")+Engine.digits(c,""+mm)+" "+unit(mm,"دقيقة","دقيقتين","دقائق","min");
+    return hs+Prefs.t(c," و"," ")+numUnit(mm,"دقيقة","دقيقتين","دقائق","min");
   }
-  /** Arabic counts 1, 2 and 3-10 differently; anything above ten takes the singular again. */
-  String unit(long n,String one,String two,String many,String en){
-    String w=n==1?one:n==2?two:(n>=3&&n<=10)?many:one;
-    return Prefs.t(c,w,en);
+  /** 2.2.7: Arabic drops the numeral on one and two — «ساعتين ودقيقتين», not «٢ ساعتين و٢ دقيقتين» —
+   *  and takes the plural for three to ten, the singular again above that. */
+  String numUnit(long n,String one,String two,String many,String en){
+    if(n==1)return Prefs.t(c,one,en);
+    if(n==2)return Prefs.t(c,two,"2 "+en);
+    String w=n>=3&&n<=10?many:one;
+    return Engine.digits(c,""+n)+" "+Prefs.t(c,w,en);
   }
   /** A span short enough for a tile: «٦ س ٢٥ د», so it cannot be read as a clock time. */
   String dur(long ms){
@@ -267,13 +265,11 @@ public class HomeView {
     for(int k=1;k<=6;k++){int j=(nx+k)%6;if(j==1)continue;if(j!=nx)return j;}
     return 0;
   }
-  /** 2.2.6: one tap refreshes the clock, the date, the weather and the location, and says so. */
+  /** 2.2.7: this button is the location button and nothing else. It asks for a fresh fix; the times, the
+   *  date and the weather follow from the new place on their own, and are not force-refreshed here. */
   void refreshNow(){
     try{act.fetchLocation();}catch(Exception e){}
-    try{Weather.refreshIfNeeded(c,true);}catch(Exception e){}
-    try{HijriApi.refreshIfNeeded(c,true);}catch(Exception e){}
-    recompute();tick();
-    Toast.makeText(c,Prefs.t(c,"تم تحديث الوقت والتاريخ والموقع","Time, date and location refreshed"),Toast.LENGTH_SHORT).show();
+    Toast.makeText(c,Prefs.t(c,"جارٍ تحديث الموقع","Updating location"),Toast.LENGTH_SHORT).show();
   }
   long lastTint=0;
   /** 2.2.3: repaints the page for the hour without rebuilding it: the surfaces move, the text does not. */
@@ -317,6 +313,18 @@ public class HomeView {
     if(!on&&!onGold)v.setAlpha(0.6f);
     return v;
   }
+  /** 2.2.7: one icon, one switch. Coloured when on, dim when off, with a wide enough target to hit. */
+  View iconToggle(int icon,boolean on,boolean onGold,String cd,String tag,Runnable act){
+    FrameLayout f=new FrameLayout(c);
+    f.setBackground(onGold?pillBgOnGold(false):pillBg(false));
+    int col=onGold?0xFF0B2A20:(on?th.gold:th.sub);
+    f.addView(new Icons.V(c,icon,17,col,col),new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));
+    f.setLayoutParams(new LinearLayout.LayoutParams(U.dp(c,38),pillH()));
+    f.setContentDescription(cd);f.setTag(tag);
+    f.setAlpha(on?1f:0.55f);
+    f.setOnClickListener(v->act.run());
+    return f;
+  }
   FrameLayout roundBtn(int icon){
     FrameLayout f=new FrameLayout(c);
     f.setBackground(pillBg(false));
@@ -327,9 +335,8 @@ public class HomeView {
 
   void recompute(){
     today=Engine.day(c,0);tomorrow=Engine.day(c,1);yesterday=Engine.day(c,-1);dk=Engine.dayKey(c);lastNext=-9;
-    tvDate.setText(Engine.dateLine(c).replace("  •  ","  |  "));
+    if(tvDate!=null)tvDate.setText(Engine.dateLine(c).replace("  •  ","  |  "));
     tvCity.setText(Engine.city(c));
-    tvSun.setText(Engine.fmt(c,today[1]));
     paintWeather();
   }
   void paintWeather(){
@@ -363,16 +370,17 @@ public class HomeView {
     // 2.2.6: the countdown sits beside the name in hh:mm:ss, and the same span is spelled out under it
     tvClock.setText(Engine.digits(c,String.format(Locale.US,"%02d:%02d:%02d",rem/3600,(rem%3600)/60,rem%60)));
     tvWhen.setText(Prefs.t(c,"باقي ","")+words(rem*1000));
-    int pv=nx;for(int k=1;k<=6;k++){int j=((nx-k)%6+6)%6;if(j!=1){pv=j;break;}}
-    long prevT=nx==0?(yesterday!=null?yesterday[5]:today[0]-6*3600000L):today[pv];
-    if(tvPrev!=null){
-      TextView pl=(TextView)tvPrev.getTag();if(pl!=null)pl.setText(Engine.name(c,pv));
-      tvPrev.setText(Prefs.t(c,"قبل ","")+dur(now-prevT));
-      tvSunTile.setText(Engine.fmt(c,today[1]));
-      int nn=afterNext(nx);
-      TextView nl=(TextView)tvNextTile.getTag();if(nl!=null)nl.setText(Engine.name(c,nn));
-      long nnt=today[nn]>now?today[nn]:(tomorrow!=null?tomorrow[nn]:today[nn]+86400000L);
-      tvNextTile.setText(Prefs.t(c,"بعد ","")+dur(nnt-now));
+    if(tileValView[0]!=null){
+      int st=Math.max(0,Math.min(nx-2,3));
+      for(int k=0;k<3;k++){
+        int idx=st+k;
+        tileLbl[k].setText(Engine.name(c,idx));
+        long when=today[idx];
+        boolean passed=when<=now;
+        tileValView[k].setText((passed?Prefs.t(c,"قبل ",""):Prefs.t(c,"بعد ",""))+dur(Math.abs(when-now)));
+        tileValView[k].setAlpha(idx==nx?1f:0.9f);
+        tileValView[k].setTextColor(idx==nx?0xFFFFFFFF:ink);
+      }
       String[] hj=Engine.hijriParts(c);
       tvHijri.setText(Engine.digits(c,hj[0]+" "+hj[1]+" "+hj[2])+" \u0647\u0640");
       tvCityCard.setText(Engine.city(c));
@@ -399,12 +407,15 @@ public class HomeView {
       }
       row.addView(new Ornament.Badge(c,th,ic[i],28,nxt),new LinearLayout.LayoutParams(-2,-2));
       LinearLayout tx=U.col(c);tx.setPadding(U.dp(c,12),0,U.dp(c,8),0);
-      TextView nm=U.tv(c,th,Engine.name(c,i),15,fg,true);tx.addView(nm);
+      TextView nm=U.tv(c,th,Engine.name(c,i),15,fg,true);nm.setSingleLine(true);
+      nm.setEllipsize(android.text.TextUtils.TruncateAt.END);tx.addView(nm);
       row.addView(tx,new LinearLayout.LayoutParams(0,-2,1));
-      TextView tm=U.tv(c,th,Engine.fmt(c,today[i]),13,fg,true);tm.setTextDirection(View.TEXT_DIRECTION_LTR);tm.setMinWidth(U.dp(c,46));tm.setGravity(ar?Gravity.LEFT:Gravity.RIGHT);row.addView(tm);
+      TextView tm=U.tv(c,th,Engine.fmt(c,today[i]),13,fg,true);tm.setTextDirection(View.TEXT_DIRECTION_LTR);
+      tm.setSingleLine(true);tm.setMinWidth(U.dp(c,46));tm.setGravity(ar?Gravity.LEFT:Gravity.RIGHT);row.addView(tm);
       if(nxt){
-        TextView chip=pill(Prefs.t(c,"القادمة","Next"),true,true);
-        LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(-2,-2);cl.setMarginStart(U.dp(c,10));cl.setMarginEnd(U.dp(c,2));row.addView(chip,cl);
+        // 2.2.7: the gold row already says which prayer is next; the extra chip squeezed the name and the
+        // time into two lines, so the row keeps the space instead
+        LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(U.dp(c,10),-2);row.addView(new View(c),cl);
       }else if(past&&!sun){
         // 2.2.6: sunrise carries no tick either: it is not a prayer and has no alert to have passed
         LinearLayout.LayoutParams ck=new LinearLayout.LayoutParams(-2,-2);ck.setMarginStart(U.dp(c,8));
@@ -436,29 +447,19 @@ public class HomeView {
       alSw.act=()->{Prefs.put(c,"en_"+i,alSw.on);Scheduler.refreshAll(c);buildRows(lastNext<0?0:lastNext);};
       LinearLayout.LayoutParams swl=new LinearLayout.LayoutParams(-2,-2);swl.setMarginStart(U.dp(c,8));
       row.addView(alSw,swl);
-      String kind=!alEn?Prefs.t(c,"نوع التنبيه","Alert type"):alertKind(c,i);
-      int icol=nxt?0xFF0B2A20:(alEn?th.gold:th.sub);
-      LinearLayout chip=U.row(c);chip.setGravity(Gravity.CENTER_VERTICAL);
-      chip.setLayoutDirection(ar?View.LAYOUT_DIRECTION_RTL:View.LAYOUT_DIRECTION_LTR);
-      chip.setBackground(nxt?pillBgOnGold(alEn):pillBg(alEn));
-      chip.setPadding(U.dp(c,9),U.dp(c,3),U.dp(c,9),U.dp(c,3));
-      chip.setMinimumHeight(pillH());
-      chip.addView(new Icons.V(c,alertIcon(i),16,icol,icol),new LinearLayout.LayoutParams(-2,-2));
-      TextView kt=U.tv(c,th,kind,10,icol,true);kt.setPadding(U.dp(c,6),0,0,0);chip.addView(kt);
-      if(!alEn)chip.setAlpha(0.6f);
-      chip.setTag("kind_"+i);
-      chip.setOnClickListener(v->{
-        if(!Prefs.b(c,"en_"+i,true)){Prefs.put(c,"en_"+i,true);Scheduler.refreshAll(c);buildRows(lastNext<0?0:lastNext);return;}
-        final String[] opts={Prefs.t(c,"أذان مع اهتزاز","Adhan and vibration"),Prefs.t(c,"أذان بس","Adhan only"),Prefs.t(c,"اهتزاز بس","Vibration only")};
-        new android.app.AlertDialog.Builder(c).setTitle(Engine.name(c,i)).setItems(opts,(d,w)->{
-          if(w==0){Prefs.put(c,"silent_"+i,false);Prefs.put(c,"vib_"+i,true);}
-          else if(w==1){Prefs.put(c,"silent_"+i,false);Prefs.put(c,"vib_"+i,false);}
-          else{Prefs.put(c,"silent_"+i,true);Prefs.put(c,"vib_"+i,true);}
-          Prefs.put(c,"en_"+i,true);Scheduler.refreshAll(c);buildRows(lastNext<0?0:lastNext);
-        }).show();
+      // 2.2.7: two symbols instead of the words. Sound and vibration are each their own switch, so the
+      // row shows four states without a single label: lit when on, dim when off.
+      final boolean sndOn=!Prefs.b(c,"silent_"+i,false),vibOn=Prefs.b(c,"vib_"+i,true);
+      View snd=iconToggle(Icons.SOUND,sndOn&&alEn,nxt,Prefs.t(c,"الصوت","Sound"),"snd_"+i,()->{
+        Prefs.put(c,"silent_"+i,sndOn);Prefs.put(c,"en_"+i,true);Scheduler.refreshAll(c);
+        buildRows(lastNext<0?0:lastNext);
       });
-      LinearLayout.LayoutParams chl=new LinearLayout.LayoutParams(-2,-2);chl.setMarginStart(U.dp(c,6));
-      row.addView(chip,chl);
+      LinearLayout.LayoutParams sl1=new LinearLayout.LayoutParams(-2,-2);sl1.setMarginStart(U.dp(c,6));row.addView(snd,sl1);
+      View vib=iconToggle(Icons.VIB,vibOn&&alEn,nxt,Prefs.t(c,"الاهتزاز","Vibration"),"vib_"+i,()->{
+        Prefs.put(c,"vib_"+i,!vibOn);Prefs.put(c,"en_"+i,true);Scheduler.refreshAll(c);
+        buildRows(lastNext<0?0:lastNext);
+      });
+      LinearLayout.LayoutParams sl2=new LinearLayout.LayoutParams(-2,-2);sl2.setMarginStart(U.dp(c,4));row.addView(vib,sl2);
       View.OnClickListener open=v->{SettingsView.page=-1;SettingsView.prayerPage=i;SettingsView.adhanPage=-1;SettingsView.scrollY=0;act.showTab(2);};
       row.setOnClickListener(open);row.setClickable(true);tx.setOnClickListener(open);tx.setClickable(true);
       rows.addView(row,new LinearLayout.LayoutParams(-1,-2));

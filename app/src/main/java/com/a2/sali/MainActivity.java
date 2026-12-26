@@ -169,7 +169,9 @@ public class MainActivity extends Activity {
     if(!Prefs.b(this,"auto_loc",true))return;
     Prefs.put(this,"lat",l.getLatitude());Prefs.put(this,"lng",l.getLongitude());Prefs.put(this,"tz",TimeZone.getDefault().getID());
     Cities.City c=Cities.nearest(l.getLatitude(),l.getLongitude());
-    String name=c!=null?(Prefs.ar(this)?c.ar:c.en):Prefs.t(this,"موقعك الحالي","Current location")+String.format(Locale.US," (%.2f, %.2f)",l.getLatitude(),l.getLongitude());
+    // 2.2.7: a raw pair of coordinates is not a place name. When the fix is far from every city in the
+    // table the header says «موقعك الحالي» and he picks his city in Settings.
+    String name=c!=null?(Prefs.ar(this)?c.ar:c.en):Prefs.t(this,"موقعك الحالي","Current location");
     Prefs.put(this,"city",name);Prefs.put(this,"city_auto",true);
     Scheduler.refreshAll(this);
     if(tab==0&&home!=null)home.recompute();if(tab==2&&settings!=null)settings.refresh();

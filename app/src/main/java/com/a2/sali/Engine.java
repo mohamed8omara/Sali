@@ -72,13 +72,15 @@ public class Engine {
   /** 2.2.3: the clock the drawing reads. Zero means the real one; a test sets it to hold a time of day. */
   public static long testNow=0;
   static long nowMs(){return testNow>0?testNow:System.currentTimeMillis();}
-  static TimeZone tz(Context c){String id=Prefs.s(c,"tz","");return id.isEmpty()?TimeZone.getDefault():TimeZone.getTimeZone(id);}
+  /** 2.2.7: the device's own zone, always. A stored city zone used to make the card disagree with the
+   *  phone by an hour; the times, the countdown and the date now all read one clock and one zone. */
+  static TimeZone tz(Context c){return TimeZone.getDefault();}
   static double lat(Context c){return Prefs.dbl(c,"lat",30.0444);}
   static double lng(Context c){return Prefs.dbl(c,"lng",31.2357);}
   static String city(Context c){return Prefs.s(c,"city",Prefs.ar(c)?"القاهرة":"Cairo");}
   /** Times for the civil day (today+delta) in the user's timezone, including manual offsets. */
   public static long[] day(Context c,int delta){
-    Calendar cal=Calendar.getInstance(tz(c));cal.setTimeInMillis(System.currentTimeMillis());cal.add(Calendar.DAY_OF_YEAR,delta);
+    Calendar cal=Calendar.getInstance(tz(c));cal.setTimeInMillis(nowMs());cal.add(Calendar.DAY_OF_YEAR,delta);
     return dayFor(c,cal.get(Calendar.YEAR),cal.get(Calendar.MONTH)+1,cal.get(Calendar.DAY_OF_MONTH));
   }
   public static long[] dayFor(Context c,int y,int m,int d){
@@ -111,7 +113,7 @@ public class Engine {
   static final String[] GM_EN={"January","February","March","April","May","June","July","August","September","October","November","December"};
   /** Millis used for the Hijri date: the Hijri day starts at Maghrib, so after today's Maghrib it is already tomorrow's date (switch "hijri_maghrib", default on). */
   static long hijriMillis(Context c){
-    long now=System.currentTimeMillis();long ms=now+Prefs.i(c,"hijri_off",0)*86400000L;
+    long now=nowMs();long ms=now+Prefs.i(c,"hijri_off",0)*86400000L;
     try{if(Prefs.b(c,"hijri_maghrib",false)){long[] t=day(c,0);if(t!=null&&t.length>4&&now>=t[4])ms+=86400000L;}}catch(Exception e){}
     return ms;
   }

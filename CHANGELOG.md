@@ -4,6 +4,18 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: each field counts 0 to 9, then rolls over and adds one to the field before it (1.9.9 → 2.0.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 2.2.7 — 2026-12-26
+
+- The three tiles under the card are three consecutive events of the day, never a jump over one: at nine in the morning they read fajr, sunrise, dhuhr, with dhuhr the one coming.
+- The highlighted row no longer breaks: the name and the time stay on one line, and the extra «القادمة» chip is gone because the gold row already says which prayer is next.
+- The alert controls are two symbols instead of words: a speaker and a vibrating phone. Lit when on, dim when off, each one its own switch.
+- The sunrise plate under the list is gone; the ayah takes the full width.
+- The line «حان وقت الصلاة القادمة» above the list is gone.
+- The refresh button in the header is the location button and nothing else: it asks for a fresh fix, and does not force the weather or the Hijri date to reload.
+- The card, the tiles, the countdown and the date all read the device clock and the device timezone now. A stored city zone could make the card disagree with the phone by an hour.
+- A place with no city nearby says «موقعك الحالي» instead of a raw pair of coordinates.
+- Arabic counts drop the numeral on one and two: «باقي ٤ ساعات ودقيقتين».
+
 ## 2.2.6 — 2026-12-25
 
 - The home card lost the dial completely: the coming prayer's name sits with its `hh:mm:ss` countdown beside it, and the span is spelled out under it («باقي ٤٠ دقيقة»).

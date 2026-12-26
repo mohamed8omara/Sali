@@ -97,6 +97,28 @@ public class TintShotsTest {
       try(FileOutputStream o=new FileOutputStream("/tmp/shots/"+name+".png")){b.compress(Bitmap.CompressFormat.PNG,100,o);}
     } finally { Engine.testNow=0; }
   }
+  @Test public void morningDark() throws Exception{shot("t_morning_dark","dark",9,4);}
+  @Test public void morningLight() throws Exception{shot("t_morning_light","light",9,4);}
+  void shotFont(String name,String theme,int h,int m,String font,int tab) throws Exception{
+    new File("/tmp/shots").mkdirs();
+    Context c=org.robolectric.RuntimeEnvironment.getApplication();
+    c.getSharedPreferences("sali",0).edit().clear().commit();
+    c.getSharedPreferences("sali",0).edit().putString("theme",theme).putString("scene","auto")
+      .putString("lang","ar").putString("font",font).putBoolean("loc_asked",true).putBoolean("auto_loc",false).commit();
+    Engine.testNow=at(h,m);
+    try{
+      Activity a=Robolectric.buildActivity(MainActivity.class).create().start().resume().visible().get();
+      ((MainActivity)a).showTab(tab);
+      org.robolectric.shadows.ShadowLooper.idleMainLooper();
+      View v=a.getWindow().getDecorView();int w=a.getResources().getDisplayMetrics().widthPixels;
+      v.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(H,View.MeasureSpec.EXACTLY));
+      v.layout(0,0,w,H);
+      Bitmap b=Bitmap.createBitmap(w,H,Bitmap.Config.ARGB_8888);v.draw(new Canvas(b));
+      try(FileOutputStream o=new FileOutputStream("/tmp/shots/"+name+".png")){b.compress(Bitmap.CompressFormat.PNG,100,o);}
+    } finally { Engine.testNow=0; }
+  }
+  @Test public void fontXL() throws Exception{shotFont("t_font_xl","dark",9,4,"1.3",0);}
+  @Test public void fontXLSet() throws Exception{shotFont("t_font_xl_set","dark",9,4,"1.3",2);}
   @Test public void statesDark() throws Exception{shotStates("t_states_dark","dark");}
   @Test public void statesLight() throws Exception{shotStates("t_states_light","light");}
   @Test public void gridDark() throws Exception{shotGrid("t_grid_dark","dark",17,45);}
