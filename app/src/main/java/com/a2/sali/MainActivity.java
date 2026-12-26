@@ -149,17 +149,24 @@ public class MainActivity extends Activity {
     if(!coarse)return; // no permission: the queue asks, or Settings offers the toggle
     try{
       LocationManager lm=(LocationManager)getSystemService(LOCATION_SERVICE);Location best=null;
+      // 2.2.8: a stored fix is only a hint. A reading older than ten minutes is not this place any more —
+      // he saw 28.70/22.46 (the western desert) instead of Tanta, which is what an old network fix does.
+      long oldest=System.currentTimeMillis()-10*60000L;
       for(String p:lm.getProviders(true)){
         if(LocationManager.GPS_PROVIDER.equals(p)&&!fine)continue;
-        try{Location l=lm.getLastKnownLocation(p);if(l!=null&&(best==null||l.getTime()>best.getTime()))best=l;}
+        try{Location l=lm.getLastKnownLocation(p);
+          if(l==null||l.getTime()<oldest)continue;                       // too old to trust
+          if(best==null||l.getTime()>best.getTime())best=l;}
         catch(SecurityException ignored){} // Approximate-location users may not access GPS.
       }
       if(best!=null)applyLocation(best);
       LocationListener ll=new LocationListener(){public void onLocationChanged(Location l){applyLocation(l);}
         public void onStatusChanged(String p,int s,Bundle b){}public void onProviderEnabled(String p){}public void onProviderDisabled(String p){}};
-      String[] order=fine?new String[]{LocationManager.NETWORK_PROVIDER,LocationManager.GPS_PROVIDER}:new String[]{LocationManager.NETWORK_PROVIDER};
+      // 2.2.8: ask GPS first when we are allowed to, the network provider second
+      String[] order=fine?new String[]{LocationManager.GPS_PROVIDER,LocationManager.NETWORK_PROVIDER}:new String[]{LocationManager.NETWORK_PROVIDER};
+      // 2.2.8: ask every provider we may use, so the freshest fix wins instead of whichever answered first
       for(String p:order){
-        try{if(lm.isProviderEnabled(p)){lm.requestSingleUpdate(p,ll,Looper.getMainLooper());break;}}
+        try{if(lm.isProviderEnabled(p))lm.requestSingleUpdate(p,ll,Looper.getMainLooper());}
         catch(SecurityException ignored){}
       }
       if(best==null&&lm.getProviders(true).isEmpty())Toast.makeText(this,Prefs.t(this,"فعّل خدمة الموقع في الهاتف أو اختر مدينتك يدويًا","Turn on location or choose a city manually"),Toast.LENGTH_LONG).show();

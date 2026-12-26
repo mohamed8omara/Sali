@@ -319,9 +319,15 @@ public class HomeView {
     f.setBackground(onGold?pillBgOnGold(false):pillBg(false));
     int col=onGold?0xFF0B2A20:(on?th.gold:th.sub);
     f.addView(new Icons.V(c,icon,17,col,col),new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));
+    if(!on){
+      // 2.2.8: a state you can see. Off draws a bar through the icon and drops the whole button back.
+      View bar=new View(c);bar.setBackgroundColor(U.alpha(onGold?0xFF0B2A20:th.sub,0xCC));
+      FrameLayout.LayoutParams bl=new FrameLayout.LayoutParams(U.dp(c,19),Math.max(2,U.dp(c,1.6f)),Gravity.CENTER);
+      f.addView(bar,bl);
+      f.setAlpha(0.55f);
+    }
     f.setLayoutParams(new LinearLayout.LayoutParams(U.dp(c,38),pillH()));
     f.setContentDescription(cd);f.setTag(tag);
-    f.setAlpha(on?1f:0.55f);
     f.setOnClickListener(v->act.run());
     return f;
   }
@@ -416,11 +422,9 @@ public class HomeView {
         // 2.2.7: the gold row already says which prayer is next; the extra chip squeezed the name and the
         // time into two lines, so the row keeps the space instead
         LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(U.dp(c,10),-2);row.addView(new View(c),cl);
-      }else if(past&&!sun){
-        // 2.2.6: sunrise carries no tick either: it is not a prayer and has no alert to have passed
-        LinearLayout.LayoutParams ck=new LinearLayout.LayoutParams(-2,-2);ck.setMarginStart(U.dp(c,8));
-        row.addView(new Icons.V(c,Icons.CHECK,15,U.alpha(th.gold,0xCC),U.alpha(th.gold,0xCC)),ck);
       }else{
+        // 2.2.8: the tick beside a passed prayer's time is gone. It read as a mystery mark, and the row
+        // already shows what is past by the way it is drawn.
         LinearLayout.LayoutParams ck=new LinearLayout.LayoutParams(U.dp(c,23),-2);ck.setMarginStart(U.dp(c,8));row.addView(new View(c),ck);
       }
       // 1.11.2 kept: a prayer row opens that prayer's own page (its alerts and sounds).
@@ -428,8 +432,10 @@ public class HomeView {
       // picks the kind: adhan with vibration, adhan alone, or vibration alone. The rest of the row still
       // opens that prayer's own page.
       if(sun){
-        // sunrise is not a prayer and has no adhan: it carries a plain note instead of the two controls
-        TextView no=pill(Prefs.t(c,"بلا أذان","No adhan"),false,false);
+        // 2.2.8: sunrise is not a prayer, so the row is drawn as unavailable rather than as one that is
+        // missing its controls: dimmed name and time, and a note that says why.
+        row.setAlpha(0.72f);
+        TextView no=pill(Prefs.t(c,"مش صلاة — بلا أذان","Not a prayer"),false,false);
         LinearLayout.LayoutParams nlp2=new LinearLayout.LayoutParams(-2,-2);nlp2.setMarginStart(U.dp(c,6));
         row.addView(no,nlp2);
         rows.addView(row,new LinearLayout.LayoutParams(-1,-2));
@@ -441,8 +447,9 @@ public class HomeView {
         continue;
       }
       final boolean alEn=Prefs.b(c,"en_"+i,true);
-      SettingsView.Sw alSw=new SettingsView.Sw(c,alEn,nxt?0xFF0B2A20:th.gold,
-        nxt?U.alpha(0xFF0B2A20,0x33):U.alpha(0xFFFFFF,0x33),nxt?0xFFFFF8E2:0xFFFFFFFF,ar);
+      // 2.2.8: one switch look on every row — the theme gold track and a white knob — so the gold row's
+      // switch reads as on like the rest instead of as a dark, apparently-off control
+      SettingsView.Sw alSw=new SettingsView.Sw(c,alEn,th.gold,U.alpha(0xFFFFFF,0x33),0xFFFFFFFF,ar);
       alSw.setTag("alert_"+i);
       alSw.act=()->{Prefs.put(c,"en_"+i,alSw.on);Scheduler.refreshAll(c);buildRows(lastNext<0?0:lastNext);};
       LinearLayout.LayoutParams swl=new LinearLayout.LayoutParams(-2,-2);swl.setMarginStart(U.dp(c,8));

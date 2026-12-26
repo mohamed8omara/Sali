@@ -119,6 +119,37 @@ public class TintShotsTest {
   }
   @Test public void fontXL() throws Exception{shotFont("t_font_xl","dark",9,4,"1.3",0);}
   @Test public void fontXLSet() throws Exception{shotFont("t_font_xl_set","dark",9,4,"1.3",2);}
+  /** 2.2.8: the whole page, not just the viewport. */
+  void longShot(String name,String theme,int h,int m,String font) throws Exception{
+    new File("/tmp/shots").mkdirs();
+    Context c=org.robolectric.RuntimeEnvironment.getApplication();
+    c.getSharedPreferences("sali",0).edit().clear().commit();
+    c.getSharedPreferences("sali",0).edit().putString("theme",theme).putString("scene","auto")
+      .putString("lang","ar").putString("font",font).putBoolean("loc_asked",true).putBoolean("auto_loc",false).commit();
+    Engine.testNow=at(h,m);
+    try{
+      Activity a=Robolectric.buildActivity(MainActivity.class).create().start().resume().visible().get();
+      ((MainActivity)a).showTab(0);
+      org.robolectric.shadows.ShadowLooper.idleMainLooper();
+      View root=a.getWindow().getDecorView();
+      int w=a.getResources().getDisplayMetrics().widthPixels;
+      android.widget.ScrollView sv=findScroll(root);
+      View page=sv!=null?sv.getChildAt(0):root;
+      page.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
+      page.layout(0,0,w,page.getMeasuredHeight());
+      Bitmap b=Bitmap.createBitmap(w,page.getMeasuredHeight(),Bitmap.Config.ARGB_8888);
+      Canvas cv=new Canvas(b);cv.drawColor(U.th(c).bg);page.draw(cv);
+      try(FileOutputStream o=new FileOutputStream("/tmp/shots/"+name+".png")){b.compress(Bitmap.CompressFormat.PNG,100,o);}
+    } finally { Engine.testNow=0; }
+  }
+  static android.widget.ScrollView findScroll(View v){
+    if(v instanceof android.widget.ScrollView)return (android.widget.ScrollView)v;
+    if(v instanceof android.view.ViewGroup){android.view.ViewGroup g=(android.view.ViewGroup)v;
+      for(int i=0;i<g.getChildCount();i++){android.widget.ScrollView r=findScroll(g.getChildAt(i));if(r!=null)return r;}}
+    return null;
+  }
+  @Test public void longDark() throws Exception{longShot("t_long_dark","dark",9,4,"1");}
+  @Test public void longDarkXL() throws Exception{longShot("t_long_dark_xl","dark",9,4,"1.3");}
   @Test public void statesDark() throws Exception{shotStates("t_states_dark","dark");}
   @Test public void statesLight() throws Exception{shotStates("t_states_light","light");}
   @Test public void gridDark() throws Exception{shotGrid("t_grid_dark","dark",17,45);}

@@ -4,6 +4,14 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: each field counts 0 to 9, then rolls over and adds one to the field before it (1.9.9 → 2.0.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 2.2.8 — 2026-12-26
+
+- The sound and vibration buttons show their state: off draws a bar through the icon and drops the whole button back, on keeps it in the gold.
+- The switch has one look on every row, the gold row included. It used to turn dark there and read as off.
+- The tick beside a passed prayer's time is gone.
+- The sunrise row reads as unavailable rather than incomplete: dimmed, with «مش صلاة — بلا أذان».
+- A stored location fix older than ten minutes is no longer trusted, GPS is asked for first, and every allowed provider is asked for a fresh fix. An old network fix is what put the western desert's coordinates on his screen instead of Tanta.
+
 ## 2.2.7 — 2026-12-26
 
 - The three tiles under the card are three consecutive events of the day, never a jump over one: at nine in the morning they read fajr, sunrise, dhuhr, with dhuhr the one coming.
