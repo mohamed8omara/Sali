@@ -45,4 +45,17 @@ public class CountdownTest {
     c.getSharedPreferences("sali", 0).edit().clear().putString("lang", "ar").putString("num", "ar").commit();
     assertEquals("٠٦:٥٩:٥٩", Engine.countdown(c, ms(7, 0, 0) - 1000));
   }
+
+  @Test public void theDisplayTakesTheNewValueAtOnce() {
+    Context c = RuntimeEnvironment.getApplication();
+    c.getSharedPreferences("sali", 0).edit().clear().putString("lang", "ar").putString("num", "ar").commit();
+    Roll r = new Roll(c);
+    r.set(Engine.countdown(c, ms(7, 0, 0)));
+    assertEquals("٠٧:٠٠:٠٠", r.text());
+    // the second turns over: the view already holds the new value, before any frame is drawn
+    r.set(Engine.countdown(c, ms(7, 0, 0) - 1000));
+    assertEquals("٠٦:٥٩:٥٩", r.text());
+    r.set(Engine.countdown(c, ms(7, 0, 0) - 2000));
+    assertEquals("٠٦:٥٩:٥٨", r.text());
+  }
 }

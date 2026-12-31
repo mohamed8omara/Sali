@@ -16,6 +16,7 @@ import java.io.*;
 public class WrapShotsTest {
   static void save(Bitmap b, String name) throws Exception {
     new File("/tmp/roll").mkdirs();
+    new File("/tmp/rollseq").mkdirs();
     try (FileOutputStream o = new FileOutputStream("/tmp/roll/" + name + ".png")) {
       b.compress(Bitmap.CompressFormat.PNG, 100, o);
     }
@@ -50,5 +51,27 @@ public class WrapShotsTest {
     }
     Roll.testProgress = -1f;
     save(frame(c, r, w, h), "settled_065959");
+  }
+
+  /** 2.3.1: three seconds of the countdown as the phone would draw them, for the video. */
+  @Test public void threeSecondsOfTheCountdown() throws Exception {
+    Context c = RuntimeEnvironment.getApplication();
+    c.getSharedPreferences("sali", 0).edit().clear().putString("lang", "ar").putString("num", "ar").commit();
+    Roll r = new Roll(c);
+    r.style(40, 0xFFFFFFFF, true);
+    int w = 1000, h = 160;
+    String[] values = {"07:00:02", "07:00:01", "07:00:00", "06:59:59"};
+    new File("/tmp/rollseq").mkdirs();
+    for (int k = 0; k < values.length; k++) {
+      r.set(values[k]);
+      int steps = 5;
+      for (int i = 0; i < steps; i++) {
+        Roll.testProgress = i / (float) (steps - 1);
+        save(frame(c, r, w, h), "v" + k + "_f" + i);
+      }
+      Roll.testProgress = 1f;
+      save(frame(c, r, w, h), "v" + k + "_still");
+    }
+    Roll.testProgress = -1f;
   }
 }

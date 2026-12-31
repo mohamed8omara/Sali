@@ -4,6 +4,14 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: each field counts 0 to 9, then rolls over and adds one to the field before it (1.9.9 → 2.0.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 2.3.1 — 2026-12-31
+
+- العدّاد بقى بيتبدّل فورًا من غير أي انزلاق: الرقم الجديد هو اللي على الشاشة من أول لحظة.
+- الرقم اللي بيتغيّر بيعمل fade ناعم ٨٥ مللي بس، من غير نطة ولا ارتداد.
+- الأرقام في خانات بعرض ثابت، فمفيش أي اهتزاز أفقي لما ٩ يتحول ٠.
+- الـroll الطويل (٢٢٠ مللي) بقى متاح للحاجات اللي بتتغيّر نادر بس، زي الأرقام الثابتة، ومش مستخدم في العدّاد.
+- اختبار جديد: قيمة العدّاد على الشاشة بتتحدّث فورًا لما الثانية تتغيّر.
+
 ## 2.3.0 — 2026-12-31
 
 - العدّاد بقى بيتحسب من إجمالي الثواني مرة واحدة، فلو الثواني وصلت صفر تنقص الدقيقة، ولو الدقايق وصلت صفر تنقص الساعة. قبل كده كان ٧:٠٠:٠٠ بيقلب ٧:٠٠:٥٩.

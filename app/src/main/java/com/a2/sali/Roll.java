@@ -5,26 +5,26 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.view.View;
 
-/** 2.3.0: the countdown, drawn a digit at a time.
+/** 2.3.1: the countdown, drawn a digit at a time, with no sliding at all.
  *
- *  Every character keeps its own cell, and the cell is as wide as the widest digit of the face, so the
- *  string never shifts sideways when a nine turns into a zero. A cell whose character changed rolls: the
- *  old one leaves upward, the new one arrives from below. The seconds are quick and settle at once; the
- *  minutes and the hours take a little longer, because they change once a minute and once an hour and a
- *  small move there reads as a beat rather than a stutter. Drawing is clipped to the cell, so a digit in
- *  flight can never bleed into its neighbour. */
+ *  The value is set at once: the new character is the one the view holds from the moment `set` returns.
+ *  A cell whose character changed fades from the old one into the new one over 85ms; nothing travels
+ *  vertically, nothing overshoots, and the cell is as wide as the widest digit of the face, so the line
+ *  never shifts sideways when a nine turns into a zero. A longer fade is available with `set(text, ms)`
+ *  for something that changes rarely, such as a stat or a plan name; the clock does not use it. */
 public class Roll extends View {
   String text = "";
   char[] shown = new char[0];
   char[] prevChars = new char[0];
   long[] changedAt = new long[0];
+  int fadeMs = 85;
   Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
   int col = 0xFFFFFFFF;
   float sizeSp = 21;
   boolean bold = true;
-  /** Tests hold one frame: 0 is the start of a roll, 1 is settled. Negative means "use the clock". */
+  /** Tests hold one frame: 0 is the start of a fade, 1 is settled. Negative means "use the clock". */
   public static float testProgress = -1;
-  static final int MS_SECONDS = 110, MS_SLOW = 220;
+  static final int MS_FADE = 85;
 
   public Roll(Context c) { super(c); }
 
@@ -37,7 +37,10 @@ public class Roll extends View {
     invalidate();
   }
 
-  public void set(String s) {
+  public void set(String s) { set(s, MS_FADE); }
+
+  /** ms is the fade for a digit that changed; 0 means it appears at once. */
+  public void set(String s, int ms) {
     if (s == null) s = "";
     if (s.equals(text)) return;
     long now = System.currentTimeMillis();
@@ -50,22 +53,18 @@ public class Roll extends View {
     prevChars = shown.clone();
     shown = next;
     changedAt = times;
+    fadeMs = Math.max(0, ms);
     text = s;
     invalidate();
   }
 
   public String text() { return text; }
 
-  /** Seconds tick every second, so their move is short; minutes and hours take the longer one. */
-  int durationFor(int index, int length) {
-    int fromEnd = length - 1 - index;
-    return fromEnd <= 1 ? MS_SECONDS : MS_SLOW;
-  }
-
-  float progressAt(int i, int length) {
+  float progressAt(int i) {
     if (testProgress >= 0) return testProgress;
+    if (fadeMs == 0 || Anim.still()) return 1f;
     long d = System.currentTimeMillis() - (i < changedAt.length ? changedAt[i] : 0);
-    float t = Math.min(1f, Math.max(0f, d / (float) durationFor(i, length)));
+    float t = Math.min(1f, Math.max(0f, d / (float) fadeMs));
     return Anim.OUT.getInterpolation(t);
   }
 
@@ -97,22 +96,31 @@ public class Roll extends View {
     float base = getHeight() / 2f - (fm.ascent + fm.descent) / 2f;
     float cell = cellWidth();
     float x = 0;
+    boolean running = false;
+    int baseColor = p.getColor();
     for (int i = 0; i < text.length(); i++) {
       char ch = text.charAt(i);
       boolean digit = (ch >= '0' && ch <= '9') || (ch >= '\u0660' && ch <= '\u0669');
       float w = digit ? cell : p.measureText(String.valueOf(ch));
       char old = i < prevChars.length ? prevChars[i] : ch;
-      float pr = progressAt(i, text.length());
+      float pr = progressAt(i);
       if (old == ch || pr >= 1f) {
+        p.setColor(baseColor);
         cv.drawText(String.valueOf(ch), x, base, p);
       } else {
-        cv.save();
-        cv.clipRect(x, 0, x + w, getHeight());
-        cv.drawText(String.valueOf(old), x, base - pr * getHeight(), p);
-        cv.drawText(String.valueOf(ch), x, base + (1f - pr) * getHeight(), p);
-        cv.restore();
+        // 2.3.1: the new digit is the only one drawn, so nothing is ever laid over anything else, and it
+        // starts at a little under half its weight so the change reads as a settle rather than a blink.
+        running = true;
+        p.setColor(withAlpha(baseColor, (int) (255 * (0.45f + 0.55f * pr))));
+        cv.drawText(String.valueOf(ch), x, base, p);
       }
       x += w;
     }
+    p.setColor(baseColor);
+    if (running && !Anim.still()) postInvalidateOnAnimation();
+  }
+
+  static int withAlpha(int color, int alpha) {
+    return (color & 0x00FFFFFF) | ((alpha & 0xFF) << 24);
   }
 }
