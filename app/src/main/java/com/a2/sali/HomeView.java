@@ -381,7 +381,7 @@ public class HomeView {
     tvName.setText(Engine.name(c,nx));
     long rem=Math.max(0,target-now)/1000;
     // 2.2.6: the countdown sits beside the name in hh:mm:ss, and the same span is spelled out under it
-    tvClock.set(Engine.digits(c,String.format(Locale.US,"%02d:%02d:%02d",rem/3600,(rem%3600)/60,rem%60)));
+    tvClock.set(Engine.countdown(c,rem*1000));
     tvWhen.setText(Prefs.t(c,"باقي ","")+words(rem*1000));
     if(tileValView[0]!=null){
       // 2.2.9: the coming prayer sits in the middle, with the event before it on one side and the one after

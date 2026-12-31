@@ -4,6 +4,14 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: each field counts 0 to 9, then rolls over and adds one to the field before it (1.9.9 → 2.0.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 2.3.0 — 2026-12-31
+
+- العدّاد بقى بيتحسب من إجمالي الثواني مرة واحدة، فلو الثواني وصلت صفر تنقص الدقيقة، ولو الدقايق وصلت صفر تنقص الساعة. قبل كده كان ٧:٠٠:٠٠ بيقلب ٧:٠٠:٥٩.
+- كل رقم بقى في خانه بعرض ثابت، فالرقم ما بيزحلقش الشكل لما ٩ يتحول ٠.
+- ثانية العدّاد بتتحرك ١١٠ مللي في الهدوء، والدقايق والساعات ٢٢٠ مللي، من غير نطة زيادة.
+- الرقم اللي بيتحرك بيتقص جوه خانته، فمش بيطلع فوق الرقم اللي جنبه.
+- اختبارات جديدة: الثانية صفر تنقص الدقيقة، والدقيقة صفر تنقص الساعة، وطلوع الأرقام العربية.
+
 ## 2.2.9 — 2026-12-31
 
 - The three tiles put the coming prayer in the middle, with the event before it on one side and the one after it on the other: الشروق، الظهر، العصر. The window slides on its own as the day moves.

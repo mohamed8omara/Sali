@@ -105,6 +105,13 @@ public class Engine {
   static String fmtCountdown(Context c,long ms){
     long s=Math.max(0,ms/1000);return digits(c,String.format(Locale.US,"%02d:%02d:%02d",s/3600,(s%3600)/60,s%60));
   }
+  /** 2.3.0: the countdown as one number. Everything is divided out of the same total of seconds, so a
+   *  second leaving zero borrows from the minute and a minute leaving zero borrows from the hour. */
+  static String countdown(Context c,long ms){
+    long total=Math.max(0,ms)/1000L;
+    long h=total/3600L,m=(total%3600L)/60L,s=total%60L;
+    return digits(c,String.format(Locale.US,"%02d:%02d:%02d",h,m,s));
+  }
   static final String[] HM_AR={"محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"};
   static final String[] HM_EN={"Muharram","Safar","Rabi I","Rabi II","Jumada I","Jumada II","Rajab","Shaaban","Ramadan","Shawwal","Dhul-Qadah","Dhul-Hijjah"};
   static final String[] DOW_AR={"الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"};
