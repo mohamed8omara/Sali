@@ -26,6 +26,7 @@ public class Anim {
 
   public static void rise(View v, int delay, int dp) {
     if (v == null) return;
+    if (still()) { v.setAlpha(1f); v.setTranslationY(0f); return; }
     float d = v.getResources().getDisplayMetrics().density * dp;
     v.setAlpha(0f);
     v.setTranslationY(d);
@@ -36,6 +37,7 @@ public class Anim {
   /** The press: a small scale down while the finger is on it, back on release. */
   public static void press(View v) {
     if (v == null) return;
+    if (still()) return;
     v.setOnTouchListener((view, e) -> {
       if (e.getAction() == android.view.MotionEvent.ACTION_DOWN) view.animate().scaleX(0.975f).scaleY(0.975f).setDuration(90).setInterpolator(OUT).start();
       else if (e.getAction() == android.view.MotionEvent.ACTION_UP || e.getAction() == android.view.MotionEvent.ACTION_CANCEL)
@@ -47,6 +49,7 @@ public class Anim {
   /** A page arriving: a short fade with a rise, used when the tab changes. */
   public static void page(View v) {
     if (v == null) return;
+    if (still()) { v.setAlpha(1f); v.setTranslationY(0f); return; }
     v.setAlpha(0f);
     v.setTranslationY(v.getResources().getDisplayMetrics().density * 14);
     v.animate().alpha(1f).translationY(0f).setDuration(300).setInterpolator(OUT).start();
@@ -55,6 +58,7 @@ public class Anim {
   /** A sheet coming up from the bottom edge. */
   public static void sheet(View v) {
     if (v == null) return;
+    if (still()) { v.setAlpha(1f); v.setTranslationY(0f); return; }
     v.setTranslationY(v.getResources().getDisplayMetrics().density * 28);
     v.setAlpha(0f);
     v.animate().translationY(0f).alpha(1f).setDuration(280).setInterpolator(OUT).start();
@@ -65,6 +69,10 @@ public class Anim {
     if (g == null) return;
     for (int i = 0; i < g.getChildCount(); i++) rise(g.getChildAt(i), startMs + i * stepMs, 8);
   }
+
+  /** A held clock means a picture, not a live screen: the move is skipped and the view sits at its end state,
+   *  so a rendered frame never comes out half-faded. */
+  static boolean still() { return Engine.testNow > 0; }
 
   /** A light glass surface: the card colour, mostly see-through, with a hairline and a top highlight. */
   public static android.graphics.drawable.GradientDrawable glass(Context c, U.Th t, float radiusDp, boolean dark) {

@@ -16,6 +16,7 @@ public class HomeView {
   TextView tvHijri,tvCityCard;
   Roll tvClock;
   final TextView[] tileLbl=new TextView[3],tileValView=new TextView[3];
+  final LinearLayout[] tileBox=new LinearLayout[3];
   LinearLayout rows;LinearLayout wxRow;FrameLayout wxIconBox;TextView wxDesc,wxHL,wxTemp;
   int wxLastType=-99;String wxLastLine="";
   long[] today,tomorrow,yesterday;String dk;int lastNext=-9;int[] pal;boolean cardDarkText;boolean ar;
@@ -160,15 +161,19 @@ public class HomeView {
     LinearLayout tiles=U.row(c);
     for(int k=0;k<3;k++){
       tileValView[k]=tileVal();
-      LinearLayout t=tile("",tileValView[k]);
+      LinearLayout t=tile("",tileValView[k]);tileBox[k]=t;
       tileLbl[k]=(TextView)tileValView[k].getTag();
       LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1f);
       if(k>0)lp.setMarginStart(U.dp(c,8));
       tiles.addView(t,lp);
+      Anim.press(t);
     }
     LinearLayout.LayoutParams tlp=new LinearLayout.LayoutParams(-1,-2);tlp.topMargin=U.dp(c,12);in.addView(tiles,tlp);
     card.addView(in,new FrameLayout.LayoutParams(-1,-2));
     LinearLayout.LayoutParams clp=new LinearLayout.LayoutParams(-1,-2);clp.topMargin=U.dp(c,16);root.addView(card,clp);
+    // 2.2.9: the page assembles itself instead of appearing all at once
+    Anim.rise(card,0,12);
+    Anim.riseEach(tiles,45,140);
 
     // ---- the five prayers
     Ornament.Plate list=new Ornament.Plate(c,th,false);
@@ -392,6 +397,8 @@ public class HomeView {
         tileValView[k].setAlpha(here?1f:0.85f);
         tileValView[k].setTextColor(here?0xFFFFFFFF:ink);
         if(tileLbl[k]!=null)tileLbl[k].setTextColor(here?0xFFF0D98A:inkSub);
+        // 2.2.9: the coming prayer's tile takes the gold surface, so the eye lands on it first
+        if(tileBox[k]!=null)tileBox[k].setBackground(pillBg(here));
       }
       String[] hj=Engine.hijriParts(c);
       tvHijri.setText(Engine.digits(c,hj[0]+" "+hj[1]+" "+hj[2])+" \u0647\u0640");
@@ -476,6 +483,8 @@ public class HomeView {
       View.OnClickListener open=v->{SettingsView.page=-1;SettingsView.prayerPage=i;SettingsView.adhanPage=-1;SettingsView.scrollY=0;act.showTab(2);};
       row.setOnClickListener(open);row.setClickable(true);tx.setOnClickListener(open);tx.setClickable(true);
       rows.addView(row,new LinearLayout.LayoutParams(-1,-2));
+      Anim.rise(row,k*35,8);
+      Anim.press(row);
       if(k<idxs.length-1){
         View ln=new View(c);ln.setBackgroundColor(th.line);
         LinearLayout.LayoutParams ll=new LinearLayout.LayoutParams(-1,1);ll.setMargins(U.dp(c,48),0,U.dp(c,12),0);

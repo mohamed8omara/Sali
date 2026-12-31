@@ -4,6 +4,14 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: each field counts 0 to 9, then rolls over and adds one to the field before it (1.9.9 → 2.0.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 2.2.9 — 2026-12-31
+
+- The three tiles put the coming prayer in the middle, with the event before it on one side and the one after it on the other: الشروق، الظهر، العصر. The window slides on its own as the day moves.
+- The app has its own motion now: two curves, one for something arriving and one with a slight spring for a press. Pages rise into place, the prayer rows follow each other, the tiles arrive in sequence, and the nav buttons give under the finger.
+- The countdown rolls: a digit that changes leaves upward while the new one arrives from below, in 220ms, instead of snapping.
+- The bottom bar is glass: the card colour, mostly see-through, with the gold hairline kept.
+- The coming prayer's tile takes the gold surface, so the eye lands on it first.
+
 ## 2.2.8 — 2026-12-26
 
 - The sound and vibration buttons show their state: off draws a bar through the icon and drops the whole button back, on keeps it in the gold.
