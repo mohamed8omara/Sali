@@ -379,15 +379,19 @@ public class HomeView {
     tvClock.set(Engine.digits(c,String.format(Locale.US,"%02d:%02d:%02d",rem/3600,(rem%3600)/60,rem%60)));
     tvWhen.setText(Prefs.t(c,"باقي ","")+words(rem*1000));
     if(tileValView[0]!=null){
-      int st=Math.max(0,Math.min(nx-2,3));
+      // 2.2.9: the coming prayer sits in the middle, with the event before it on one side and the one after
+      // it on the other — «الشروق، الظهر، العصر». The window slides on its own when the next prayer changes.
+      int st=Math.max(0,Math.min(nx-1,3));
       for(int k=0;k<3;k++){
         int idx=st+k;
         tileLbl[k].setText(Engine.name(c,idx));
         long when=today[idx];
-        boolean passed=when<=now;
-        tileValView[k].setText((passed?Prefs.t(c,"قبل ",""):Prefs.t(c,"بعد ",""))+dur(Math.abs(when-now)));
-        tileValView[k].setAlpha(idx==nx?1f:0.9f);
-        tileValView[k].setTextColor(idx==nx?0xFFFFFFFF:ink);
+        String pre=idx<nx?Prefs.t(c,"قبل ",""):idx==nx?Prefs.t(c,"باقي ",""):Prefs.t(c,"بعد ","");
+        tileValView[k].setText(pre+dur(Math.abs(when-now)));
+        boolean here=idx==nx;
+        tileValView[k].setAlpha(here?1f:0.85f);
+        tileValView[k].setTextColor(here?0xFFFFFFFF:ink);
+        if(tileLbl[k]!=null)tileLbl[k].setTextColor(here?0xFFF0D98A:inkSub);
       }
       String[] hj=Engine.hijriParts(c);
       tvHijri.setText(Engine.digits(c,hj[0]+" "+hj[1]+" "+hj[2])+" \u0647\u0640");

@@ -177,6 +177,7 @@ public class TintShotsTest {
   }
   @Test public void rollMid() throws Exception{rollShot("t_roll_mid","dark",0.45f);}
   @Test public void rollMidLight() throws Exception{rollShot("t_roll_mid_light","light",0.45f);}
+  @Test public void afternoonDark() throws Exception{shot("t_afternoon_dark","dark",14,20);}
   @Test public void statesDark() throws Exception{shotStates("t_states_dark","dark");}
   @Test public void statesLight() throws Exception{shotStates("t_states_light","light");}
   @Test public void gridDark() throws Exception{shotGrid("t_grid_dark","dark",17,45);}
