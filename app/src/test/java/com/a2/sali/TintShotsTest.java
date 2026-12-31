@@ -150,6 +150,33 @@ public class TintShotsTest {
   }
   @Test public void longDark() throws Exception{longShot("t_long_dark","dark",9,4,"1");}
   @Test public void longDarkXL() throws Exception{longShot("t_long_dark_xl","dark",9,4,"1.3");}
+  /** 2.2.9: a frame of the rolling countdown, held mid-roll so a still picture can show the motion. */
+  void rollShot(String name,String theme,float progress) throws Exception{
+    new File("/tmp/shots").mkdirs();
+    Context c=org.robolectric.RuntimeEnvironment.getApplication();
+    c.getSharedPreferences("sali",0).edit().clear().commit();
+    c.getSharedPreferences("sali",0).edit().putString("theme",theme).putString("scene","auto")
+      .putString("lang","ar").putBoolean("loc_asked",true).putBoolean("auto_loc",false).commit();
+    Engine.testNow=at(9,4);
+    try{
+      Activity a=Robolectric.buildActivity(MainActivity.class).create().start().resume().visible().get();
+      ((MainActivity)a).showTab(0);
+      org.robolectric.shadows.ShadowLooper.idleMainLooper();
+      MainActivity ma=(MainActivity)a;
+      if(ma.home!=null&&ma.home.tvClock!=null){
+        ma.home.tvClock.set("٠٢:٥٤:٣٠");
+        ma.home.tvClock.set("٠٢:٥٣:٠٠");
+      }
+      Roll.testProgress=progress;
+      View v=a.getWindow().getDecorView();int w=a.getResources().getDisplayMetrics().widthPixels;
+      v.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(H,View.MeasureSpec.EXACTLY));
+      v.layout(0,0,w,H);
+      Bitmap b=Bitmap.createBitmap(w,H,Bitmap.Config.ARGB_8888);v.draw(new Canvas(b));
+      try(FileOutputStream o=new FileOutputStream("/tmp/shots/"+name+".png")){b.compress(Bitmap.CompressFormat.PNG,100,o);}
+    } finally { Roll.testProgress=-1; Engine.testNow=0; }
+  }
+  @Test public void rollMid() throws Exception{rollShot("t_roll_mid","dark",0.45f);}
+  @Test public void rollMidLight() throws Exception{rollShot("t_roll_mid_light","light",0.45f);}
   @Test public void statesDark() throws Exception{shotStates("t_states_dark","dark");}
   @Test public void statesLight() throws Exception{shotStates("t_states_light","light");}
   @Test public void gridDark() throws Exception{shotGrid("t_grid_dark","dark",17,45);}

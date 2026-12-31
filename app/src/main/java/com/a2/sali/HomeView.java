@@ -13,7 +13,8 @@ import java.util.*;
 public class HomeView {
   Context c;U.Th th;MainActivity act;ScrollView sv;LinearLayout root;
   TextView tvGreet,tvTitle,tvDate,tvCity,tvName,tvWhen,tvTag;
-  TextView tvHijri,tvCityCard,tvClock;
+  TextView tvHijri,tvCityCard;
+  Roll tvClock;
   final TextView[] tileLbl=new TextView[3],tileValView=new TextView[3];
   LinearLayout rows;LinearLayout wxRow;FrameLayout wxIconBox;TextView wxDesc,wxHL,wxTemp;
   int wxLastType=-99;String wxLastLine="";
@@ -144,8 +145,9 @@ public class HomeView {
     Icons.V mo=new Icons.V(c,Icons.ISHA,16,th.gold,th.gold);
     LinearLayout.LayoutParams mlp=new LinearLayout.LayoutParams(-2,-2);mlp.setMarginStart(U.dp(c,7));nameRow.addView(mo,mlp);
     nameRow.addView(new View(c),new LinearLayout.LayoutParams(0,1,1f));
-    tvClock=U.tv(c,th,"",21,ink,true);
-    tvClock.setTextDirection(View.TEXT_DIRECTION_LTR);tvClock.setGravity(Gravity.CENTER_VERTICAL);
+    // 2.2.9: the countdown is drawn by Roll, so a digit that changes rolls instead of snapping
+    tvClock=new Roll(c);tvClock.style(21,ink,true);
+    tvClock.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
     nameRow.addView(tvClock);
     LinearLayout.LayoutParams nlp=new LinearLayout.LayoutParams(-1,-2);nlp.topMargin=U.dp(c,8);in.addView(nameRow,nlp);
 
@@ -374,7 +376,7 @@ public class HomeView {
     tvName.setText(Engine.name(c,nx));
     long rem=Math.max(0,target-now)/1000;
     // 2.2.6: the countdown sits beside the name in hh:mm:ss, and the same span is spelled out under it
-    tvClock.setText(Engine.digits(c,String.format(Locale.US,"%02d:%02d:%02d",rem/3600,(rem%3600)/60,rem%60)));
+    tvClock.set(Engine.digits(c,String.format(Locale.US,"%02d:%02d:%02d",rem/3600,(rem%3600)/60,rem%60)));
     tvWhen.setText(Prefs.t(c,"باقي ","")+words(rem*1000));
     if(tileValView[0]!=null){
       int st=Math.max(0,Math.min(nx-2,3));

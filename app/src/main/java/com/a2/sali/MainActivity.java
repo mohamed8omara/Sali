@@ -96,7 +96,7 @@ public class MainActivity extends Activity {
     int[] ic={Icons.HOME,Icons.COMPASS,Icons.GEAR};String[] lb={Prefs.t(this,"الرئيسية","Home"),Prefs.t(this,"القبلة","Qibla"),Prefs.t(this,"الإعدادات","Settings")};
     for(int i=0;i<3;i++){final int k=i;LinearLayout b=U.col(this);b.setGravity(Gravity.CENTER);b.setPadding(0,U.dp(this,4),0,U.dp(this,4));
       View a=new Icons.V(this,ic[i],26,i==tab?th.accent:th.sub,i==tab?th.accent:th.sub);TextView t=U.tv(this,th,lb[i],12,tab==i?th.accent:th.sub,tab==i);t.setGravity(Gravity.CENTER);
-      b.addView(a);b.addView(t);b.setOnClickListener(v->showTab(k));nav.addView(b,new LinearLayout.LayoutParams(0,-2,1));}
+      b.addView(a);b.addView(t);b.setOnClickListener(v->showTab(k));Anim.press(b);nav.addView(b,new LinearLayout.LayoutParams(0,-2,1));}
     root.addView(nav,new LinearLayout.LayoutParams(-1,-2));nav.setPadding(0,U.dp(this,6),0,U.dp(this,6)+inBot);
     root.setOnApplyWindowInsetsListener((v,in)->{int[] q=insetsOf(in);int ime=Math.max(0,in.getSystemWindowInsetBottom()-q[1]);
       if(q[0]!=inTop||q[1]!=inBot||q[2]!=inL||q[3]!=inR){inTop=q[0];inBot=q[1];inL=q[2];inR=q[3];nav.setPadding(0,U.dp(this,6),0,U.dp(this,6)+inBot);h.post(()->showTab(tab));}
@@ -127,14 +127,16 @@ public class MainActivity extends Activity {
     for(int i=0;i<nav.getChildCount();i++){LinearLayout b=(LinearLayout)nav.getChildAt(i);TextView l=(TextView)b.getChildAt(1);l.setTextColor(i==t?acc:dim);((Icons.V)b.getChildAt(0)).col=i==t?acc:dim;((Icons.V)b.getChildAt(0)).acc=i==t?acc:dim;b.getChildAt(0).invalidate();l.setTypeface(i==t?android.graphics.Typeface.DEFAULT_BOLD:android.graphics.Typeface.DEFAULT);}
     getWindow().getDecorView().setSystemUiVisibility(barFlags());
     int cw=Math.min(getResources().getDisplayMetrics().widthPixels,U.dp(this,640));FrameLayout.LayoutParams wide=new FrameLayout.LayoutParams(cw,-1,Gravity.CENTER_HORIZONTAL);
-    if(t==0){home=new HomeView(this);content.addView(home.build());}
-    else if(t==1){qibla=new QiblaView(this);content.addView(qibla.build(),wide);qibla.start();}
-    else{settings=new SettingsView(this);content.addView(settings.build(),wide);}
+    // 2.2.9: a page arrives with a short fade and rise instead of appearing
+    if(t==0){home=new HomeView(this);View v=home.build();content.addView(v);Anim.page(v);}
+    else if(t==1){qibla=new QiblaView(this);View v=qibla.build();content.addView(v,wide);Anim.page(v);qibla.start();}
+    else{settings=new SettingsView(this);View v=settings.build();content.addView(v,wide);Anim.page(v);}
   }
   /** The bar's surface: the card colour with a hairline of gold along the top edge. */
   GradientDrawable navBg(){
-    GradientDrawable g=new GradientDrawable();g.setColor(th.card);
-    g.setStroke(Math.max(1,U.dp(this,1)),U.alpha(th.gold,th.dark?0x33:0x26));
+    // 2.2.9: the bar is glass now — the card colour, mostly see-through, so the page shows a little through it
+    GradientDrawable g=new GradientDrawable();g.setColor(U.alpha(th.card,th.dark?0xE6:0xEE));
+    g.setStroke(Math.max(1,U.dp(this,1)),U.alpha(th.gold,th.dark?0x3D:0x30));
     return g;
   }
   void openSettings(){showTab(2);}
