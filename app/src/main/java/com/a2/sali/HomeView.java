@@ -354,7 +354,8 @@ public class HomeView {
   }
   void paintWeather(){
     if(wxRow==null)return;
-    String d=Weather.desc(c);
+    // 2.3.2: the reading names its place — «صافي في طنطا» — and follows the city setting like the header
+    String d=Weather.sentence(c);
     if(d==null){if(tvWxPlate!=null&&tvWxPlate.getVisibility()!=View.GONE)tvWxPlate.setVisibility(View.GONE);return;}
     String temp=Weather.text(c),hl=Weather.highLow(c);
     String line=d+"|"+temp+"|"+hl;

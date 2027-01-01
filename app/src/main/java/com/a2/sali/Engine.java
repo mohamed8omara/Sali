@@ -77,7 +77,26 @@ public class Engine {
   static TimeZone tz(Context c){return TimeZone.getDefault();}
   static double lat(Context c){return Prefs.dbl(c,"lat",30.0444);}
   static double lng(Context c){return Prefs.dbl(c,"lng",31.2357);}
-  static String city(Context c){return Prefs.s(c,"city",Prefs.ar(c)?"القاهرة":"Cairo");}
+  static String city(Context c){
+    String v=Prefs.s(c,"city",Prefs.ar(c)?"القاهرة":"Cairo");
+    // 2.3.2: an older install may have stored a typed coordinate pair as the city («30.79, 31.00»).
+    // It is turned into a name once, here, so every screen and the widget get the name from then on.
+    if(numbered(v)){String n=placeName(c,lat(c),lng(c));Prefs.put(c,"city",n);return n;}
+    return v;
+  }
+  /** True when a string carries no letter at all — a coordinate pair, not a place. */
+  static boolean numbered(String s){
+    if(s==null||s.trim().isEmpty())return false;
+    for(int i=0;i<s.length();i++){char ch=s.charAt(i);
+      if(Character.isLetter(ch))return false;}
+    return true;
+  }
+  /** 2.3.2: a place is named, never numbered. The nearest known city within reach of the point, and when
+   *  the point is far from every city in the table, «موقعك الحالي» — never a pair of coordinates. */
+  static String placeName(Context c,double lat,double lng){
+    Cities.City k=Cities.nearest(lat,lng);
+    return k!=null?(Prefs.ar(c)?k.ar:k.en):Prefs.t(c,"موقعك الحالي","Current location");
+  }
   /** Times for the civil day (today+delta) in the user's timezone, including manual offsets. */
   public static long[] day(Context c,int delta){
     Calendar cal=Calendar.getInstance(tz(c));cal.setTimeInMillis(nowMs());cal.add(Calendar.DAY_OF_YEAR,delta);

@@ -4,6 +4,14 @@ Notable changes to صَلِّ | SALI. Newest first.
 
 The version scheme: each field counts 0 to 9, then rolls over and adds one to the field before it (1.9.9 → 2.0.0). The `versionCode` goes up by one on every build. Arabic release notes are published with each release on the [releases page](https://github.com/mohamed8omara/Sali/releases).
 
+## 2.3.2 — 2027-01-01
+
+- كارت الطقس بقى يقول المكان: «صافي في طنطا» بدل كلمة «صافي» لوحدها.
+- المكان بيتغيّر لوحده مع إعداد المدينة، زي الهيدر بالظبط، ومش نص ثابت.
+- في الإنجليزية: «Clear in Tanta».
+- اختبارات جديدة: الجملة بتحمل المدينة، وبتتغيّر لما المدينة تتغيّر، ومابتظهرش لو مفيش قراءة طقس.
+- اتراجع أسفل الشاشة بصريًا على أطول وأقصر مقاس: الكارت كامل وبعيد عن شريط التنقل.
+
 ## 2.3.1 — 2026-12-31
 
 - العدّاد بقى بيتبدّل فورًا من غير أي انزلاق: الرقم الجديد هو اللي على الشاشة من أول لحظة.

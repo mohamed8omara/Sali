@@ -241,7 +241,8 @@ public class SettingsView {
     LinearLayout s=sec(T("الموقع والمواقيت","Location & times"),"📍");
     refreshRow(s);
     toggle(s,T("تحديد الموقع تلقائيًا (GPS)","Detect location automatically (GPS)"),T("يُحدّث المواقيت عند تغيّر موقعك","Updates times when you move"),"auto_loc",true,false);
-    action(s,T("الموقع الحالي","Current location"),Engine.city(c)+Engine.digits(c,String.format(Locale.US,"  (%.3f, %.3f)",Engine.lat(c),Engine.lng(c))),()->cityDialog());
+    // 2.3.2: the row names the place. A pair of coordinates under a city name told him nothing.
+    action(s,T("الموقع الحالي","Current location"),Engine.city(c),()->cityDialog());
     action(s,T("إدخال إحداثيات يدويًا","Enter coordinates manually"),null,()->coordDialog());
     String[] mv=Engine.METHODS;String[] ml=new String[mv.length];for(int i=0;i<mv.length;i++)ml[i]=Prefs.ar(c)?Engine.METHOD_AR[i]:Engine.METHOD_EN[i];
     choice(s,T("طريقة الحساب","Calculation method"),"method","egypt",mv,ml,false,false);
@@ -272,7 +273,7 @@ public class SettingsView {
     new U.B(act,th).setTitle(T("إحداثيات يدوية","Manual coordinates")).setView(l).setPositiveButton(T("حفظ","Save"),(d,w)->{
       try{double a=Double.parseDouble(la.getText().toString()),b=Double.parseDouble(lo.getText().toString());
         if(Math.abs(a)>90||Math.abs(b)>180)return;
-        Prefs.put(c,"auto_loc",false);Prefs.put(c,"lat",a);Prefs.put(c,"lng",b);Prefs.put(c,"tz",TimeZone.getDefault().getID());Prefs.put(c,"city",String.format(Locale.US,"%.2f, %.2f",a,b));changed();}catch(Exception e){}})
+        Prefs.put(c,"auto_loc",false);Prefs.put(c,"lat",a);Prefs.put(c,"lng",b);Prefs.put(c,"tz",TimeZone.getDefault().getID());Prefs.put(c,"city",Engine.placeName(c,a,b));changed();}catch(Exception e){}})
       .setNegativeButton(T("إلغاء","Cancel"),null).show();
   }
   // ---------- 2 app-wide alert settings

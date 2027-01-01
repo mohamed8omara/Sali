@@ -109,6 +109,21 @@ public class MethodsAndWeatherTest {
     assertTrue(hl,hl.contains("٢٧°"));
     assertTrue(hl,hl.contains("١٥°"));
   }
+  @Test public void theConditionNamesTheCityItIsHappeningIn(){
+    Prefs.put(c,"lang","ar");Prefs.put(c,"num","ar");
+    Prefs.put(c,"city","طنطا");
+    store(24.4,0,27.1,15.2,System.currentTimeMillis());
+    assertEquals("صافي في طنطا",Weather.sentence(c));
+    // the city setting moves the sentence with it, the same way it moves the header
+    Prefs.put(c,"city","الإسكندرية");
+    assertEquals("صافي في الإسكندرية",Weather.sentence(c));
+    Prefs.put(c,"lang","en");Prefs.put(c,"num","en");
+    assertEquals("Clear in الإسكندرية",Weather.sentence(c));
+  }
+  @Test public void withNoReadingThereIsNoSentence(){
+    Prefs.put(c,"city","طنطا");
+    assertNull(Weather.sentence(c));
+  }
   @Test public void fahrenheitFollowsTheUnitSetting(){
     Prefs.put(c,"lang","en");Prefs.put(c,"num","en");Prefs.put(c,"w_unit","f");
     store(25,0,30,10,System.currentTimeMillis());

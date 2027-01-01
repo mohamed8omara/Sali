@@ -42,6 +42,12 @@ public class Weather {
   }
   /** The condition in words, or null when there is no fresh reading. */
   static String desc(Context c){int k=code(c);return k<0?null:label(c,k);}
+  /** 2.3.2: «صافي في طنطا» — the condition with the city the app is set to, so the line names the place
+   *  instead of leaving the reader to guess it. The city is the same one the header and the card show. */
+  static String sentence(Context c){
+    String d=desc(c);if(d==null)return null;
+    return d+Prefs.t(c," في "," in ")+Engine.city(c);
+  }
   /** A WMO weather code as a short phrase in the app's language. */
   static String label(Context c,int k){
     String ar,en;
